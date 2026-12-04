@@ -116,7 +116,7 @@ jobs:
                 { key: 'receiverId', type: 'string', size: 36, required: true },
                 { key: 'body', type: 'mediumtext', required: true },
                 { key: 'messageLanguage', type: 'string', size: 10 },
-                { key: 'status', type: 'string', size: 20, required: true, default: 'in_transit' }
+                { key: 'status', type: 'string', size: 20, required: false, default: 'in_transit' }
               ]
             };
 

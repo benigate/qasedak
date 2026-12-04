@@ -34,7 +34,7 @@ jobs:
             'X-Appwrite-Key': process.env.APPWRITE_API_KEY,
             'Content-Type': 'application/json'
           };
-          const db = encodeURIComponent(process.env.DATABASE_ID);
+          let databaseId = process.env.DATABASE_ID;
           if (!process.env.APPWRITE_API_KEY) {
             throw new Error('Missing GitHub secret APPWRITE_API_KEY');
           }
@@ -58,11 +58,11 @@ jobs:
 
           async function ensureTable(id, name) {
             try {
-              await request(`/tablesdb/${db}/tables/${encodeURIComponent(id)}`);
+              await request(`/tablesdb/${encodeURIComponent(databaseId)}/tables/${encodeURIComponent(id)}`);
               console.log(`Table exists: ${id}`);
             } catch (e) {
               if (e.status !== 404) throw e;
-              await request(`/tablesdb/${db}/tables`, 'POST', {
+              await request(`/tablesdb/${encodeURIComponent(databaseId)}/tables`, 'POST', {
                 tableId: id, name, permissions: [], rowSecurity: true
               });
               console.log(`Created table: ${id}`);
@@ -71,7 +71,7 @@ jobs:
 
           async function ensureColumn(table, column) {
             try {
-              await request(`/tablesdb/${db}/tables/${encodeURIComponent(table)}/columns/${column.type}`, 'POST', {
+              await request(`/tablesdb/${encodeURIComponent(databaseId)}/tables/${encodeURIComponent(table)}/columns/${column.type}`, 'POST', {
                 key: column.key,
                 ...(column.size ? { size: column.size } : {}),
                 required: column.required ?? false,
@@ -88,6 +88,20 @@ jobs:
           }
 
           (async () => {
+            const result = await request('/tablesdb');
+            const databases = result.databases || [];
+            console.log('Appwrite project connection verified.');
+            console.log('Databases visible to this API key:', databases.map(d => `${d.name} [${d.$id}]`).join('; ') || '(none)');
+
+            if (!databases.some(d => d.$id === databaseId)) {
+              const match = databases.find(d => d.name === 'Qasedak database');
+              if (!match) {
+                throw new Error(`Database ID "${databaseId}" is not visible, and no database named "Qasedak database" was found. Check the Appwrite project ID, region endpoint, and API key. Visible databases: ${databases.map(d => `${d.name} [${d.$id}]`).join('; ') || '(none)'}`);
+              }
+              console.log(`Using the verified Qasedak database ID: ${match.$id}`);
+              databaseId = match.$id;
+            }
+
             await ensureTable('users', 'Users');
             await ensureTable('messages', 'Messages');
 

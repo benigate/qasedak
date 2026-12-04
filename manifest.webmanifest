@@ -1,1 +1,22 @@
-{"name":"قاصدک | Dandelion","short_name":"قاصدک","description":"Every dandelion carries a message. Every message holds a possibility.","start_url":"./","scope":"./","display":"standalone","background_color":"#101a16","theme_color":"#17251f","lang":"fa","icons":[]}
+{
+  "id": "./",
+  "name": "قاصدک | Dandelion",
+  "short_name": "قاصدک",
+  "description": "Every dandelion carries a message. Every message holds a possibility.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101a16",
+  "theme_color": "#17251f",
+  "lang": "fa",
+  "dir": "auto",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

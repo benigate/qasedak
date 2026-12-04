@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251f">
+  <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <title>قاصدک | Dandelion</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="قاصدک">✳ <span>قاصدک</span></a>
+    <button id="languageButton" class="language" type="button" aria-label="Change language">فارسی / EN</button>
+  </header>
+  <main>
+    <section id="homeView" class="view active">
+      <div class="hero">
+        <p class="eyebrow" data-fa="جهانی از پیام‌های نادیده" data-en="A world of unseen messages">جهانی از پیام‌های نادیده</p>
+        <h1 data-fa="هر قاصدک، یک احتمال" data-en="Every dandelion, a possibility">هر قاصدک، یک احتمال</h1>
+        <p class="intro" data-fa="پیامت را به دست باد بسپار؛ شاید در جایی دور، کسی منتظرش باشد." data-en="Set your message free. Somewhere, someone may be waiting for it.">پیامت را به دست باد بسپار؛ شاید در جایی دور، کسی منتظرش باشد.</p>
+        <div class="dandelion" aria-hidden="true">✺</div>
+        <p class="quote" data-fa="بعضی چیزها ارزش انتظار کشیدن دارند." data-en="Some things are worth waiting for.">بعضی چیزها ارزش انتظار کشیدن دارند.</p>
+      </div>
+      <div class="stats"><div><strong id="seedCount">3</strong><span data-fa="قاصدک‌های تو" data-en="Your dandelions">قاصدک‌های تو</span></div><div><strong>∞</strong><span data-fa="احتمال‌ها" data-en="Possibilities">احتمال‌ها</span></div></div>
+      <button class="primary" data-go="world" data-fa="رفتن به جهان" data-en="Explore the world">رفتن به جهان</button>
+    </section>
+    <section id="worldView" class="view">
+      <p class="eyebrow" data-fa="جهان قاصدک" data-en="The dandelion world">جهان قاصدک</p>
+      <h2 data-fa="شاید چیزی اینجا منتظر توست" data-en="Something may be waiting here">شاید چیزی اینجا منتظر توست</h2>
+      <article class="place"><span>◌</span><div><h3 data-fa="چشمه حیات" data-en="The Spring of Life">چشمه حیات</h3><p data-fa="چشمه‌ای کوچک و پنهان؛ آب آرام، رازی قدیمی." data-en="A small hidden spring, holding an old secret.">چشمه‌ای کوچک و پنهان؛ آب آرام، رازی قدیمی.</p></div></article>
+      <article class="place"><span>♧</span><div><h3 data-fa="درخت ممنوعه" data-en="The Forbidden Tree">درخت ممنوعه</h3><p data-fa="درختی که فقط رهگذران صبور پیدایش می‌کنند." data-en="A tree found only by patient wanderers.">درختی که فقط رهگذران صبور پیدایش می‌کنند.</p></div></article>
+      <article class="place"><span>⌂</span><div><h3 data-fa="معبد فراموش‌شده" data-en="The Forgotten Temple">معبد فراموش‌شده</h3><p data-fa="نشانی از تمدنی که قصه‌هایش هنوز زنده‌اند." data-en="A trace of a civilization whose stories remain.">نشانی از تمدنی که قصه‌هایش هنوز زنده‌اند.</p></div></article>
+    </section>
+    <section id="sendView" class="view">
+      <p class="eyebrow" data-fa="رها کردن یک پیام" data-en="Release a message">رها کردن یک پیام</p>
+      <h2 data-fa="چه چیزی می‌خواهی به جهان بگویی؟" data-en="What would you like to tell the world?">چه چیزی می‌خواهی به جهان بگویی؟</h2>
+      <p class="muted" data-fa="پیامت به یک نفر می‌رسد؛ پاسخ دادن همیشه انتخاب اوست." data-en="Your message goes to one person. Replying is always their choice.">پیامت به یک نفر می‌رسد؛ پاسخ دادن همیشه انتخاب اوست.</p>
+      <textarea id="messageInput" maxlength="500" placeholder="پیامت را اینجا بنویس..."></textarea>
+      <div class="counter"><span id="charCount">0</span>/500</div>
+      <button id="sendButton" class="primary" data-fa="رها کردن قاصدک" data-en="Release dandelion">رها کردن قاصدک</button>
+      <p id="sendNotice" class="notice" role="status"></p>
+    </section>
+    <section id="messagesView" class="view">
+      <p class="eyebrow" data-fa="ردّ پیام‌ها" data-en="Message trails">ردّ پیام‌ها</p>
+      <h2 data-fa="پیام‌های تو" data-en="Your messages">پیام‌های تو</h2>
+      <div id="messageList" class="message-list"></div>
+    </section>
+  </main>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button data-view="home" class="selected"><span>⌂</span><small data-fa="خانه" data-en="Home">خانه</small></button>
+    <button data-view="world"><span>✧</span><small data-fa="جهان" data-en="World">جهان</small></button>
+    <button data-view="send"><span>✳</span><small data-fa="ارسال" data-en="Send">ارسال</small></button>
+    <button data-view="messages"><span>☰</span><small data-fa="پیام‌ها" data-en="Messages">پیام‌ها</small></button>
+  </nav>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -7,6 +7,11 @@ on:
         description: "Appwrite TablesDB database ID"
         required: true
         type: string
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/provision-appwrite.yml"
 
 permissions:
   contents: read
@@ -20,7 +25,7 @@ jobs:
           APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
           APPWRITE_PROJECT_ID: 6b12c6680001cabf3bda
           APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
-          DATABASE_ID: ${{ inputs.database_id }}
+          DATABASE_ID: ${{ inputs.database_id || '6b12c8ec000b621a60a6' }}
         run: |
           node <<'NODE'
           const base = process.env.APPWRITE_ENDPOINT;
@@ -95,7 +100,7 @@ jobs:
               messages: [
                 { key: 'senderId', type: 'string', size: 36, required: true },
                 { key: 'receiverId', type: 'string', size: 36, required: true },
-                { key: 'body', type: 'text', size: 65535, required: true },
+                { key: 'body', type: 'mediumtext', required: true },
                 { key: 'messageLanguage', type: 'string', size: 10 },
                 { key: 'status', type: 'string', size: 20, required: true, default: 'in_transit' }
               ]

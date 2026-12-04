@@ -1,0 +1,109 @@
+name: Provision Qasedak Appwrite tables
+
+on:
+  workflow_dispatch:
+    inputs:
+      database_id:
+        description: "Appwrite TablesDB database ID"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create tables and columns
+        env:
+          APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
+          APPWRITE_PROJECT_ID: 6b12c6680001cabf3bda
+          APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+          DATABASE_ID: ${{ inputs.database_id }}
+        run: |
+          node <<'NODE'
+          const base = process.env.APPWRITE_ENDPOINT;
+          const headers = {
+            'X-Appwrite-Project': process.env.APPWRITE_PROJECT_ID,
+            'X-Appwrite-Key': process.env.APPWRITE_API_KEY,
+            'Content-Type': 'application/json'
+          };
+          const db = encodeURIComponent(process.env.DATABASE_ID);
+          if (!process.env.APPWRITE_API_KEY) {
+            throw new Error('Missing GitHub secret APPWRITE_API_KEY');
+          }
+
+          async function request(path, method = 'GET', body) {
+            const response = await fetch(base + path, {
+              method,
+              headers,
+              body: body === undefined ? undefined : JSON.stringify(body)
+            });
+            const raw = await response.text();
+            let data = {};
+            try { data = raw ? JSON.parse(raw) : {}; } catch {}
+            if (!response.ok) {
+              const error = new Error(`${method} ${path}: HTTP ${response.status} ${data.message || raw}`);
+              error.status = response.status;
+              throw error;
+            }
+            return data;
+          }
+
+          async function ensureTable(id, name) {
+            try {
+              await request(`/tablesdb/${db}/tables/${encodeURIComponent(id)}`);
+              console.log(`Table exists: ${id}`);
+            } catch (e) {
+              if (e.status !== 404) throw e;
+              await request(`/tablesdb/${db}/tables`, 'POST', {
+                tableId: id, name, permissions: [], rowSecurity: true
+              });
+              console.log(`Created table: ${id}`);
+            }
+          }
+
+          async function ensureColumn(table, column) {
+            try {
+              await request(`/tablesdb/${db}/tables/${encodeURIComponent(table)}/columns/${column.type}`, 'POST', {
+                key: column.key,
+                ...(column.size ? { size: column.size } : {}),
+                required: column.required ?? false,
+                ...(column.default !== undefined ? { default: column.default } : {})
+              });
+              console.log(`Created column: ${table}.${column.key}`);
+            } catch (e) {
+              if (e.status === 409) {
+                console.log(`Column already exists: ${table}.${column.key}`);
+                return;
+              }
+              throw e;
+            }
+          }
+
+          (async () => {
+            await ensureTable('users', 'Users');
+            await ensureTable('messages', 'Messages');
+
+            const schema = {
+              users: [
+                { key: 'appwriteUserId', type: 'string', size: 36, required: true },
+                { key: 'displayName', type: 'string', size: 80 },
+                { key: 'uiLanguage', type: 'string', size: 10 }
+              ],
+              messages: [
+                { key: 'senderId', type: 'string', size: 36, required: true },
+                { key: 'receiverId', type: 'string', size: 36, required: true },
+                { key: 'body', type: 'text', size: 65535, required: true },
+                { key: 'messageLanguage', type: 'string', size: 10 },
+                { key: 'status', type: 'string', size: 20, required: true, default: 'in_transit' }
+              ]
+            };
+
+            for (const [table, columns] of Object.entries(schema)) {
+              for (const column of columns) await ensureColumn(table, column);
+            }
+            console.log('Qasedak Appwrite schema provisioning completed.');
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE

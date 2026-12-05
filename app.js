@@ -111,7 +111,7 @@
 
 
   function countWords(value) {
-    return value.trim() ? value.trim().split(/\\s+/u).length : 0;
+    return value.trim() ? value.trim().split(/\s+/u).length : 0;
   }
 
   function updateBioCount() {

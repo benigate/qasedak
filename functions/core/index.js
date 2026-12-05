@@ -646,25 +646,51 @@ export default async ({ req, res, error }) => {
         ],
         total: false
       });
-      const rows = result.rows
-        .filter(row => row.senderId === user.$id || row.receiverId === user.$id)
-        .map(row => ({
-          $id: row.$id,
-          $createdAt: row.$createdAt,
-          senderId: row.senderId,
-          receiverId: row.receiverId,
-          senderUsername: row.senderUsername,
-          receiverUsername: row.receiverUsername,
-          body: row.body,
-          status: row.status || "sent",
-          messageKind: row.messageKind || "text",
-          mediaFileId: row.mediaFileId || "",
-          mediaType: row.mediaType || "",
-          mediaName: row.mediaName || "",
-          mediaSize: row.mediaSize || 0,
-          mediaMimeType: row.mediaMimeType || "",
-          mediaDuration: row.mediaDuration || 0
-        }));
+      const messageRows = result.rows
+        .filter(row => row.senderId === user.$id || row.receiverId === user.$id);
+      // Media rows are the durable source of truth for uploaded files. Joining
+      // them here also repairs older message rows whose media columns were not
+      // returned by an earlier schema/deployment version.
+      const mediaResult = await tables.listRows({
+        databaseId: DATABASE_ID, tableId: MEDIA,
+        queries: [Query.or([
+          Query.equal("ownerId", [user.$id]),
+          Query.equal("recipientId", [user.$id])
+        ]), Query.equal("status", ["sent"]), Query.orderAsc("$createdAt"), Query.limit(100)],
+        total: false
+      });
+      const mediaRows = mediaResult.rows || [];
+      const usedMedia = new Set();
+      const rows = messageRows.map(row => {
+        let media = row.mediaFileId
+          ? mediaRows.find(item => item.fileId === row.mediaFileId && item.status === "sent")
+          : null;
+        const marker = /^\\[(photo|video|audio|voice)\\]$/i.exec(String(row.body || "").trim());
+        if (!media && marker) {
+          const candidates = mediaRows.filter(item => !usedMedia.has(item.$id)
+            && item.status === "sent"
+            && item.ownerId === row.senderId && item.recipientId === row.receiverId
+            && item.mediaType === marker[1].toLowerCase()
+            && Math.abs(new Date(item.$createdAt).getTime() - new Date(row.$createdAt).getTime()) < 10 * 60 * 1000);
+          candidates.sort((x, y) => Math.abs(new Date(x.$createdAt) - new Date(row.$createdAt))
+            - Math.abs(new Date(y.$createdAt) - new Date(row.$createdAt)));
+          media = candidates[0] || null;
+        }
+        if (media) usedMedia.add(media.$id);
+        return {
+          $id: row.$id, $createdAt: row.$createdAt,
+          senderId: row.senderId, receiverId: row.receiverId,
+          senderUsername: row.senderUsername, receiverUsername: row.receiverUsername,
+          body: row.body, status: row.status || "sent",
+          messageKind: row.messageKind || (media ? "media" : "text"),
+          mediaFileId: row.mediaFileId || media?.fileId || "",
+          mediaType: row.mediaType || media?.mediaType || "",
+          mediaName: row.mediaName || media?.fileName || "",
+          mediaSize: row.mediaSize || media?.fileSize || 0,
+          mediaMimeType: row.mediaMimeType || media?.mimeType || "",
+          mediaDuration: row.mediaDuration || media?.durationSeconds || 0
+        };
+      });
       return json(res, { ok: true, rows });
     }
 

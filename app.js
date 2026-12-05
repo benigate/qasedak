@@ -37,7 +37,8 @@
   function show(view) {
     document.querySelectorAll('.view').forEach((item) => item.classList.toggle('active', item.id === view + 'View'));
     document.querySelectorAll('.bottom-nav button').forEach((button) => button.classList.toggle('selected', button.dataset.view === view));
-    if (view === 'messages' && currentUser && currentUser.emailVerification) loadMessages();
+    if (view === 'messages' && currentUser && currentUser.emailVerification) { loadMessages(); loadCoreState(); }
+    if (view === 'encounters' && currentUser && currentUser.emailVerification) loadCoreState();
   }
 
   function applyLanguage() {
@@ -46,9 +47,9 @@
     document.querySelectorAll('[data-fa]').forEach((element) => {
       element.textContent = element.dataset[language];
     });
-    $('#messageInput').placeholder = language === 'fa' ? 'پیامت را اینجا بنویس...' : 'Write your message here...';
-    $('#seedCount').textContent = '∞';
+    $('#chatInput').placeholder = language === 'fa' ? 'پیامت را اینجا بنویس...' : 'Write your message here...';
     renderMessages([]);
+    loadCoreState();
   }
 
   function explainError(error) {
@@ -148,7 +149,7 @@
       currentProfile = await ensureProfile(currentUser);
       updateAccountUI();
       setupRealtime();
-      if (currentUser.emailVerification) await loadMessages();
+      if (currentUser.emailVerification) { await loadMessages(); await loadCoreState(); }
     } catch {
       currentUser = null;
       currentProfile = null;
@@ -206,6 +207,7 @@
       if (currentUser.emailVerification) {
         setupRealtime();
         await loadMessages();
+        await loadCoreState();
         setNotice('#authNotice', language === 'fa' ? 'خوش برگشتی!' : 'Welcome back!');
       } else {
         setNotice('#authNotice', language === 'fa' ? 'ایمیلت هنوز تأیید نشده؛ از دکمهٔ ارسال دوبارهٔ ایمیل تأیید استفاده کن.' : 'Your email is not verified yet. Use Resend verification email.', true);
@@ -249,66 +251,118 @@
     currentProfile = null;
     updateAccountUI();
     renderMessages([]);
+    $('#encounterList').replaceChildren(); $('#badgeList').replaceChildren(); $('#connectionSelect').replaceChildren(); $('#seedCount').textContent = '0';
     setNotice('#authNotice', language === 'fa' ? 'از حساب خارج شدی.' : 'You have signed out.');
   }
 
-  async function sendMessage() {
-    if (!currentUser || !currentProfile) {
+  async function callCore(action, values = {}) {
+    if (!currentUser || !currentUser.emailVerification) throw new Error(language === 'fa' ? 'ابتدا وارد حساب تأییدشده شو.' : 'Sign in with a verified account first.');
+    const sessionJwt = await account.createJWT();
+    const execution = await functions.createExecution({ functionId: 'qasedak-core',
+      body: JSON.stringify({ action, ...values }), async: false,
+      headers: { 'x-appwrite-user-jwt': sessionJwt.jwt } });
+    let payload = {};
+    try { payload = JSON.parse(execution.responseBody || '{}'); } catch {}
+    if (execution.statusCode < 200 || execution.statusCode >= 300 || payload.error) throw new Error(payload.error || ('Core service returned HTTP ' + execution.statusCode));
+    return payload;
+  }
+
+  async function releaseDandelion() {
+    if (!currentUser || !currentUser.emailVerification) {
       show('account');
-      setNotice('#authNotice', language === 'fa' ? 'برای ارسال پیام ابتدا وارد شو.' : 'Please sign in first.');
+      setNotice('#authNotice', language === 'fa' ? 'برای رها کردن قاصدک ابتدا ایمیلت را تأیید کن.' : 'Verify your email before releasing a dandelion.', true);
       return;
     }
-    if (!currentUser.emailVerification) {
-      show('account');
-      setNotice('#authNotice', language === 'fa' ? 'برای فعال شدن پیام‌رسان ابتدا ایمیلت را تأیید کن.' : 'Verify your email to activate messaging.', true);
-      return;
-    }
-    const username = $('#recipientInput').value.trim().toLowerCase();
-    const body = $('#messageInput').value.trim();
-    if (!/^[a-z0-9_]{3,30}$/.test(username)) {
-      setNotice('#sendNotice', language === 'fa' ? 'نام کاربری گیرنده را درست وارد کن.' : 'Enter a valid recipient username.', true);
-      return;
-    }
-    if (!body) {
-      setNotice('#sendNotice', language === 'fa' ? 'اول پیامت را بنویس.' : 'Write a message first.', true);
-      return;
-    }
-    if (body.length > 500) return;
+    const button = $('#releaseButton'); button.disabled = true;
+    setNotice('#sendNotice', language === 'fa' ? 'قاصدکت را به باد می‌سپاریم...' : 'Setting your dandelion free...');
     try {
-      setNotice('#sendNotice', language === 'fa' ? 'در حال پیدا کردن گیرنده و ارسال...' : 'Finding recipient and sending...');
-      const matches = await tables.listRows({
-        databaseId: DATABASE_ID,
-        tableId: USERS_TABLE,
-        queries: [Query.equal('username', [username]), Query.limit(1)]
-      });
-      const recipient = matches.rows[0];
-      if (!recipient) throw new Error(language === 'fa' ? 'این نام کاربری پیدا نشد.' : 'No account found with that username.');
-      if (recipient.appwriteUserId === currentUser.$id) throw new Error(language === 'fa' ? 'نمی‌توانی به خودت پیام بفرستی!' : 'You cannot send a message to yourself.');
-      await tables.createRow({
-        databaseId: DATABASE_ID,
-        tableId: MESSAGES_TABLE,
-        rowId: ID.unique(),
-        data: {
-          senderId: currentUser.$id,
-          receiverId: recipient.appwriteUserId,
-          senderUsername: currentProfile.username,
-          receiverUsername: recipient.username,
-          body,
-          messageLanguage: language,
-          status: 'in_transit'
-        },
-        permissions: [
-          Permission.read(Role.user(currentUser.$id)),
-          Permission.read(Role.user(recipient.appwriteUserId))
-        ]
-      });
-      $('#messageInput').value = '';
-      $('#charCount').textContent = '0';
-      setNotice('#sendNotice', language === 'fa' ? 'پیام با موفقیت به قاصدک سپرده شد.' : 'Your message has been sent.');
-      await loadMessages();
-    } catch (error) {
-      setNotice('#sendNotice', explainError(error), true);
+      const result = await callCore('release');
+      setNotice('#sendNotice', result.matched
+        ? (language === 'fa' ? 'دو مسیر به هم رسیدند؛ یک برخورد تازه در انتظار توست.' : 'Two paths have met. A new encounter is waiting.')
+        : (language === 'fa' ? 'قاصدکت به مسیرش رفت؛ شاید برخوردی در راه باشد.' : 'Your dandelion is on its way. An encounter may be ahead.'));
+      await loadCoreState();
+    } catch (e) { setNotice('#sendNotice', explainError(e), true); }
+    finally { button.disabled = false; }
+  }
+
+  async function loadCoreState() {
+    if (!currentUser || !currentUser.emailVerification) return;
+    try {
+      const state = await callCore('state');
+      $('#seedCount').textContent = String(state.seedBalance);
+      $('#releaseBalance').textContent = language === 'fa'
+        ? 'موجودی قاصدک: ' + state.seedBalance + ' · در مسیر: ' + state.travelingCount
+        : 'Dandelions: ' + state.seedBalance + ' · In flight: ' + state.travelingCount;
+      renderEncounters(state.encounters || [], state.seedBalance);
+      renderBadges(state.badges || []);
+      renderConnections(state.connections || []);
+    } catch (e) { setNotice('#authNotice', explainError(e), true); }
+  }
+
+  function renderEncounters(encounters, balance) {
+    const list = $('#encounterList'); list.replaceChildren();
+    if (!encounters.length) {
+      const p = document.createElement('p'); p.className = 'empty';
+      p.textContent = language === 'fa' ? 'هنوز برخوردی نداری. قاصدکت را رها کن و بگذار مسیرها به هم برسند.' : 'No encounters yet. Release a dandelion and let paths meet.';
+      list.append(p); return;
     }
+    encounters.forEach(e => {
+      const card = document.createElement('article'); card.className = 'encounter-card';
+      const title = document.createElement('h3'); title.textContent = (e.displayName || e.username) + ' · @' + e.username;
+      const bio = document.createElement('p'); bio.className = 'encounter-bio';
+      bio.textContent = e.biography || (language === 'fa' ? 'هنوز چیزی درباره خودش ننوشته است.' : 'No biography yet.');
+      const status = document.createElement('p'); status.className = 'encounter-status';
+      const hours = Math.max(0, Math.ceil((new Date(e.expiresAt).getTime() - Date.now()) / 3600000));
+      status.textContent = e.likedByMe
+        ? (language === 'fa' ? (e.likedByThem ? 'هر دو یکدیگر را پسندیده‌اید.' : 'تو پسندیده‌ای؛ منتظر تصمیم طرف مقابل هستی.') : (e.likedByThem ? 'You both like each other.' : 'You liked them; waiting for their decision.'))
+        : (language === 'fa' ? 'برای تصمیم‌گیری ' + hours + ' ساعت فرصت داری.' : hours + ' hours left to decide.');
+      card.append(title, bio, status);
+      const actions = document.createElement('div'); actions.className = 'encounter-actions';
+      const addButton = (label, cls, fn, disabled = false) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.disabled = disabled;
+        b.addEventListener('click', async () => { b.disabled = true; try { await fn(); await loadCoreState(); } catch (err) { setNotice('#encounterNotice', explainError(err), true); } finally { b.disabled = false; } });
+        actions.append(b);
+      };
+      if (!e.likedByMe) addButton(language === 'fa' ? 'می‌پسندم' : 'I like this person', 'primary compact', () => callCore('like', { encounterId: e.encounterId }));
+      addButton(language === 'fa' ? 'فوت کردن قاصدک' : 'Blow the dandelion', 'secondary compact', () => callCore('decline', { encounterId: e.encounterId }));
+      if (e.likedByMe && e.likedByThem && balance < 1 && !e.sacrificeRequestedBy) {
+        addButton(language === 'fa' ? 'درخواست فداکاری' : 'Ask for a sacrifice', 'secondary compact', () => callCore('requestSacrifice', { encounterId: e.encounterId }));
+      }
+      if (e.sacrificeRequestedBy === currentUser.$id && e.sacrificeStatus === 'pending') {
+        const wait = document.createElement('span'); wait.className = 'muted small';
+        wait.textContent = language === 'fa' ? 'درخواست فداکاری فرستاده شد؛ ۲۴ ساعت منتظر پاسخ می‌مانی.' : 'Sacrifice request sent; waiting up to 24 hours.';
+        actions.append(wait);
+      } else if (e.sacrificeRequestedBy && e.sacrificeRequestedBy !== currentUser.$id && e.sacrificeStatus === 'pending') {
+        addButton(language === 'fa' ? 'می‌پذیرم و قاصدک می‌بخشم' : 'Accept and gift a dandelion', 'primary compact', () => callCore('respondSacrifice', { encounterId: e.encounterId, accept: true }), balance < 2);
+        addButton(language === 'fa' ? 'رد درخواست فداکاری' : 'Decline gift request', 'secondary compact', () => callCore('respondSacrifice', { encounterId: e.encounterId, accept: false }));
+      }
+      card.append(actions); list.append(card);
+    });
+  }
+
+  function renderBadges(badges) {
+    const list = $('#badgeList'); list.replaceChildren();
+    if (!badges.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = language === 'fa' ? 'هنوز نشانی نگرفته‌ای.' : 'No badges yet.'; list.append(p); return; }
+    badges.forEach(b => { const item = document.createElement('span'); item.className = 'badge-chip'; item.textContent = b.key === 'selfless' ? (language === 'fa' ? '✧ فداکار' : '✧ Selfless') : b.key; list.append(item); });
+  }
+
+  function renderConnections(connections) {
+    const select = $('#connectionSelect'); const previous = select.value; select.replaceChildren();
+    const first = document.createElement('option'); first.value = ''; first.textContent = language === 'fa' ? 'یک ارتباط را انتخاب کن' : 'Choose a connection'; select.append(first);
+    connections.forEach(c => { const o = document.createElement('option'); o.value = c.connectionId; o.textContent = (c.displayName || c.username) + ' · @' + c.username; select.append(o); });
+    if (connections.some(c => c.connectionId === previous)) select.value = previous;
+  }
+
+  async function sendConnectedMessage() {
+    const connectionId = $('#connectionSelect').value; const body = $('#chatInput').value.trim();
+    if (!connectionId) { setNotice('#chatNotice', language === 'fa' ? 'ابتدا یک ارتباط تأییدشده انتخاب کن.' : 'Choose a confirmed connection first.', true); return; }
+    if (!body || body.length > 500) { setNotice('#chatNotice', language === 'fa' ? 'پیام باید بین ۱ تا ۵۰۰ نویسه باشد.' : 'Message must be 1–500 characters.', true); return; }
+    try {
+      await callCore('sendMessage', { connectionId, body });
+      $('#chatInput').value = ''; $('#chatCharCount').textContent = '0';
+      setNotice('#chatNotice', language === 'fa' ? 'پیامت فرستاده شد.' : 'Message sent.');
+      await loadMessages();
+    } catch (e) { setNotice('#chatNotice', explainError(e), true); }
   }
 
   function renderMessages(rows) {
@@ -379,7 +433,7 @@
 
   document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
     const view = button.dataset.view;
-    if ((view === 'send' || view === 'messages') && (!currentUser || !currentUser.emailVerification)) {
+    if ((view === 'send' || view === 'encounters' || view === 'messages') && (!currentUser || !currentUser.emailVerification)) {
       show('account');
       setNotice('#authNotice', !currentUser ? (language === 'fa' ? 'برای استفاده از پیام‌رسان وارد حساب شو.' : 'Sign in to use messaging.') : (language === 'fa' ? 'ابتدا ایمیلت را تأیید کن.' : 'Verify your email first.'), true);
       return;
@@ -400,9 +454,9 @@
   $('#verifyButton').addEventListener('click', resendVerification);
   $('#bioInput').addEventListener('input', updateBioCount);
   $('#saveBioButton').addEventListener('click', saveBiography);
-  $('#sendButton').addEventListener('click', sendMessage);
-  $('#messageInput').addEventListener('input', (event) => { $('#charCount').textContent = event.target.value.length; });
-  $('#seedCount').textContent = '∞';
+  $('#releaseButton').addEventListener('click', releaseDandelion);
+  $('#chatSendButton').addEventListener('click', sendConnectedMessage);
+  $('#chatInput').addEventListener('input', (event) => { $('#chatCharCount').textContent = event.target.value.length; });
   $('#spinButton').addEventListener('click', () => {
     const wheel = $('#fortuneWheel');
     const index = Math.floor(Math.random() * fortunes.length);

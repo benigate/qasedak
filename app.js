@@ -915,14 +915,46 @@
   document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => show(button.dataset.go)));
   $('#accountButton').addEventListener('click', () => show('account'));
   const avatarLightbox = $('#avatarLightbox');
-  const closeAvatarLightbox = () => avatarLightbox.classList.add('hidden');
-  $('#profileAvatarImage').addEventListener('click', () => {
+  const avatarLightboxImage = $('#avatarLightboxImage');
+  let avatarZoom = 1;
+  let avatarPinchStart = 0;
+  let avatarPinchZoom = 1;
+  const setAvatarZoom = (value) => {
+    avatarZoom = Math.min(4, Math.max(1, value));
+    avatarLightboxImage.style.transform = 'scale(' + avatarZoom + ')';
+  };
+  const closeAvatarLightbox = () => {
+    avatarLightbox.classList.add('hidden');
+    setAvatarZoom(1);
+  };
+  $('#profileAvatarImage').addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
     if (!$('#profileAvatarImage').src || $('#profileAvatarImage').classList.contains('hidden')) return;
-    $('#avatarLightboxImage').src = $('#profileAvatarImage').src;
+    avatarLightboxImage.src = $('#profileAvatarImage').src;
+    setAvatarZoom(1);
     avatarLightbox.classList.remove('hidden');
   });
   $('#avatarLightboxClose').addEventListener('click', closeAvatarLightbox);
   avatarLightbox.addEventListener('click', (event) => { if (event.target === avatarLightbox) closeAvatarLightbox(); });
+  avatarLightboxImage.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    setAvatarZoom(avatarZoom + (event.deltaY < 0 ? 0.2 : -0.2));
+  }, { passive: false });
+  avatarLightboxImage.addEventListener('touchstart', (event) => {
+    if (event.touches.length === 2) {
+      avatarPinchStart = Math.hypot(event.touches[0].clientX - event.touches[1].clientX, event.touches[0].clientY - event.touches[1].clientY);
+      avatarPinchZoom = avatarZoom;
+    }
+  }, { passive: true });
+  avatarLightboxImage.addEventListener('touchmove', (event) => {
+    if (event.touches.length === 2 && avatarPinchStart) {
+      event.preventDefault();
+      const distance = Math.hypot(event.touches[0].clientX - event.touches[1].clientX, event.touches[0].clientY - event.touches[1].clientY);
+      setAvatarZoom(avatarPinchZoom * distance / avatarPinchStart);
+    }
+  }, { passive: false });
+  avatarLightboxImage.addEventListener('touchend', (event) => { if (event.touches.length < 2) avatarPinchStart = 0; });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeAvatarLightbox(); });
   $('#profileAvatarButton').addEventListener('click', () => {
     if (!currentUser || !currentUser.emailVerification) {

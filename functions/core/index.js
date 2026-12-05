@@ -276,7 +276,8 @@ export default async ({ req, res, error }) => {
       if (encounter.sacrificeRequestedBy) return json(res, { error: "A sacrifice request was already made for this encounter." }, 409);
       const otherId = side === "A" ? encounter.userBId : encounter.userAId;
       const otherProfile = await getProfile(otherId);
-      const otherWallet = await getWallet(otherId);\n      if (Number(otherWallet.seedBalance || 0) < 2) return json(res, { error: "The other person does not have enough dandelions to gift one and confirm." }, 409);
+      const otherWallet = await getWallet(otherId);
+      if (Number(otherWallet.seedBalance || 0) < 2) return json(res, { error: "The other person does not have enough dandelions to gift one and confirm." }, 409);
       await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
         data: { status: "awaiting_sacrifice", sacrificeRequestedBy: user.$id,
           sacrificeExpiresAt: addHours(now(), SACRIFICE_HOURS), sacrificeStatus: "pending" } });

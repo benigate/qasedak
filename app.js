@@ -662,10 +662,13 @@
     if (!pendingMedia.length) return;
     const confirm = $('#mediaPreview .primary');
     confirm.disabled = true;
-    const items = [...pendingMedia];
     try {
-      for (const item of items) await uploadChatMedia(item.file, item.type, item.duration);
-      clearPendingMedia();
+      while (pendingMedia.length) {
+        const item = pendingMedia[0];
+        await uploadChatMedia(item.file, item.type, item.duration);
+        URL.revokeObjectURL(item.previewUrl);
+        pendingMedia.shift();
+      }
       setNotice('#chatNotice', language === 'fa' ? 'همهٔ رسانه‌ها ارسال شدند.' : 'All media sent.');
     } catch (error) { setNotice('#chatNotice', explainError(error), true); }
     finally { renderPendingMedia(); }

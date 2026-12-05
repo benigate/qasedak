@@ -107,7 +107,6 @@
     $('#verifyButton').classList.toggle('hidden', !loggedIn || Boolean(currentUser.emailVerification));
     const hasBiography = Boolean(currentProfile?.biography?.trim());
     $('#bioPanel').classList.toggle('hidden', !loggedIn || !currentProfile || !bioEditorOpen);
-    $('#editProfileButton').classList.toggle('hidden', !loggedIn || !currentProfile);
     $('#editBioButton').classList.toggle('hidden', !loggedIn || !currentProfile || bioEditorOpen);
     const profileDashboard = document.querySelector('#profileView .profile-dashboard');
     if (profileDashboard) profileDashboard.classList.toggle('hidden', !loggedIn || !currentProfile);
@@ -904,7 +903,6 @@
   $('#bioInput').addEventListener('input', updateBioCount);
   $('#saveBioButton').addEventListener('click', saveBiography);
   $('#editBioButton').addEventListener('click', () => { bioEditorOpen = true; updateAccountUI(); $('#bioInput').focus(); });
-  $('#editProfileButton').addEventListener('click', () => { const panel = $('#profileEditPanel'); panel.classList.toggle('hidden'); if (!panel.classList.contains('hidden')) { $('#profileAge').value = currentPrefs.age || ''; $('#profileGender').value = currentPrefs.gender || 'woman'; $('#profileInterest').value = currentPrefs.interestedGender || 'both'; panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   $('#saveProfileButton').addEventListener('click', saveProfile);
   $('#releaseButton').addEventListener('click', releaseDandelion);
   $('#diagnosticsButton').addEventListener('click', runDandelionDiagnostics);

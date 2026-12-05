@@ -123,11 +123,10 @@
             <span class="profile-menu-icon">⌑</span><strong data-fa="حریم خصوصی" data-en="Privacy">حریم خصوصی</strong>
             <small data-fa="انتخاب اطلاعاتی که دیگران از تو می‌بینند" data-en="Choose what others can see about you">انتخاب اطلاعاتی که دیگران از تو می‌بینند</small>
           </button>
-          <article class="profile-menu-card">
+          <button class="profile-menu-card" id="profileSettingsShortcut" type="button">
             <span class="profile-menu-icon">⚙</span><strong data-fa="تنظیمات حساب" data-en="Account settings">تنظیمات حساب</strong>
             <small data-fa="زبان، امنیت و خروج از حساب" data-en="Language, security and sign out">زبان، امنیت و خروج از حساب</small>
-            <span class="profile-menu-actions"><button id="profileLanguageShortcut" type="button" data-fa="تغییر زبان" data-en="Change language">تغییر زبان</button><button id="profilePasswordShortcut" type="button" data-fa="تغییر رمز عبور" data-en="Change password">تغییر رمز عبور</button><button id="profileLogoutShortcut" type="button" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button></span>
-          </article>
+          </button>
         </div>
         <section id="walletPanel" class="wallet-panel hidden" aria-labelledby="walletPanelTitle">
           <div class="wallet-panel-heading">
@@ -163,6 +162,14 @@
             <input id="privacyShowAge" type="checkbox" checked>
           </label>
           <button id="savePrivacyButton" class="primary" type="button" data-fa="ذخیره تنظیمات" data-en="Save settings">ذخیره تنظیمات</button><p id="privacyNotice" class="notice" role="status"></p>
+        </section>
+        <section id="profileSettingsPanel" class="profile-privacy-panel hidden" aria-labelledby="profileSettingsTitle">
+          <div class="profile-badges-heading"><h3 id="profileSettingsTitle" data-fa="تنظیمات حساب" data-en="Account settings">تنظیمات حساب</h3><button id="profileSettingsClose" class="text-button" type="button" data-fa="بستن" data-en="Close">بستن</button></div>
+          <div class="profile-menu-actions">
+            <button id="profileLanguageShortcut" type="button" data-fa="تغییر زبان" data-en="Change language">تغییر زبان</button>
+            <button id="profilePasswordShortcut" type="button" data-fa="تغییر رمز عبور" data-en="Change password">تغییر رمز عبور</button>
+            <button id="profileLogoutShortcut" type="button" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button>
+          </div>
         </section>
         <section id="profileSecurityPanel" class="profile-privacy-panel hidden" aria-labelledby="profileSecurityTitle">
           <div class="profile-badges-heading"><h3 id="profileSecurityTitle" data-fa="امنیت حساب" data-en="Account security">امنیت حساب</h3><button id="profileSecurityClose" class="text-button" type="button" data-fa="بستن" data-en="Close">بستن</button></div>

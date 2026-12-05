@@ -14,6 +14,17 @@
   let currentProfile = null;
   let language = localStorage.getItem('q_lang') || 'fa';
   let realtimeUnsubscribe = null;
+  let wheelRotation = 0;
+  const fortunes = [
+    'امروز به چیزی که آرامشت را می‌سازد فرصت بده.',
+    'یک شروع کوچک می‌تواند مسیر تازه‌ای باز کند.',
+    'رازهای خوب برای دل‌های صبور آشکار می‌شوند.',
+    'شجاعت همیشه بلند و پرصدا نیست؛ گاهی فقط ادامه دادن است.',
+    'امروز نشانه‌ای کوچک را جدی بگیر.',
+    'رویاها با قدم‌های کوچک به جهان نزدیک می‌شوند.',
+    'نور گاهی از همان جایی می‌آید که انتظارش را نداری.',
+    'برای یک اتفاق خوب، جا باز کن.'
+  ];
 
   function setNotice(selector, message, isError = false) {
     const element = $(selector);
@@ -25,7 +36,7 @@
   function show(view) {
     document.querySelectorAll('.view').forEach((item) => item.classList.toggle('active', item.id === view + 'View'));
     document.querySelectorAll('.bottom-nav button').forEach((button) => button.classList.toggle('selected', button.dataset.view === view));
-    if (view === 'messages' && currentUser) loadMessages();
+    if (view === 'messages' && currentUser && currentUser.emailVerification) loadMessages();
   }
 
   function applyLanguage() {
@@ -80,10 +91,11 @@
     const loggedIn = Boolean(currentUser);
     $('#authForms').classList.toggle('hidden', loggedIn);
     $('#logoutButton').classList.toggle('hidden', !loggedIn);
+    $('#verifyButton').classList.toggle('hidden', !loggedIn || Boolean(currentUser.emailVerification));
     if (loggedIn && currentProfile) {
-      $('#accountStatus').textContent = language === 'fa'
-        ? 'وارد شدی: ' + currentProfile.displayName + '  ·  نام کاربری: @' + currentProfile.username
-        : 'Signed in: ' + currentProfile.displayName + ' · Username: @' + currentProfile.username;
+      $('#accountStatus').textContent = !currentUser.emailVerification
+        ? (language === 'fa' ? 'حساب ساخته شده؛ برای فعال شدن، ایمیل خود را تأیید کن. پیام‌رسان تا آن زمان غیرفعال است.' : 'Account created. Verify your email to activate it. Messaging is disabled until then.')
+        : (language === 'fa' ? 'وارد شدی: ' + currentProfile.displayName + '  ·  نام کاربری: @' + currentProfile.username : 'Signed in: ' + currentProfile.displayName + ' · Username: @' + currentProfile.username);
       $('#accountButton').textContent = '@' + currentProfile.username;
     } else {
       $('#accountStatus').textContent = language === 'fa' ? 'برای ارسال و دریافت پیام وارد شو یا حساب بساز.' : 'Sign in or create an account to send and receive messages.';
@@ -97,7 +109,7 @@
       currentProfile = await ensureProfile(currentUser);
       updateAccountUI();
       setupRealtime();
-      await loadMessages();
+      if (currentUser.emailVerification) await loadMessages();
     } catch {
       currentUser = null;
       currentProfile = null;
@@ -110,8 +122,11 @@
     const username = $('#username').value.trim().toLowerCase();
     const email = $('#emailInput').value.trim().toLowerCase();
     const password = $('#passwordInput').value;
-    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !email || password.length < 8) {
-      setNotice('#authNotice', language === 'fa' ? 'نام نمایشی، نام کاربری انگلیسی (۳ تا ۳۰ حرف/عدد/_)، ایمیل و گذرواژه حداقل ۸ نویسه‌ای لازم است.' : 'Enter a display name, a 3–30 character username (letters, numbers, underscores), email, and password of at least 8 characters.', true);
+    const age = Number($('#ageInput').value);
+    const gender = $('#genderInput').value;
+    const interestedGender = $('#interestInput').value;
+    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !email || password.length < 8 || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
+      setNotice('#authNotice', language === 'fa' ? 'همهٔ فیلدها را کامل کن؛ ثبت‌نام فقط برای افراد ۱۸ سال به بالا است.' : 'Complete all fields. Registration is for adults aged 18 or older only.', true);
       return;
     }
     try {
@@ -124,12 +139,13 @@
       if (existing.rows.length) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
       await account.create({ userId: ID.unique(), email, password, name: displayName });
       await account.createEmailPasswordSession({ email, password });
+      await account.updatePrefs({ age, gender, interestedGender });
       currentUser = await account.get();
       currentProfile = await ensureProfile(currentUser, displayName, username);
+      await account.createVerification({ url: location.origin + location.pathname });
       updateAccountUI();
       setupRealtime();
-      await loadMessages();
-      setNotice('#authNotice', language === 'fa' ? 'حساب قاصدکت ساخته شد. خوش آمدی!' : 'Your Qasedak account is ready. Welcome!');
+      setNotice('#authNotice', language === 'fa' ? 'حساب ساخته شد. لینک تأیید به ایمیلت فرستاده شد؛ صندوق ورودی و هرزنامه را بررسی کن.' : 'Account created. A verification link was sent to your email; check your inbox and spam folder.');
     } catch (error) {
       setNotice('#authNotice', explainError(error), true);
     }
@@ -148,11 +164,39 @@
       currentUser = await account.get();
       currentProfile = await ensureProfile(currentUser);
       updateAccountUI();
-      setupRealtime();
-      await loadMessages();
-      setNotice('#authNotice', language === 'fa' ? 'خوش برگشتی!' : 'Welcome back!');
+      if (currentUser.emailVerification) {
+        setupRealtime();
+        await loadMessages();
+        setNotice('#authNotice', language === 'fa' ? 'خوش برگشتی!' : 'Welcome back!');
+      } else {
+        setNotice('#authNotice', language === 'fa' ? 'ایمیلت هنوز تأیید نشده؛ از دکمهٔ ارسال دوبارهٔ ایمیل تأیید استفاده کن.' : 'Your email is not verified yet. Use Resend verification email.', true);
+      }
     } catch (error) {
       setNotice('#authNotice', explainError(error), true);
+    }
+  }
+
+  async function resendVerification() {
+    if (!currentUser) return;
+    try {
+      await account.createVerification({ url: location.origin + location.pathname });
+      setNotice('#authNotice', language === 'fa' ? 'لینک تازهٔ تأیید ایمیل ارسال شد.' : 'A new verification link has been sent.');
+    } catch (error) {
+      setNotice('#authNotice', explainError(error), true);
+    }
+  }
+
+  async function processVerificationLink() {
+    const params = new URLSearchParams(location.search);
+    const userId = params.get('userId');
+    const secret = params.get('secret');
+    if (!userId || !secret) return;
+    try {
+      await account.updateVerification({ userId, secret });
+      history.replaceState({}, document.title, location.pathname);
+      setNotice('#authNotice', language === 'fa' ? 'ایمیل با موفقیت تأیید شد. حالا وارد حساب شو.' : 'Email verified successfully. You can now sign in.');
+    } catch (error) {
+      setNotice('#authNotice', language === 'fa' ? 'لینک تأیید معتبر نیست یا منقضی شده است. دوباره درخواست لینک بده.' : 'This verification link is invalid or expired. Request a new one.', true);
     }
   }
 
@@ -173,6 +217,11 @@
     if (!currentUser || !currentProfile) {
       show('account');
       setNotice('#authNotice', language === 'fa' ? 'برای ارسال پیام ابتدا وارد شو.' : 'Please sign in first.');
+      return;
+    }
+    if (!currentUser.emailVerification) {
+      show('account');
+      setNotice('#authNotice', language === 'fa' ? 'برای فعال شدن پیام‌رسان ابتدا ایمیلت را تأیید کن.' : 'Verify your email to activate messaging.', true);
       return;
     }
     const username = $('#recipientInput').value.trim().toLowerCase();
@@ -285,9 +334,9 @@
 
   document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
     const view = button.dataset.view;
-    if ((view === 'send' || view === 'messages') && !currentUser) {
+    if ((view === 'send' || view === 'messages') && (!currentUser || !currentUser.emailVerification)) {
       show('account');
-      setNotice('#authNotice', language === 'fa' ? 'برای استفاده از پیام‌رسان وارد حساب شو.' : 'Sign in to use messaging.');
+      setNotice('#authNotice', !currentUser ? (language === 'fa' ? 'برای استفاده از پیام‌رسان وارد حساب شو.' : 'Sign in to use messaging.') : (language === 'fa' ? 'ابتدا ایمیلت را تأیید کن.' : 'Verify your email first.'), true);
       return;
     }
     show(view);
@@ -303,12 +352,21 @@
   $('#signupButton').addEventListener('click', signup);
   $('#loginButton').addEventListener('click', login);
   $('#logoutButton').addEventListener('click', logout);
+  $('#verifyButton').addEventListener('click', resendVerification);
   $('#sendButton').addEventListener('click', sendMessage);
   $('#messageInput').addEventListener('input', (event) => { $('#charCount').textContent = event.target.value.length; });
   $('#seedCount').textContent = '∞';
+  $('#spinButton').addEventListener('click', () => {
+    const wheel = $('#fortuneWheel');
+    const index = Math.floor(Math.random() * fortunes.length);
+    wheelRotation += 1440 + (index * 45) + (Math.random() * 20 - 10);
+    wheel.style.transform = 'rotate(' + wheelRotation + 'deg)';
+    $('#wheelResult').textContent = language === 'fa' ? 'پیام امروزت: ' + fortunes[index] : 'Your message: ' + fortunes[index];
+  });
 
   applyLanguage();
   updateAccountUI();
+  processVerificationLink();
   refreshSession();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

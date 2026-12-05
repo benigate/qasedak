@@ -325,6 +325,7 @@
       };
       if (!e.likedByMe) addButton(language === 'fa' ? 'می‌پسندم' : 'I like this person', 'primary compact', () => callCore('like', { encounterId: e.encounterId }));
       addButton(language === 'fa' ? 'فوت کردن قاصدک' : 'Blow the dandelion', 'secondary compact', () => callCore('decline', { encounterId: e.encounterId }));
+      addButton(language === 'fa' ? 'مسدود کردن و خروج امن' : 'Block and leave safely', 'secondary compact', () => callCore('block', { encounterId: e.encounterId }));
       if (e.likedByMe && e.likedByThem && balance < 1 && !e.sacrificeRequestedBy) {
         addButton(language === 'fa' ? 'درخواست فداکاری' : 'Ask for a sacrifice', 'secondary compact', () => callCore('requestSacrifice', { encounterId: e.encounterId }));
       }

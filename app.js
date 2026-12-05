@@ -19,7 +19,6 @@
   let currentUser = null;
   let currentProfile = null;
   let currentPrefs = {};
-  let bioEditorOpen = false;
   let language = localStorage.getItem('q_lang') || 'fa';
   let realtimeUnsubscribe = null;
   let knownConnections = [];
@@ -105,9 +104,6 @@
     $('#authForms').classList.toggle('hidden', loggedIn);
     $('#logoutButton').classList.toggle('hidden', !loggedIn);
     $('#verifyButton').classList.toggle('hidden', !loggedIn || Boolean(currentUser.emailVerification));
-    const hasBiography = Boolean(currentProfile?.biography?.trim());
-    $('#bioPanel').classList.toggle('hidden', !loggedIn || !currentProfile || !bioEditorOpen);
-    $('#editBioButton').classList.toggle('hidden', !loggedIn || !currentProfile || bioEditorOpen);
     const profileDashboard = document.querySelector('#profileView .profile-dashboard');
     if (profileDashboard) profileDashboard.classList.toggle('hidden', !loggedIn || !currentProfile);
     $('#profileGuestPanel').classList.toggle('hidden', loggedIn && Boolean(currentProfile));
@@ -122,7 +118,6 @@
         : (language === 'fa' ? 'وارد شدی: ' + currentProfile.displayName + '  ·  نام کاربری: @' + currentProfile.username : 'Signed in: ' + currentProfile.displayName + ' · Username: @' + currentProfile.username);
       $('#accountButton').textContent = '@' + currentProfile.username;
       $('#bioInput').value = currentProfile.biography || '';
-      $('#editBioButton').textContent = language === 'fa' ? 'ویرایش بیوگرافی' : 'Edit biography';
       $('#profileDisplayName').value = currentProfile.displayName || currentUser.name || '';
       $('#profileUsername').value = currentProfile.username || '';
       $('#profileAge').value = currentPrefs.age || '';
@@ -130,7 +125,6 @@
       $('#profileInterest').value = currentPrefs.interestedGender || 'both';
       updateBioCount();
     } else {
-      $('#bioPanel').classList.add('hidden');
       $('#accountStatus').textContent = language === 'fa' ? 'برای ارسال و دریافت پیام وارد شو یا حساب بساز.' : 'Sign in or create an account to send and receive messages.';
       $('#accountButton').textContent = language === 'fa' ? 'حساب کاربری' : 'Account';
     }
@@ -147,30 +141,6 @@
     $('#bioWordCount').classList.toggle('error', count > 200);
   }
 
-  async function saveBiography() {
-    if (!currentUser || !currentProfile) return;
-    const biography = $('#bioInput').value.trim();
-    const words = countWords(biography);
-    if (words > 200) {
-      setNotice('#bioNotice', language === 'fa' ? 'بیوگرافی نباید بیشتر از ۲۰۰ کلمه باشد.' : 'Your biography must be 200 words or fewer.', true);
-      return;
-    }
-    try {
-      await tables.updateRow({
-        databaseId: DATABASE_ID,
-        tableId: USERS_TABLE,
-        rowId: currentProfile.$id,
-        data: { biography }
-      });
-      currentProfile = { ...currentProfile, biography };
-      bioEditorOpen = false;
-      setNotice('#bioNotice', language === 'fa' ? 'بیوگرافی ذخیره شد.' : 'Biography saved.');
-      updateAccountUI();
-    } catch (error) {
-      setNotice('#bioNotice', explainError(error), true);
-    }
-  }
-
   async function saveProfile() {
     if (!currentUser || !currentProfile) return;
     const displayName = $('#profileDisplayName').value.trim();
@@ -178,6 +148,8 @@
     const age = Number($('#profileAge').value);
     const gender = $('#profileGender').value;
     const interestedGender = $('#profileInterest').value;
+    const biography = $('#bioInput').value.trim();
+    const biographyWords = countWords(biography);
     if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
       setNotice('#profileNotice', language === 'fa' ? 'نام، نام کاربری، سن و ترجیحات را درست وارد کن.' : 'Check your name, username, age and preferences.', true);
       return;
@@ -191,13 +163,13 @@
       }
       await account.updateName({ name: displayName });
       await account.updatePrefs({ age, gender, interestedGender });
-      await tables.updateRow({ databaseId: DATABASE_ID, tableId: USERS_TABLE, rowId: currentProfile.$id, data: { displayName, username } });
+      await tables.updateRow({ databaseId: DATABASE_ID, tableId: USERS_TABLE, rowId: currentProfile.$id, data: { displayName, username, biography } });
       currentUser = await account.get();
       currentPrefs = { age, gender, interestedGender };
-      currentProfile = { ...currentProfile, displayName, username };
+      currentProfile = { ...currentProfile, displayName, username, biography };
       updateAccountUI();
       $('#profileEditPanel').classList.add('hidden');
-      setNotice('#profileNotice', language === 'fa' ? 'اطلاعات پروفایل ذخیره شد.' : 'Profile information saved.');
+      setNotice('#profileNotice', language === 'fa' ? 'اطلاعات پروفایل و بیوگرافی ذخیره شد.' : 'Profile and biography saved.');
     } catch (error) {
       setNotice('#profileNotice', explainError(error), true);
     } finally { button.disabled = false; }
@@ -901,8 +873,6 @@
   $('#logoutButton').addEventListener('click', logout);
   $('#verifyButton').addEventListener('click', resendVerification);
   $('#bioInput').addEventListener('input', updateBioCount);
-  $('#saveBioButton').addEventListener('click', saveBiography);
-  $('#editBioButton').addEventListener('click', () => { bioEditorOpen = true; updateAccountUI(); $('#bioInput').focus(); });
   $('#saveProfileButton').addEventListener('click', saveProfile);
   $('#releaseButton').addEventListener('click', releaseDandelion);
   $('#diagnosticsButton').addEventListener('click', runDandelionDiagnostics);

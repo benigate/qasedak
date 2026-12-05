@@ -10,6 +10,9 @@ const BLOCKS = "blocks";
 const WALLETS = "wallets";
 const MATCHING = "matching_profiles";
 const MESSAGES = "messages";
+const MEDIA = "media";
+const MEDIA_BUCKET = "qasedak-media";
+const MEDIA_LIMITS = { photo: 2, audio: 2, voice: 2, video: 1 };
 const STARTING_SEEDS = 3;
 const ENCOUNTER_HOURS = 48;
 const SACRIFICE_HOURS = 24;
@@ -531,6 +534,86 @@ export default async ({ req, res, error }) => {
       return json(res, { ok: true, accepted: true, connected: true, seedBalance: donorNewBalance });
     }
 
+    if (action === "reserveMediaUpload") {
+      const connectionId = String(body.connectionId || "");
+      const mediaType = String(body.mediaType || "");
+      const fileName = String(body.fileName || "").slice(0, 255);
+      const mimeType = String(body.mimeType || "").slice(0, 100);
+      const fileSize = Number(body.fileSize || 0);
+      const durationSeconds = Number(body.durationSeconds || 0);
+      if (!Object.hasOwn(MEDIA_LIMITS, mediaType) || !connectionId || !fileName || !Number.isInteger(fileSize) || fileSize < 1 || fileSize > 50000000) {
+        return json(res, { error: "Invalid media upload details. Maximum file size is 50 MB." }, 400);
+      }
+      const mimeAllowed = mediaType === "photo" ? /^image\/(jpeg|png|webp)$/i.test(mimeType)
+        : mediaType === "video" ? /^video\/(mp4|webm|quicktime)$/i.test(mimeType)
+        : /^audio\/(mpeg|mp4|ogg|wav|webm|x-wav|aac)$/i.test(mimeType);
+      if (!mimeAllowed) return json(res, { error: "Unsupported media format." }, 400);
+      if (mediaType === "video" && (!Number.isInteger(durationSeconds) || durationSeconds < 1 || durationSeconds > 60)) {
+        return json(res, { error: "Videos must be 60 seconds or shorter." }, 400);
+      }
+      const connection = await tables.getRow({ databaseId: DATABASE_ID, tableId: CONNECTIONS, rowId: connectionId });
+      if (connection.status !== "active" || ![connection.userAId, connection.userBId].includes(user.$id)) {
+        return json(res, { error: "Media is available only in confirmed conversations." }, 403);
+      }
+      const today = new Date(); today.setUTCHours(0, 0, 0, 0);
+      const usage = await tables.listRows({ databaseId: DATABASE_ID, tableId: MEDIA,
+        queries: [Query.equal("ownerId", [user.$id]), Query.greaterThan("$createdAt", today.toISOString()), Query.limit(100)], total: false });
+      const used = usage.rows.filter(row => row.mediaType === mediaType && ["reserved", "sent"].includes(row.status));
+      if (used.length >= MEDIA_LIMITS[mediaType]) {
+        const labels = { photo: "photos", audio: "music/audio files", voice: "voice messages", video: "videos" };
+        return json(res, { error: "Daily " + labels[mediaType] + " limit reached (" + MEDIA_LIMITS[mediaType] + ")." }, 429);
+      }
+      const reservationId = ID.unique();
+      await tables.createRow({ databaseId: DATABASE_ID, tableId: MEDIA, rowId: reservationId,
+        data: { ownerId: user.$id, recipientId: connection.userAId === user.$id ? connection.userBId : connection.userAId,
+          connectionId, fileId: reservationId, mediaType, mimeType, fileName, fileSize,
+          durationSeconds: mediaType === "video" ? durationSeconds : 0, status: "reserved" }, permissions: [] });
+      return json(res, { ok: true, reservationId, recipientId: connection.userAId === user.$id ? connection.userBId : connection.userAId,
+        remaining: MEDIA_LIMITS[mediaType] - used.length - 1 });
+    }
+
+    if (action === "cancelMediaUpload") {
+      const reservationId = String(body.reservationId || "");
+      const reservation = await tables.getRow({ databaseId: DATABASE_ID, tableId: MEDIA, rowId: reservationId });
+      if (reservation.ownerId !== user.$id || reservation.status !== "reserved") return json(res, { error: "Upload reservation unavailable." }, 403);
+      await tables.updateRow({ databaseId: DATABASE_ID, tableId: MEDIA, rowId: reservationId, data: { status: "cancelled" } });
+      return json(res, { ok: true });
+    }
+
+    if (action === "sendMediaMessage") {
+      const connectionId = String(body.connectionId || "");
+      const reservationId = String(body.reservationId || "");
+      const durationSeconds = Number(body.durationSeconds || 0);
+      const reservation = await tables.getRow({ databaseId: DATABASE_ID, tableId: MEDIA, rowId: reservationId });
+      if (reservation.ownerId !== user.$id || reservation.connectionId !== connectionId || reservation.status !== "reserved") {
+        return json(res, { error: "Media reservation is invalid or expired." }, 403);
+      }
+      const connection = await tables.getRow({ databaseId: DATABASE_ID, tableId: CONNECTIONS, rowId: connectionId });
+      if (connection.status !== "active" || ![connection.userAId, connection.userBId].includes(user.$id)) {
+        return json(res, { error: "This conversation is no longer active." }, 403);
+      }
+      if (reservation.mediaType === "video" && (!Number.isInteger(durationSeconds) || durationSeconds < 1 || durationSeconds > 60)) {
+        return json(res, { error: "Videos must be 60 seconds or shorter." }, 400);
+      }
+      const recipientId = connection.userAId === user.$id ? connection.userBId : connection.userAId;
+      if (reservation.recipientId !== recipientId) return json(res, { error: "Media recipient mismatch." }, 403);
+      const recipientProfile = await getProfile(recipientId);
+      const messageId = ID.unique();
+      const label = "[" + reservation.mediaType + "]";
+      await runTransaction([
+        { kind: "update", databaseId: DATABASE_ID, tableId: MEDIA, rowId: reservationId,
+          data: { status: "sent", durationSeconds: reservation.mediaType === "video" ? durationSeconds : reservation.durationSeconds || 0 } },
+        { kind: "create", databaseId: DATABASE_ID, tableId: MESSAGES, rowId: messageId,
+          data: { senderId: user.$id, receiverId: recipientId, senderUsername: profile.username,
+            receiverUsername: recipientProfile.username, body: label, messageLanguage: profile.uiLanguage || "fa",
+            status: "sent", messageKind: "media", mediaFileId: reservation.fileId, mediaType: reservation.mediaType,
+            mediaName: reservation.fileName, mediaSize: reservation.fileSize, mediaMimeType: reservation.mimeType,
+            mediaDuration: reservation.mediaType === "video" ? durationSeconds : reservation.durationSeconds || 0 },
+          permissions: [] }
+      ]);
+      return json(res, { ok: true, messageId });
+    }
+
     if (action === "inbox") {
       const result = await tables.listRows({
         databaseId: DATABASE_ID,
@@ -555,7 +638,14 @@ export default async ({ req, res, error }) => {
           senderUsername: row.senderUsername,
           receiverUsername: row.receiverUsername,
           body: row.body,
-          status: row.status || "sent"
+          status: row.status || "sent",
+          messageKind: row.messageKind || "text",
+          mediaFileId: row.mediaFileId || "",
+          mediaType: row.mediaType || "",
+          mediaName: row.mediaName || "",
+          mediaSize: row.mediaSize || 0,
+          mediaMimeType: row.mediaMimeType || "",
+          mediaDuration: row.mediaDuration || 0
         }));
       return json(res, { ok: true, rows });
     }

@@ -37,7 +37,7 @@ jobs:
               logging:true,
               entrypoint:"index.js",
               commands:"npm install",
-              scopes:["rows.read","rows.write","users.read"],
+              scopes:["rows.read","rows.write","users.read","files.write"],
               timeout:60,
               description:"Username login, secure random dandelion matching, mutual approval, sacrifice gifts, wallets and connected messaging."
             }));

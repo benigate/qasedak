@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261205-4">
+  <link rel="stylesheet" href="style.css?v=20261205-5">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -135,7 +135,7 @@
         <div id="chatThread" class="chat-thread"><p class="empty">پیامی در این گفت‌وگو نیست؛ اولین پیام را تو بفرست.</p></div>
         <div class="chat-compose">
           <textarea id="chatInput" maxlength="500" rows="1" placeholder="پیامت را اینجا بنویس..."></textarea>
-          <div class="chat-compose-bottom"><span class="counter"><span id="chatCharCount">0</span>/500</span><div class="chat-media-actions"><button id="chatMediaButton" class="chat-tool" type="button" aria-label="افزودن عکس یا فیلم">＋</button><button id="chatMusicButton" class="chat-tool" type="button" data-fa="🎵 موسیقی" data-en="🎵 Music">🎵 موسیقی</button><button id="voiceRecordButton" class="chat-tool" type="button" data-fa="🎙 ضبط صدا" data-en="🎙 Record voice">🎙 ضبط صدا</button><button id="chatSendButton" class="primary chat-send" type="button" data-fa="ارسال" data-en="Send">ارسال</button></div></div>
+          <div class="chat-compose-bottom"><span class="counter"><span id="chatCharCount">0</span>/500</span><div class="chat-media-actions"><button id="chatMediaButton" class="chat-tool" type="button" aria-label="افزودن عکس یا فیلم">＋</button><button id="chatMusicButton" class="chat-tool" style="display:inline-flex!important;visibility:visible!important;opacity:1!important;flex:0 0 auto;min-height:36px;white-space:nowrap" type="button" data-fa="🎵 موسیقی" data-en="🎵 Music">🎵 موسیقی</button><button id="voiceRecordButton" class="chat-tool" type="button" data-fa="🎙 ضبط صدا" data-en="🎙 Record voice">🎙 ضبط صدا</button><button id="chatSendButton" class="primary chat-send" type="button" data-fa="ارسال" data-en="Send">ارسال</button></div></div>
           <input id="chatMediaInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple><input id="chatMusicInput" class="hidden" type="file" accept="audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/webm,audio/aac,audio/x-m4a" multiple>
           <div id="mediaPreview" class="media-preview hidden" aria-live="polite"></div>
           <progress id="mediaUploadProgress" class="media-upload-progress hidden" max="100" value="0"></progress>

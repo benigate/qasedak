@@ -163,7 +163,8 @@ jobs:
             }
 
             await ensureTable('users', 'Users', ['create("users")', 'read("users")', 'read("guests")']);
-            await ensureTable('messages', 'Messages', []);\n            await ensureTable('media', 'Private Chat Media Metadata', []);
+            await ensureTable('messages', 'Messages', []);
+            await ensureTable('media', 'Private Chat Media Metadata', []);
             // Private system tables: no browser-level table permissions.
             await ensureTable('wallets', 'Private Dandelion Wallets', []);
             await ensureTable('matching_profiles', 'Private Matching Preferences', []);
@@ -248,7 +249,10 @@ jobs:
             await ensureIndex('users', 'username_key', ['username']);
           await ensureIndex('users', 'username_unique', ['username'], 'unique');
             await ensureIndex('messages', 'sender_id_key', ['senderId']);
-            await ensureIndex('messages', 'receiver_id_key', ['receiverId']);\n            await ensureIndex('media', 'media_owner_created_key', ['ownerId']);\n            await ensureIndex('media', 'media_connection_key', ['connectionId']);\n            await ensureIndex('media', 'media_file_unique', ['fileId'], 'unique');
+            await ensureIndex('messages', 'receiver_id_key', ['receiverId']);
+            await ensureIndex('media', 'media_owner_created_key', ['ownerId']);
+            await ensureIndex('media', 'media_connection_key', ['connectionId']);
+            await ensureIndex('media', 'media_file_unique', ['fileId'], 'unique');
             await ensureIndex('wallets', 'wallet_user_unique', ['userId'], 'unique');
             await ensureIndex('matching_profiles', 'matching_user_unique', ['userId'], 'unique');
             await ensureIndex('dandelions', 'dandelion_status_key', ['status']);
@@ -265,7 +269,8 @@ jobs:
             // Prevent duplicate rewards if a sacrifice response is submitted twice.
             await ensureIndex('badges', 'badge_encounter_unique', ['userId', 'badgeKey', 'encounterId'], 'unique');
             await ensureIndex('blocks', 'block_pair_unique', ['blockerId', 'blockedId'], 'unique');
-            await ensureMediaBucket();\n            await ensurePlatform();
+            await ensureMediaBucket();
+            await ensurePlatform();
           console.log('Qasedak Appwrite schema and access permissions completed.');
           })().catch(error => { console.error(error); process.exit(1); });
           NODE

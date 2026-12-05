@@ -365,3 +365,5 @@ button.profile-menu-card{cursor:pointer}
 .privacy-option strong{font-size:14px;color:var(--text)}
 .privacy-option small{font-size:12px;line-height:1.8;color:var(--muted)}
 .privacy-option input{width:20px;height:20px;accent-color:#b9a56c;flex:none}
+
+.profile-avatar-wrap{display:flex;flex:0 0 78px;flex-direction:column;align-items:center;gap:6px}.profile-avatar-image{width:100%;height:100%;object-fit:cover;border-radius:50%}.profile-avatar-button{padding:4px 8px;border:1px solid #d8c58b66;border-radius:20px;background:#1b2c25;color:var(--gold);font:inherit;font-size:10px;cursor:pointer}.profile-summary-avatar{overflow:hidden}

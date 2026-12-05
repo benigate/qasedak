@@ -61,9 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           cd functions/core
-          echo "Preparing dependency lockfile..."
-          timeout 180s npm install --package-lock-only --ignore-scripts --no-audit --no-fund --fetch-timeout=60000
-          echo "Packaging function source..."
+          echo "Packaging function source (Appwrite installs node-appwrite from package.json during its build)..."
           tar -czf /tmp/qasedak-core-code.tar.gz --exclude=./node_modules .
           echo "Submitting deployment to Appwrite..."
           status=$(curl --connect-timeout 15 --max-time 120 -sS -o /tmp/deployment.json -w "%{http_code}" -X POST "$APPWRITE_ENDPOINT/functions/qasedak-core/deployments" \
@@ -91,11 +89,26 @@ jobs:
             fi
             deployment_status=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("/tmp/deployment-status.json","utf8")).status || "unknown")')
             echo "Appwrite deployment status: $deployment_status (check $attempt/72)"
-            if [ "$deployment_status" = "active" ]; then
-              echo "Qasedak core is active and ready."
-              exit 0
+            if [ "$deployment_status" = "ready" ] || [ "$deployment_status" = "active" ]; then
+              function_code=$(curl --connect-timeout 10 --max-time 25 -sS -o /tmp/function-status.json -w "%{http_code}" \\
+                "$APPWRITE_ENDPOINT/functions/qasedak-core" \\
+                -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" \\
+                -H "X-Appwrite-Key: $APPWRITE_API_KEY")
+              if [ "$function_code" -ge 200 ] && [ "$function_code" -lt 300 ]; then
+                active_id=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("/tmp/function-status.json","utf8")).deploymentId || "")')
+                live=$(node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync("/tmp/function-status.json","utf8")).live))')
+                if [ "$active_id" = "$deployment_id" ] && [ "$live" = "true" ]; then
+                  echo "Qasedak core deployment is active and live."
+                  exit 0
+                fi
+                echo "Deployment is built, waiting for activation confirmation (active ID: $active_id; live: $live)."
+              else
+                cat /tmp/function-status.json
+                echo "Could not verify the active function deployment (HTTP $function_code)."
+                exit 1
+              fi
             fi
-            if [ "$deployment_status" = "failed" ]; then
+            if [ "$deployment_status" = "failed" ] || [ "$deployment_status" = "canceled" ]; then
               node -e 'const d=JSON.parse(require("fs").readFileSync("/tmp/deployment-status.json","utf8")); console.error(d.buildLogs || d);'
               exit 1
             fi

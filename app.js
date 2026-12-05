@@ -951,6 +951,12 @@
   });
   $('#walletCloseButton').addEventListener('click', () => $('#walletPanel').classList.add('hidden'));
     $('#profileGuestLogin').addEventListener('click', () => show('account'));
+  $('#profileSettingsShortcut').addEventListener('click', () => {
+    if (!currentUser) return;
+    $('#profileSettingsPanel').classList.remove('hidden');
+    $('#profileSettingsPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#profileSettingsClose').addEventListener('click', () => $('#profileSettingsPanel').classList.add('hidden'));
   $('#profilePasswordShortcut').addEventListener('click', () => {
     if (!currentUser) return;
     $('#currentPasswordInput').value = '';

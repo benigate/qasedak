@@ -135,7 +135,9 @@
         <div id="chatThread" class="chat-thread"><p class="empty">پیامی در این گفت‌وگو نیست؛ اولین پیام را تو بفرست.</p></div>
         <div class="chat-compose">
           <textarea id="chatInput" maxlength="500" rows="1" placeholder="پیامت را اینجا بنویس..."></textarea>
-          <div class="chat-compose-bottom"><span class="counter"><span id="chatCharCount">0</span>/500</span><button id="chatSendButton" class="primary chat-send" type="button" data-fa="ارسال" data-en="Send">ارسال</button></div>
+          <div class="chat-compose-bottom"><span class="counter"><span id="chatCharCount">0</span>/500</span><div class="chat-media-actions"><button id="chatMediaButton" class="chat-tool" type="button" aria-label="افزودن عکس، فیلم یا موسیقی">＋</button><button id="voiceRecordButton" class="chat-tool" type="button" data-fa="🎙 ضبط صدا" data-en="🎙 Record voice">🎙 ضبط صدا</button><button id="chatSendButton" class="primary chat-send" type="button" data-fa="ارسال" data-en="Send">ارسال</button></div></div>
+          <input id="chatMediaInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/webm" multiple>
+          <progress id="mediaUploadProgress" class="media-upload-progress hidden" max="100" value="0"></progress>
         </div>
         <p id="chatNotice" class="notice" role="status"></p>
       </div>

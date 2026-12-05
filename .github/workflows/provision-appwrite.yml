@@ -138,6 +138,7 @@ jobs:
             await ensureTable('messages', 'Messages', []);
             // Private system tables: no browser-level table permissions.
             await ensureTable('wallets', 'Private Dandelion Wallets', []);
+            await ensureTable('matching_profiles', 'Private Matching Preferences', []);
             await ensureTable('dandelions', 'Dandelion Flights', []);
             await ensureTable('encounters', 'Dandelion Encounters', []);
             await ensureTable('connections', 'Confirmed Connections', []);
@@ -165,6 +166,11 @@ jobs:
                 { key: 'userId', type: 'string', size: 36, required: true },
                 { key: 'seedBalance', type: 'integer', required: false, default: 3 },
                 { key: 'seedDebt', type: 'integer', required: false, default: 0 }
+              ],
+              matching_profiles: [
+                { key: 'userId', type: 'string', size: 36, required: true },
+                { key: 'gender', type: 'string', size: 10, required: true },
+                { key: 'interestedGender', type: 'string', size: 10, required: true }
               ],
               dandelions: [
                 { key: 'senderId', type: 'string', size: 36, required: true },
@@ -216,6 +222,7 @@ jobs:
             await ensureIndex('messages', 'sender_id_key', ['senderId']);
             await ensureIndex('messages', 'receiver_id_key', ['receiverId']);
             await ensureIndex('wallets', 'wallet_user_unique', ['userId'], 'unique');
+            await ensureIndex('matching_profiles', 'matching_user_unique', ['userId'], 'unique');
             await ensureIndex('dandelions', 'dandelion_status_key', ['status']);
             await ensureIndex('dandelions', 'dandelion_sender_key', ['senderId']);
             await ensureIndex('encounters', 'encounter_pair_unique', ['pairKey'], 'unique');

@@ -311,3 +311,25 @@ input:focus,.form-select:focus,textarea:focus{border-color:#8af2d9;box-shadow:0 
   .place:hover,.conversation-item:hover,.encounter-card:hover{transform:translateY(-2px);border-color:#9cf4df88;box-shadow:0 18px 42px #0007,0 0 24px #44ddc522}
 }
 @media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}}
+
+
+/* Bilingual profile hub */
+.profile-dashboard{display:grid;gap:14px;margin-top:16px}
+.profile-summary-card{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #8e9c7b35;border-radius:20px;background:linear-gradient(135deg,#24392fdd,#24223bdd);box-shadow:0 12px 34px #050b0870}
+.profile-summary-avatar{width:66px;height:66px;flex:0 0 66px;display:grid;place-items:center;border-radius:50%;border:1px solid #d8c58b88;background:radial-gradient(circle,#d8c58b35,#273b32 70%);color:var(--gold);font-size:34px;text-shadow:0 0 22px #d8c58b77}
+.profile-summary-copy{min-width:0}
+.profile-summary-copy h3{margin:0 0 2px;font-size:17px;overflow-wrap:anywhere}
+.profile-summary-copy p{margin:2px 0;font-size:12px}
+.profile-bio-preview{color:#d5d6c9;line-height:1.8;overflow-wrap:anywhere}
+.profile-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.profile-menu-card{min-width:0;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;padding:14px;text-align:start;color:var(--text);font:inherit;border:1px solid #71816c55;border-radius:17px;background:linear-gradient(145deg,#1c3028e8,#211f31e8);box-shadow:0 8px 22px #050b0845}
+button.profile-menu-card{cursor:pointer}
+.profile-menu-card:focus-visible,.profile-menu-actions button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.profile-menu-icon{font-size:23px;line-height:1;color:var(--gold)}
+.profile-menu-card strong{font-size:13px}
+.profile-menu-card small{font-size:11px;line-height:1.8;color:var(--muted);overflow-wrap:anywhere}
+.profile-menu-card small b{color:var(--gold);font-size:13px}
+.profile-menu-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto}
+.profile-menu-actions button{border:1px solid var(--line);border-radius:9px;padding:5px 8px;background:#ffffff08;color:var(--gold);font:inherit;font-size:10px}
+[dir=ltr] .profile-summary-card{flex-direction:row}
+@media(min-width:600px){.profile-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.profile-menu-card{min-height:145px}}

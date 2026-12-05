@@ -31,6 +31,7 @@ Every dandelion carries a message. Every message holds a possibility.
 - Encounters expire after 48 hours; a sacrifice request expires after 24 hours.
 - Declining lets both dandelions continue to new people. Safety blocking is free and prevents future matching between the pair.
 - The profile biography is free-form, with a 200-word limit.
+- Beta wallets currently receive 3 starter dandelions; replenishment/earning rules are intentionally not implemented until the economy is agreed.
 
 ## Background audio direction
 

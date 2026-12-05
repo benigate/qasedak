@@ -651,6 +651,25 @@ export default async ({ req, res, error }) => {
       return json(res, { ok: true, deletedForBoth: true });
     }
 
+    if (action === "markRead") {
+      const connectionId = String(body.connectionId || "");
+      if (!connectionId) return json(res, { error: "Choose a conversation." }, 400);
+      const connection = await tables.getRow({ databaseId: DATABASE_ID, tableId: CONNECTIONS, rowId: connectionId });
+      if (connection.status !== "active" || ![connection.userAId, connection.userBId].includes(user.$id)) {
+        return json(res, { error: "Messages are available only between connected people." }, 403);
+      }
+      const otherId = connection.userAId === user.$id ? connection.userBId : connection.userAId;
+      const unread = await tables.listRows({
+        databaseId: DATABASE_ID, tableId: MESSAGES,
+        queries: [Query.equal("receiverId", [user.$id]), Query.equal("senderId", [otherId]), Query.notEqual("status", ["read"]), Query.limit(100)],
+        total: false
+      });
+      for (const row of unread.rows || []) {
+        await tables.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: row.$id, data: { status: "read" } });
+      }
+      return json(res, { ok: true, markedRead: (unread.rows || []).length });
+    }
+
     if (action === "inbox") {
       const result = await tables.listRows({
         databaseId: DATABASE_ID,

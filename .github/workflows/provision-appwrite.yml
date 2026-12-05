@@ -142,7 +142,8 @@ jobs:
                 { key: 'appwriteUserId', type: 'string', size: 36, required: true },
                 { key: 'displayName', type: 'string', size: 80 },
                 { key: 'username', type: 'string', size: 30 },
-                { key: 'uiLanguage', type: 'string', size: 10 }
+                { key: 'uiLanguage', type: 'string', size: 10 },
+                { key: 'biography', type: 'mediumtext' }
               ],
               messages: [
                 { key: 'senderId', type: 'string', size: 36, required: true },

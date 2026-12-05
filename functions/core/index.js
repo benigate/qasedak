@@ -632,6 +632,25 @@ export default async ({ req, res, error }) => {
       return json(res, { ok: true, messageId });
     }
 
+    if (action === "deleteMessage") {
+      const messageId = String(body.messageId || "");
+      if (!messageId) return json(res, { error: "Message ID is required." }, 400);
+      let message;
+      try { message = await tables.getRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: messageId }); }
+      catch (e) { if (e?.code === 404) return json(res, { ok: true, alreadyDeleted: true }); throw e; }
+      if (![message.senderId, message.receiverId].includes(user.$id)) {
+        return json(res, { error: "You are not a participant in this message." }, 403);
+      }
+      if (message.mediaFileId) {
+        try { await storage.deleteFile({ bucketId: MEDIA_BUCKET, fileId: message.mediaFileId }); }
+        catch (e) { if (e?.code !== 404) throw e; }
+        try { await tables.deleteRow({ databaseId: DATABASE_ID, tableId: MEDIA, rowId: message.mediaFileId }); }
+        catch (e) { if (e?.code !== 404) throw e; }
+      }
+      await tables.deleteRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: messageId });
+      return json(res, { ok: true, deletedForBoth: true });
+    }
+
     if (action === "inbox") {
       const result = await tables.listRows({
         databaseId: DATABASE_ID,

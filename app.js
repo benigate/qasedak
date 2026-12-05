@@ -78,7 +78,8 @@
         appwriteUserId: user.$id,
         displayName: displayName.slice(0, 80),
         username: safeUsername,
-        uiLanguage: language
+        uiLanguage: language,
+        biography: ''
       },
       permissions: [
         Permission.read(Role.users()),
@@ -93,14 +94,51 @@
     $('#authForms').classList.toggle('hidden', loggedIn);
     $('#logoutButton').classList.toggle('hidden', !loggedIn);
     $('#verifyButton').classList.toggle('hidden', !loggedIn || Boolean(currentUser.emailVerification));
+    $('#bioPanel').classList.toggle('hidden', !loggedIn || !currentProfile);
     if (loggedIn && currentProfile) {
       $('#accountStatus').textContent = !currentUser.emailVerification
         ? (language === 'fa' ? 'حساب ساخته شده؛ برای فعال شدن، ایمیل خود را تأیید کن. پیام‌رسان تا آن زمان غیرفعال است.' : 'Account created. Verify your email to activate it. Messaging is disabled until then.')
         : (language === 'fa' ? 'وارد شدی: ' + currentProfile.displayName + '  ·  نام کاربری: @' + currentProfile.username : 'Signed in: ' + currentProfile.displayName + ' · Username: @' + currentProfile.username);
       $('#accountButton').textContent = '@' + currentProfile.username;
+      $('#bioInput').value = currentProfile.biography || '';
+      updateBioCount();
     } else {
+      $('#bioPanel').classList.add('hidden');
       $('#accountStatus').textContent = language === 'fa' ? 'برای ارسال و دریافت پیام وارد شو یا حساب بساز.' : 'Sign in or create an account to send and receive messages.';
       $('#accountButton').textContent = language === 'fa' ? 'حساب کاربری' : 'Account';
+    }
+  }
+
+
+  function countWords(value) {
+    return value.trim() ? value.trim().split(/\\s+/u).length : 0;
+  }
+
+  function updateBioCount() {
+    const count = countWords($('#bioInput').value);
+    $('#bioWordCount').textContent = String(count);
+    $('#bioWordCount').classList.toggle('error', count > 200);
+  }
+
+  async function saveBiography() {
+    if (!currentUser || !currentProfile) return;
+    const biography = $('#bioInput').value.trim();
+    const words = countWords(biography);
+    if (words > 200) {
+      setNotice('#bioNotice', language === 'fa' ? 'بیوگرافی نباید بیشتر از ۲۰۰ کلمه باشد.' : 'Your biography must be 200 words or fewer.', true);
+      return;
+    }
+    try {
+      await tables.updateRow({
+        databaseId: DATABASE_ID,
+        tableId: USERS_TABLE,
+        rowId: currentProfile.$id,
+        data: { biography }
+      });
+      currentProfile = { ...currentProfile, biography };
+      setNotice('#bioNotice', language === 'fa' ? 'بیوگرافی ذخیره شد.' : 'Biography saved.');
+    } catch (error) {
+      setNotice('#bioNotice', explainError(error), true);
     }
   }
 
@@ -360,6 +398,8 @@
   $('#loginButton').addEventListener('click', login);
   $('#logoutButton').addEventListener('click', logout);
   $('#verifyButton').addEventListener('click', resendVerification);
+  $('#bioInput').addEventListener('input', updateBioCount);
+  $('#saveBioButton').addEventListener('click', saveBiography);
   $('#sendButton').addEventListener('click', sendMessage);
   $('#messageInput').addEventListener('input', (event) => { $('#charCount').textContent = event.target.value.length; });
   $('#seedCount').textContent = '∞';

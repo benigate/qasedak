@@ -42,10 +42,9 @@ jobs:
               description:"Secure random dandelion matching, mutual approval, sacrifice gifts, wallets and connected messaging."
             }));
           ')
-          status=$(curl --connect-timeout 15 --max-time 60 -sS -o /tmp/function.json -w "%{http_code}" -X POST "$APPWRITE_ENDPOINT/functions" "${headers[@]}" -H "Content-Type: application/json" --data "$payload")
-          if [ "$status" = "409" ]; then
-            status=$(curl --connect-timeout 15 --max-time 60 -sS -o /tmp/function.json -w "%{http_code}" -X PUT "$APPWRITE_ENDPOINT/functions/qasedak-core" "${headers[@]}" -H "Content-Type: application/json" --data "$payload")
-          fi
+          # The core function already exists. Update it directly; attempting POST
+          # first can hit the plan's function-creation quota before returning 409.
+          status=$(curl --connect-timeout 15 --max-time 60 -sS -o /tmp/function.json -w "%{http_code}" -X PUT "$APPWRITE_ENDPOINT/functions/qasedak-core" "${headers[@]}" -H "Content-Type: application/json" --data "$payload")
           if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
             cat /tmp/function.json
             echo "Core function configuration failed (HTTP $status)."

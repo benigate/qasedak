@@ -92,7 +92,7 @@ jobs:
               permissions: ['create("users")'],
               fileSecurity: true,
               enabled: true,
-              maximumFileSize: 52428800,
+              maximumFileSize: 50000000,
               allowedFileExtensions: ['jpg','jpeg','png','webp','mp4','mov','webm','mp3','m4a','ogg','wav']
             };
             try {

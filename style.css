@@ -77,3 +77,8 @@ body:has(#chatRoomView:not(.hidden)) .chat-compose textarea:focus{border:0;outli
 /* Unread message count in the conversation list */
 .conversation-unread{flex:0 0 auto;min-width:23px;height:23px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:var(--gold);color:#17251f;font-size:11px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .conversation-item{gap:10px}
+
+/* Show a red indicator only while unread messages exist. */
+.bottom-nav button[data-view="messages"]{position:relative}
+.messages-status-dot{display:none;position:absolute;top:3px;inset-inline-end:calc(50% - 20px);width:9px;height:9px;min-width:9px;border:1.5px solid #111c17;border-radius:50%;padding:0;z-index:1}
+.messages-status-dot.has-unread{display:block;background:#e05252;box-shadow:0 0 6px #e0525266}

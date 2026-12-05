@@ -42,7 +42,7 @@ jobs:
               commands:"npm install",
               scopes:["rows.read"],
               timeout:30,
-              description:"Returns only the authenticated user's sent and received messages."
+              description:"Returns only messages sent or received by the authenticated user."
             }));
           ' "$runtime")
 

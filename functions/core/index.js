@@ -431,6 +431,11 @@ export default async ({ req, res, error }) => {
     error("Qasedak core failed: " + (e?.message || String(e)));
     const message = e?.message || String(e);
     const status = e?.code === 404 ? 404 : e?.code === 409 ? 409 : 500;
-    return json(res, { error: status === 500 ? "The request could not be completed. Please try again." : message }, status);
+    // Return a concise diagnostic to the signed-in caller so operational
+    // failures can be identified without exposing credentials or request data.
+    const diagnostic = status === 500
+      ? ("Core error" + (e?.code ? " (" + e.code + ")" : "") + ": " + message.slice(0, 240))
+      : message;
+    return json(res, { error: diagnostic }, status);
   }
 };

@@ -46,13 +46,13 @@
         <input id="displayName" maxlength="80" autocomplete="name" placeholder="نامی که دیگران می‌بینند">
         <label for="username" data-fa="نام کاربری یکتا" data-en="Unique username">نام کاربری یکتا</label>
         <input id="username" maxlength="30" autocomplete="username" placeholder="مثلاً dandelion_7">
-        <label for="emailInput" data-fa="ایمیل" data-en="Email">ایمیل</label>
+        <label for="ageInput" data-fa="سن (فقط ۱۸ سال به بالا)" data-en="Age (18+)">سن (فقط ۱۸ سال به بالا)</label><input id="ageInput" type="number" min="18" max="120" inputmode="numeric" placeholder="18"><label for="genderInput" data-fa="جنسیت" data-en="Gender">جنسیت</label><select id="genderInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Woman</option><option value="man">مرد / Man</option></select><label for="interestInput" data-fa="جنسیت موردعلاقه" data-en="Interested in">جنسیت موردعلاقه</label><select id="interestInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Women</option><option value="man">مرد / Men</option><option value="both">هر دو / Both</option></select><label for="emailInput" data-fa="ایمیل (خصوصی؛ برای تأیید و بازیابی)" data-en="Email (private; verification and recovery)">ایمیل (خصوصی؛ برای تأیید و بازیابی)</label>
         <input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com">
         <label for="passwordInput" data-fa="گذرواژه (حداقل ۸ نویسه)" data-en="Password (at least 8 characters)">گذرواژه (حداقل ۸ نویسه)</label>
         <input id="passwordInput" type="password" minlength="8" autocomplete="current-password" placeholder="••••••••">
         <div class="auth-actions"><button id="signupButton" class="primary" data-fa="ساخت حساب" data-en="Create account">ساخت حساب</button><button id="loginButton" class="secondary" data-fa="ورود" data-en="Sign in">ورود</button></div>
       </div>
-      <button id="logoutButton" class="secondary hidden" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button>
+      <button id="verifyButton" class="secondary hidden" data-fa="ارسال دوبارهٔ ایمیل تأیید" data-en="Resend verification email">ارسال دوبارهٔ ایمیل تأیید</button><button id="logoutButton" class="secondary hidden" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button>
       <p id="authNotice" class="notice" role="status"></p>
     </section>
     <section id="sendView" class="view">
@@ -64,6 +64,7 @@
       <button id="sendButton" class="primary" data-fa="رها کردن قاصدک" data-en="Release dandelion">رها کردن قاصدک</button>
       <p id="sendNotice" class="notice" role="status"></p>
     </section>
+    <section id="wheelView" class="view"><p class="eyebrow" data-fa="یک لحظهٔ جادویی" data-en="A little moment of magic">یک لحظهٔ جادویی</p><h2 data-fa="گردونهٔ بخت قاصدک" data-en="Qasedak Wheel of Fortune">گردونهٔ بخت قاصدک</h2><p class="muted" data-fa="بچرخان و یک پیام الهام‌بخش برای امروزت پیدا کن." data-en="Spin for a little inspiration today.">بچرخان و یک پیام الهام‌بخش برای امروزت پیدا کن.</p><div class="wheel-wrap"><div class="wheel-pointer">▼</div><div id="fortuneWheel" class="fortune-wheel"><span>امید</span><span>راز</span><span>آرامش</span><span>جرئت</span><span>رویا</span><span>شگفتی</span><span>نور</span><span>آغاز</span></div></div><button id="spinButton" class="primary" data-fa="چرخاندن گردونه" data-en="Spin the wheel">چرخاندن گردونه</button><p id="wheelResult" class="wheel-result" aria-live="polite"></p><p class="muted wheel-note" data-fa="این نسخه فقط پیام‌های الهام‌بخش دارد؛ هنوز جایزهٔ واقعی یا خریدی به آن متصل نیست." data-en="This version offers inspirational messages only; no real prizes or purchases are connected yet.">این نسخه فقط پیام‌های الهام‌بخش دارد؛ هنوز جایزهٔ واقعی یا خریدی به آن متصل نیست.</p></section>
     <section id="messagesView" class="view">
       <p class="eyebrow" data-fa="ردّ پیام‌ها" data-en="Message trails">ردّ پیام‌ها</p>
       <h2 data-fa="پیام‌های تو" data-en="Your messages">پیام‌های تو</h2>
@@ -74,7 +75,7 @@
     <button data-view="home" class="selected"><span>⌂</span><small data-fa="خانه" data-en="Home">خانه</small></button>
     <button data-view="world"><span>✧</span><small data-fa="جهان" data-en="World">جهان</small></button>
     <button data-view="send"><span>✳</span><small data-fa="ارسال" data-en="Send">ارسال</small></button>
-    <button data-view="messages"><span>☰</span><small data-fa="پیام‌ها" data-en="Messages">پیام‌ها</small></button>
+    <button data-view="messages"><span>☰</span><small data-fa="پیام‌ها" data-en="Messages">پیام‌ها</small></button><button data-view="wheel"><span>✧</span><small data-fa="گردونه" data-en="Wheel">گردونه</small></button>
   </nav>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
   <script src="app.js"></script>

@@ -16,7 +16,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="قاصدک">✳ <span>قاصدک</span></a>
-    <button id="languageButton" class="language" type="button" aria-label="Change language">فارسی / EN</button>
+    <div class="top-actions"><button id="accountButton" class="language" type="button">حساب کاربری</button><button id="languageButton" class="language" type="button" aria-label="Change language">فارسی / EN</button></div>
   </header>
   <main>
     <section id="homeView" class="view active">
@@ -37,11 +37,29 @@
       <article class="place"><span>♧</span><div><h3 data-fa="درخت ممنوعه" data-en="The Forbidden Tree">درخت ممنوعه</h3><p data-fa="درختی که فقط رهگذران صبور پیدایش می‌کنند." data-en="A tree found only by patient wanderers.">درختی که فقط رهگذران صبور پیدایش می‌کنند.</p></div></article>
       <article class="place"><span>⌂</span><div><h3 data-fa="معبد فراموش‌شده" data-en="The Forgotten Temple">معبد فراموش‌شده</h3><p data-fa="نشانی از تمدنی که قصه‌هایش هنوز زنده‌اند." data-en="A trace of a civilization whose stories remain.">نشانی از تمدنی که قصه‌هایش هنوز زنده‌اند.</p></div></article>
     </section>
+    <section id="accountView" class="view">
+      <p class="eyebrow" data-fa="ورود به جهان قاصدک" data-en="Enter the Qasedak world">ورود به جهان قاصدک</p>
+      <h2 data-fa="حساب قاصدک" data-en="Your Qasedak account">حساب قاصدک</h2>
+      <div id="accountStatus" class="account-status">برای ارسال و دریافت پیام وارد شو یا حساب بساز.</div>
+      <div id="authForms">
+        <label for="displayName" data-fa="نام نمایشی" data-en="Display name">نام نمایشی</label>
+        <input id="displayName" maxlength="80" autocomplete="name" placeholder="نامی که دیگران می‌بینند">
+        <label for="username" data-fa="نام کاربری یکتا" data-en="Unique username">نام کاربری یکتا</label>
+        <input id="username" maxlength="30" autocomplete="username" placeholder="مثلاً dandelion_7">
+        <label for="emailInput" data-fa="ایمیل" data-en="Email">ایمیل</label>
+        <input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com">
+        <label for="passwordInput" data-fa="گذرواژه (حداقل ۸ نویسه)" data-en="Password (at least 8 characters)">گذرواژه (حداقل ۸ نویسه)</label>
+        <input id="passwordInput" type="password" minlength="8" autocomplete="current-password" placeholder="••••••••">
+        <div class="auth-actions"><button id="signupButton" class="primary" data-fa="ساخت حساب" data-en="Create account">ساخت حساب</button><button id="loginButton" class="secondary" data-fa="ورود" data-en="Sign in">ورود</button></div>
+      </div>
+      <button id="logoutButton" class="secondary hidden" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button>
+      <p id="authNotice" class="notice" role="status"></p>
+    </section>
     <section id="sendView" class="view">
       <p class="eyebrow" data-fa="رها کردن یک پیام" data-en="Release a message">رها کردن یک پیام</p>
       <h2 data-fa="چه چیزی می‌خواهی به جهان بگویی؟" data-en="What would you like to tell the world?">چه چیزی می‌خواهی به جهان بگویی؟</h2>
       <p class="muted" data-fa="پیامت به یک نفر می‌رسد؛ پاسخ دادن همیشه انتخاب اوست." data-en="Your message goes to one person. Replying is always their choice.">پیامت به یک نفر می‌رسد؛ پاسخ دادن همیشه انتخاب اوست.</p>
-      <textarea id="messageInput" maxlength="500" placeholder="پیامت را اینجا بنویس..."></textarea>
+      <label for="recipientInput" data-fa="نام کاربری گیرنده" data-en="Recipient username">نام کاربری گیرنده</label><input id="recipientInput" maxlength="30" placeholder="مثلاً dandelion_7" autocomplete="off"><textarea id="messageInput" maxlength="500" placeholder="پیامت را اینجا بنویس..."></textarea>
       <div class="counter"><span id="charCount">0</span>/500</div>
       <button id="sendButton" class="primary" data-fa="رها کردن قاصدک" data-en="Release dandelion">رها کردن قاصدک</button>
       <p id="sendNotice" class="notice" role="status"></p>
@@ -58,6 +76,7 @@
     <button data-view="send"><span>✳</span><small data-fa="ارسال" data-en="Send">ارسال</small></button>
     <button data-view="messages"><span>☰</span><small data-fa="پیام‌ها" data-en="Messages">پیام‌ها</small></button>
   </nav>
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
   <script src="app.js"></script>
 </body>
 </html>

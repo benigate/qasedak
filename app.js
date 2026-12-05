@@ -418,6 +418,7 @@
     try {
       const state = await callCore('state');
       $('#seedCount').textContent = String(state.seedBalance);
+      if ($('#profileHubBalance')) $('#profileHubBalance').textContent = String(state.seedBalance);
       $('#releaseBalance').textContent = language === 'fa'
         ? 'موجودی قاصدک: ' + state.seedBalance + ' · در مسیر: ' + state.travelingCount
         : 'Dandelions: ' + state.seedBalance + ' · In flight: ' + state.travelingCount;

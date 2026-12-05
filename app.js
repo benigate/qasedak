@@ -713,6 +713,16 @@
 
   function renderMessages(rows) {
     cachedMessages = Array.isArray(rows) ? rows : [];
+    const unreadDot = $('#messagesUnreadDot');
+    if (unreadDot) {
+      const hasUnread = cachedMessages.some(message =>
+        message.receiverId === currentUser?.$id && message.status !== 'read'
+      );
+      unreadDot.classList.toggle('has-unread', hasUnread);
+      unreadDot.setAttribute('aria-label', hasUnread
+        ? (language === 'fa' ? 'پیام خوانده‌نشده وجود دارد' : 'Unread messages')
+        : (language === 'fa' ? 'پیام خوانده‌نشده‌ای نیست' : 'No unread messages'));
+    }
     renderConversationList();
     const list = $('#chatThread');
     if (!list) return;

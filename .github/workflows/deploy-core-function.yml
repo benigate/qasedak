@@ -61,13 +61,13 @@ jobs:
           set -euo pipefail
           cd functions/core
           npm install --package-lock-only
-          tar --exclude=code.tar.gz -czf code.tar.gz .
+          tar -czf /tmp/qasedak-core-code.tar.gz --exclude=./node_modules .
           status=$(curl -sS -o /tmp/deployment.json -w "%{http_code}" -X POST "$APPWRITE_ENDPOINT/functions/qasedak-core/deployments" \
             -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" \
             -H "X-Appwrite-Key: $APPWRITE_API_KEY" \
             -F "entrypoint=index.js" \
             -F "activate=true" \
-            -F "code=@code.tar.gz;type=application/gzip")
+            -F "code=@/tmp/qasedak-core-code.tar.gz;type=application/gzip")
           if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
             cat /tmp/deployment.json
             echo "Core function deployment failed (HTTP $status)."

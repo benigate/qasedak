@@ -350,6 +350,30 @@
     return payload;
   }
 
+  async function runDandelionDiagnostics() {
+    const button = $('#diagnosticsButton');
+    button.disabled = true;
+    setNotice('#diagnosticsNotice', language === 'fa' ? 'در حال بررسی صف و تنظیمات؛ هیچ بذری مصرف نمی‌شود...' : 'Checking the queue and preferences; no seeds will be used...');
+    try {
+      const result = await callCore('diagnostics');
+      const p = result.profile || {};
+      const message = language === 'fa'
+        ? 'بررسی کامل شد؛ موجودی: ' + result.walletBalance
+          + ' · قاصدک‌های خودت: ' + result.ownDandelions.length
+          + ' · قاصدک‌های دیگران در صف: ' + result.travelingQueueCount
+          + ' · گزینه‌های سازگار: ' + result.compatibleCandidates
+          + ' · پروفایل ناقص: ' + result.candidatesMissingPreferences
+          + ' · مسدود: ' + result.excludedByBlock
+          + ' · برخورد قبلی: ' + result.excludedByPreviousEncounter
+          + ' · ترجیح تو: ' + (p.gender || 'نامشخص') + ' / ' + (p.interestedGender || 'نامشخص')
+        : 'Done; balance: ' + result.walletBalance + ', your dandelions: ' + result.ownDandelions.length
+          + ', others in queue: ' + result.travelingQueueCount + ', compatible: ' + result.compatibleCandidates;
+      setNotice('#diagnosticsNotice', message);
+    } catch (e) {
+      setNotice('#diagnosticsNotice', explainError(e), true);
+    } finally { button.disabled = false; }
+  }
+
   async function releaseDandelion() {
     if (!currentUser || !currentUser.emailVerification) {
       show('account');
@@ -545,6 +569,7 @@
   $('#editProfileButton').addEventListener('click', () => { const panel = $('#profileEditPanel'); panel.classList.toggle('hidden'); if (!panel.classList.contains('hidden')) { $('#profileAge').value = currentPrefs.age || ''; $('#profileGender').value = currentPrefs.gender || 'woman'; $('#profileInterest').value = currentPrefs.interestedGender || 'both'; panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   $('#saveProfileButton').addEventListener('click', saveProfile);
   $('#releaseButton').addEventListener('click', releaseDandelion);
+  $('#diagnosticsButton').addEventListener('click', runDandelionDiagnostics);
   $('#chatSendButton').addEventListener('click', sendConnectedMessage);
   $('#chatInput').addEventListener('input', (event) => { $('#chatCharCount').textContent = event.target.value.length; });
   $('#spinButton').addEventListener('click', () => {

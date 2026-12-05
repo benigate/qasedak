@@ -6,6 +6,7 @@ const DANDELIONS = "dandelions";
 const ENCOUNTERS = "encounters";
 const CONNECTIONS = "connections";
 const BADGES = "badges";
+const BLOCKS = "blocks";
 const WALLETS = "wallets";
 const MESSAGES = "messages";
 const STARTING_SEEDS = 3;
@@ -212,6 +213,12 @@ export default async ({ req, res, error }) => {
       let keyForPair = "";
       for (const row of candidates) {
         const candidatePair = pairKey(user.$id, row.senderId);
+        const blocked = await tables.listRows({ databaseId: DATABASE_ID, tableId: BLOCKS,
+          queries: [Query.or([
+            Query.and([Query.equal("blockerId", [user.$id]), Query.equal("blockedId", [row.senderId])]),
+            Query.and([Query.equal("blockerId", [row.senderId]), Query.equal("blockedId", [user.$id])])
+          ]), Query.limit(1)], total: false });
+        if (blocked.rows.length) continue;
         const prior = await tables.listRows({ databaseId: DATABASE_ID, tableId: ENCOUNTERS,
           queries: [Query.equal("pairKey", [candidatePair]), Query.limit(1)], total: false });
         if (prior.rows.length) continue;
@@ -246,6 +253,26 @@ export default async ({ req, res, error }) => {
       return json(res, { ok: true, matched: Boolean(candidate), encounterId: encounterId || null,
         otherUsername: candidateUser ? (await getProfile(candidate.senderId)).username : null,
         seedBalance: Number(wallet.seedBalance || 0) - 1 });
+    }
+
+    if (action === "block") {
+      const encounter = await getEncounter(body.encounterId);
+      const side = participant(encounter, user.$id);
+      if (!side || !["pending", "awaiting_sacrifice"].includes(encounter.status)) {
+        return json(res, { error: "This encounter is no longer active." }, 409);
+      }
+      const otherId = side === "A" ? encounter.userBId : encounter.userAId;
+      await runTransaction([
+        { kind: "create", databaseId: DATABASE_ID, tableId: BLOCKS, rowId: ID.unique(),
+          data: { blockerId: user.$id, blockedId: otherId, encounterId: encounter.$id } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
+          data: { status: "blocked", declinedBy: user.$id } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionAId,
+          data: { status: "traveling", encounterId: "" } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionBId,
+          data: { status: "traveling", encounterId: "" } }
+      ]);
+      return json(res, { ok: true, blocked: true });
     }
 
     if (action === "like" || action === "decline") {

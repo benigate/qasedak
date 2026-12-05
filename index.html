@@ -62,15 +62,35 @@
         <p id="bioNotice" class="notice" role="status"></p>
       </section>
       <div id="authForms">
-        <label for="displayName" data-fa="نام نمایشی" data-en="Display name">نام نمایشی</label>
-        <input id="displayName" maxlength="80" autocomplete="name" placeholder="نامی که دیگران می‌بینند">
-        <label for="username" data-fa="نام کاربری یکتا" data-en="Unique username">نام کاربری یکتا</label>
-        <input id="username" maxlength="30" autocomplete="username" placeholder="مثلاً dandelion_7">
-        <label for="ageInput" data-fa="سن (فقط ۱۸ سال به بالا)" data-en="Age (18+)">سن (فقط ۱۸ سال به بالا)</label><input id="ageInput" type="number" min="18" max="120" inputmode="numeric" placeholder="18"><label for="genderInput" data-fa="جنسیت" data-en="Gender">جنسیت</label><select id="genderInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Woman</option><option value="man">مرد / Man</option></select><label for="interestInput" data-fa="جنسیت موردعلاقه" data-en="Interested in">جنسیت موردعلاقه</label><select id="interestInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Women</option><option value="man">مرد / Men</option><option value="both">هر دو / Both</option></select><label for="emailInput" data-fa="ایمیل (خصوصی؛ برای تأیید و بازیابی)" data-en="Email (private; verification and recovery)">ایمیل (خصوصی؛ برای تأیید و بازیابی)</label>
-        <input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com">
-        <label for="passwordInput" data-fa="گذرواژه (حداقل ۸ نویسه)" data-en="Password (at least 8 characters)">گذرواژه (حداقل ۸ نویسه)</label>
-        <input id="passwordInput" type="password" minlength="8" autocomplete="current-password" placeholder="••••••••">
-        <div class="auth-actions"><button id="signupButton" class="primary" data-fa="ساخت حساب" data-en="Create account">ساخت حساب</button><button id="loginButton" class="secondary" data-fa="ورود" data-en="Sign in">ورود</button></div>
+        <section id="loginPanel">
+          <h3 data-fa="ورود به حساب" data-en="Sign in">ورود به حساب</h3>
+          <label for="loginUsernameInput" data-fa="نام کاربری" data-en="Username">نام کاربری</label>
+          <input id="loginUsernameInput" maxlength="30" autocomplete="username" placeholder="مثلاً dandelion_7">
+          <label for="loginPasswordInput" data-fa="گذرواژه" data-en="Password">گذرواژه</label>
+          <input id="loginPasswordInput" type="password" autocomplete="current-password" placeholder="••••••••">
+          <button id="loginButton" class="primary" type="button" data-fa="ورود" data-en="Sign in">ورود</button>
+          <button id="showEmailLoginButton" class="text-button" type="button" data-fa="ورود با ایمیل" data-en="Sign in with email">ورود با ایمیل</button>
+          <section id="emailLoginPanel" class="bio-panel hidden">
+            <label for="emailLoginInput" data-fa="ایمیل ثبت‌شده" data-en="Registered email">ایمیل ثبت‌شده</label>
+            <input id="emailLoginInput" type="email" autocomplete="email" placeholder="you@example.com">
+            <label for="emailLoginPasswordInput" data-fa="گذرواژه" data-en="Password">گذرواژه</label>
+            <input id="emailLoginPasswordInput" type="password" autocomplete="current-password" placeholder="••••••••">
+            <button id="emailLoginButton" class="secondary" type="button" data-fa="ورود با ایمیل" data-en="Sign in with email">ورود با ایمیل</button>
+          </section>
+          <button id="showSignupButton" class="text-button" type="button" data-fa="حساب جدید می‌خواهی؟ ثبت‌نام کن" data-en="New here? Create an account">حساب جدید می‌خواهی؟ ثبت‌نام کن</button>
+        </section>
+        <section id="signupPanel" class="hidden">
+          <h3 data-fa="ساخت حساب تازه" data-en="Create a new account">ساخت حساب تازه</h3>
+          <label for="displayName" data-fa="نام نمایشی" data-en="Display name">نام نمایشی</label><input id="displayName" maxlength="80" autocomplete="name" placeholder="نامی که دیگران می‌بینند">
+          <label for="username" data-fa="نام کاربری یکتا" data-en="Unique username">نام کاربری یکتا</label><input id="username" maxlength="30" autocomplete="username" placeholder="مثلاً dandelion_7">
+          <label for="ageInput" data-fa="سن (فقط ۱۸ سال به بالا)" data-en="Age (18+)">سن (فقط ۱۸ سال به بالا)</label><input id="ageInput" type="number" min="18" max="120" inputmode="numeric" placeholder="18">
+          <label for="genderInput" data-fa="جنسیت" data-en="Gender">جنسیت</label><select id="genderInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Woman</option><option value="man">مرد / Man</option></select>
+          <label for="interestInput" data-fa="جنسیت موردعلاقه" data-en="Interested in">جنسیت موردعلاقه</label><select id="interestInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Women</option><option value="man">مرد / Men</option><option value="both">هر دو / Both</option></select>
+          <label for="emailInput" data-fa="ایمیل (خصوصی؛ برای تأیید و بازیابی)" data-en="Email (private; verification and recovery)">ایمیل (خصوصی؛ برای تأیید و بازیابی)</label><input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com">
+          <label for="passwordInput" data-fa="گذرواژه (حداقل ۸ نویسه)" data-en="Password (at least 8 characters)">گذرواژه (حداقل ۸ نویسه)</label><input id="passwordInput" type="password" minlength="8" autocomplete="new-password" placeholder="••••••••">
+          <button id="signupButton" class="primary" type="button" data-fa="ساخت حساب" data-en="Create account">ساخت حساب</button>
+          <button id="showLoginButton" class="text-button" type="button" data-fa="قبلاً حساب ساخته‌ای؟ ورود" data-en="Already have an account? Sign in">قبلاً حساب ساخته‌ای؟ ورود</button>
+        </section>
       </div>
       <button id="verifyButton" class="secondary hidden" data-fa="ارسال دوبارهٔ ایمیل تأیید" data-en="Resend verification email">ارسال دوبارهٔ ایمیل تأیید</button><button id="logoutButton" class="secondary hidden" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button>
       <p id="authNotice" class="notice" role="status"></p>

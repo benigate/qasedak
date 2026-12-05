@@ -41,6 +41,17 @@
       <p class="eyebrow" data-fa="ورود به جهان قاصدک" data-en="Enter the Qasedak world">ورود به جهان قاصدک</p>
       <h2 data-fa="حساب قاصدک" data-en="Your Qasedak account">حساب قاصدک</h2>
       <div id="accountStatus" class="account-status">برای ارسال و دریافت پیام وارد شو یا حساب بساز.</div>
+      <section id="profileEditPanel" class="bio-panel hidden">
+        <h3 data-fa="ویرایش اطلاعات پروفایل" data-en="Edit profile information">ویرایش اطلاعات پروفایل</h3>
+        <label for="profileDisplayName" data-fa="نام نمایشی" data-en="Display name">نام نمایشی</label><input id="profileDisplayName" maxlength="80">
+        <label for="profileUsername" data-fa="نام کاربری" data-en="Username">نام کاربری</label><input id="profileUsername" maxlength="30" autocomplete="username">
+        <label for="profileAge" data-fa="سن" data-en="Age">سن</label><input id="profileAge" type="number" min="18" max="120">
+        <label for="profileGender" data-fa="جنسیت" data-en="Gender">جنسیت</label><select id="profileGender" class="form-select"><option value="woman">زن / Woman</option><option value="man">مرد / Man</option></select>
+        <label for="profileInterest" data-fa="جنسیت موردعلاقه" data-en="Interested in">جنسیت موردعلاقه</label><select id="profileInterest" class="form-select"><option value="woman">زن / Women</option><option value="man">مرد / Men</option><option value="both">هر دو / Both</option></select>
+        <button id="saveProfileButton" class="secondary" type="button" data-fa="ذخیره اطلاعات پروفایل" data-en="Save profile">ذخیره اطلاعات پروفایل</button><p id="profileNotice" class="notice" role="status"></p>
+      </section>
+      <button id="editProfileButton" class="secondary hidden" type="button" data-fa="ویرایش اطلاعات پروفایل" data-en="Edit profile information">ویرایش اطلاعات پروفایل</button>
+      <button id="editBioButton" class="secondary hidden" type="button" data-fa="ویرایش بیوگرافی" data-en="Edit biography">ویرایش بیوگرافی</button>
       <section id="bioPanel" class="bio-panel hidden">
         <h3 data-fa="بیوگرافی من" data-en="My biography">بیوگرافی من</h3>
         <p class="muted" data-fa="خودت را با کلمات خودت توصیف کن؛ از شخصیت، علایق و سلیقه‌هایت بنویس." data-en="Describe yourself in your own words: your personality, interests and tastes.">خودت را با کلمات خودت توصیف کن؛ از شخصیت، علایق و سلیقه‌هایت بنویس.</p>

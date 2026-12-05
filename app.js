@@ -572,9 +572,10 @@
     if (!reservation.reservationId || !reservation.recipientId) throw new Error(reservation.error || 'Could not reserve media quota.');
     let uploaded = false;
     try {
+      // Browser sessions can grant permissions only to the current user.
+      // The trusted Core Function grants the recipient access after upload.
       const permissions = [
         Permission.read(Role.user(currentUser.$id)),
-        Permission.read(Role.user(reservation.recipientId)),
         Permission.delete(Role.user(currentUser.$id))
       ];
       const progress = $('#mediaUploadProgress');

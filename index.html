@@ -45,7 +45,9 @@
         <h3 data-fa="ویرایش اطلاعات پروفایل" data-en="Edit profile information">ویرایش اطلاعات پروفایل</h3>
         <label for="profileDisplayName" data-fa="نام نمایشی" data-en="Display name">نام نمایشی</label><input id="profileDisplayName" maxlength="80">
         <label for="profileUsername" data-fa="نام کاربری" data-en="Username">نام کاربری</label><input id="profileUsername" maxlength="30" autocomplete="username">
-        <label for="profileAge" data-fa="سن" data-en="Age">سن</label><input id="profileAge" type="number" min="18" max="120">
+        <label for="profileBirthDate" data-fa="تاریخ تولد" data-en="Date of birth">تاریخ تولد</label><input id="profileBirthDate" type="date" min="1900-01-01">
+        <p class="muted" data-fa="توجه: تاریخ تولد پس از ثبت، به‌هیچ‌وجه قابل تغییر نیست؛ زیرا مبنای محاسبه سن و تخصیص هدیه تولد شماست." data-en="Important: Your date of birth cannot be changed after submission; it determines your age and birthday gifts.">توجه: تاریخ تولد پس از ثبت، به‌هیچ‌وجه قابل تغییر نیست؛ زیرا مبنای محاسبه سن و تخصیص هدیه تولد شماست.</p>
+        <label for="profileAge" data-fa="سن محاسبه‌شده" data-en="Calculated age">سن محاسبه‌شده</label><input id="profileAge" type="number" min="18" max="120" readonly>
         <label for="profileGender" data-fa="جنسیت" data-en="Gender">جنسیت</label><select id="profileGender" class="form-select"><option value="woman">زن / Woman</option><option value="man">مرد / Man</option></select>
         <label for="profileInterest" data-fa="جنسیت موردعلاقه" data-en="Interested in">جنسیت موردعلاقه</label><select id="profileInterest" class="form-select"><option value="woman">زن / Women</option><option value="man">مرد / Men</option><option value="both">هر دو / Both</option></select>
         <h3 data-fa="بیوگرافی من" data-en="My biography">بیوگرافی من</h3>
@@ -79,7 +81,8 @@
           <h3 data-fa="ساخت حساب تازه" data-en="Create a new account">ساخت حساب تازه</h3>
           <label for="displayName" data-fa="نام نمایشی" data-en="Display name">نام نمایشی</label><input id="displayName" maxlength="80" autocomplete="name" placeholder="نامی که دیگران می‌بینند">
           <label for="username" data-fa="نام کاربری یکتا" data-en="Unique username">نام کاربری یکتا</label><input id="username" maxlength="30" autocomplete="username" placeholder="مثلاً dandelion_7">
-          <label for="ageInput" data-fa="سن (فقط ۱۸ سال به بالا)" data-en="Age (18+)">سن (فقط ۱۸ سال به بالا)</label><input id="ageInput" type="number" min="18" max="120" inputmode="numeric" placeholder="18">
+          <label for="birthDateInput" data-fa="تاریخ تولد" data-en="Date of birth">تاریخ تولد</label><input id="birthDateInput" type="date" min="1900-01-01" required>
+          <p class="muted" data-fa="توجه: تاریخ تولد پس از ثبت، به‌هیچ‌وجه قابل تغییر نیست؛ زیرا مبنای محاسبه سن و تخصیص هدیه تولد شماست." data-en="Important: Your date of birth cannot be changed after submission; it determines your age and birthday gifts.">توجه: تاریخ تولد پس از ثبت، به‌هیچ‌وجه قابل تغییر نیست؛ زیرا مبنای محاسبه سن و تخصیص هدیه تولد شماست.</p>
           <label for="genderInput" data-fa="جنسیت" data-en="Gender">جنسیت</label><select id="genderInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Woman</option><option value="man">مرد / Man</option></select>
           <label for="interestInput" data-fa="جنسیت موردعلاقه" data-en="Interested in">جنسیت موردعلاقه</label><select id="interestInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Women</option><option value="man">مرد / Men</option><option value="both">هر دو / Both</option></select>
           <label for="emailInput" data-fa="ایمیل (خصوصی؛ برای تأیید و بازیابی)" data-en="Email (private; verification and recovery)">ایمیل (خصوصی؛ برای تأیید و بازیابی)</label><input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com">

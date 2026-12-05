@@ -28,6 +28,7 @@ jobs:
           node --check app.js
           node --check functions/core/index.js
           node --check functions/inbox/index.js
+          node --check functions/username-login/index.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site

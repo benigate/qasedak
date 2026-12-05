@@ -519,6 +519,7 @@
     if (!person) return;
     $('#profileModalName').textContent = person.displayName || person.username;
     $('#profileModalUsername').textContent = '@' + person.username;
+    $('#profileModalAccount').textContent = '@' + person.username;
     $('#profileModalBio').textContent = person.biography || (language === 'fa' ? 'هنوز بیوگرافی‌ای ننوشته است.' : 'No biography yet.');
     $('#profileModalAvatar').textContent = (person.displayName || person.username || '✳').trim().slice(0,1).toUpperCase();
     $('#profileModalConnection').textContent = language === 'fa' ? 'ارتباط تأییدشده · امکان گفت‌وگو فعال است' : 'Confirmed connection · messaging is active';

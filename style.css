@@ -23,3 +23,18 @@ input:focus{border-color:var(--gold)}
 .bio-panel h3{margin:0;font-size:17px;color:var(--gold)}
 .bio-panel textarea{margin-top:8px;min-height:130px}
 #bioWordCount.error{color:#f28b82}
+
+.release-symbol{font-size:92px;text-align:center;color:var(--gold);margin:24px auto;text-shadow:0 0 40px #d8c58b66;animation:float 5s ease-in-out infinite}
+.encounter-list{display:grid;gap:14px;margin:16px 0 24px}
+.encounter-card{background:linear-gradient(145deg,#213329,#17241d);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 12px 32px #0002}
+.encounter-card h3{margin:0 0 8px;color:var(--gold);font-size:16px}
+.encounter-bio{white-space:pre-wrap;line-height:1.9;font-size:13px;color:var(--text);margin:8px 0}
+.encounter-status{font-size:11px;color:var(--muted);line-height:1.8}
+.encounter-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.compact{width:auto;margin:0;padding:9px 12px;font-size:12px;flex:1 1 auto}
+button:disabled{opacity:.45;cursor:not-allowed}
+.badge-list{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 24px}
+.badge-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid #b99d5d88;border-radius:30px;background:#4c40244a;color:#ead79d;font-size:12px}
+.small{font-size:11px}
+.bottom-nav button{flex:1;min-width:0}
+.bottom-nav small{white-space:nowrap}

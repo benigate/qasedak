@@ -239,6 +239,46 @@ export default async ({ req, res, error }) => {
       }
     }
 
+    if (action === "diagnostics") {
+      const prefs = await account.getPrefs();
+      await syncMatchingProfile(user.$id, prefs);
+      const [ownRows, queue, ownMatching] = await Promise.all([
+        tables.listRows({ databaseId: DATABASE_ID, tableId: DANDELIONS,
+          queries: [Query.equal("senderId", [user.$id]), Query.orderDesc("$createdAt"), Query.limit(30)], total: false }),
+        tables.listRows({ databaseId: DATABASE_ID, tableId: DANDELIONS,
+          queries: [Query.equal("status", ["traveling"]), Query.notEqual("senderId", user.$id),
+            Query.orderAsc("$createdAt"), Query.limit(100)], total: false }),
+        getMatchingProfile(user.$id)
+      ]);
+      let compatible = 0, missingPreferences = 0, blocked = 0, seenBefore = 0;
+      for (const row of queue.rows) {
+        const otherPrefs = await getMatchingProfile(row.senderId).catch(() => null);
+        if (!otherPrefs || !otherPrefs.gender || !otherPrefs.interestedGender) { missingPreferences++; continue; }
+        if (!isCompatible(prefs, otherPrefs)) continue;
+        const blockRows = await tables.listRows({ databaseId: DATABASE_ID, tableId: BLOCKS,
+          queries: [Query.or([
+            Query.and([Query.equal("blockerId", [user.$id]), Query.equal("blockedId", [row.senderId])]),
+            Query.and([Query.equal("blockerId", [row.senderId]), Query.equal("blockedId", [user.$id])])
+          ]), Query.limit(1)], total: false });
+        if (blockRows.rows.length) { blocked++; continue; }
+        const previous = await tables.listRows({ databaseId: DATABASE_ID, tableId: ENCOUNTERS,
+          queries: [Query.equal("pairKey", [pairKey(user.$id, row.senderId)]), Query.limit(1)], total: false });
+        if (previous.rows.length) { seenBefore++; continue; }
+        compatible++;
+      }
+      return json(res, {
+        ok: true, diagnostic: true,
+        profile: { gender: ownMatching.gender || "", interestedGender: ownMatching.interestedGender || "",
+          prefsGender: prefs.gender || "", prefsInterestedGender: prefs.interestedGender || "" },
+        walletBalance: Number(wallet.seedBalance || 0),
+        ownDandelions: ownRows.rows.map(r => ({ status: r.status, createdAt: r.$createdAt })),
+        travelingQueueCount: queue.rows.length,
+        compatibleCandidates: compatible, candidatesMissingPreferences: missingPreferences,
+        excludedByBlock: blocked, excludedByPreviousEncounter: seenBefore,
+        note: "Read-only diagnostic; it does not release a dandelion or deduct seeds."
+      });
+    }
+
     await expireEncounters();
 
     if (action === "state") {

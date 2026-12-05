@@ -1,0 +1,88 @@
+name: Deploy Qasedak inbox function
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "functions/inbox/**"
+      - ".github/workflows/deploy-inbox-function.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create or update the secured Appwrite function
+        env:
+          APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
+          APPWRITE_PROJECT_ID: 6b12c6680001cabf3bda
+          APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$APPWRITE_API_KEY" || { echo "Missing APPWRITE_API_KEY secret"; exit 1; }
+
+          headers=(-H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" -H "X-Appwrite-Key: $APPWRITE_API_KEY")
+          response=$(curl -fsS "${APPWRITE_ENDPOINT}/functions/runtimes" "${headers[@]}")
+          runtime=$(node -e '
+            const d=JSON.parse(process.argv[1]);
+            const list=d.runtimes || [];
+            const r=list.find(x => /node-22/.test(x.id || x.name || "")) ||
+                    list.find(x => /node-18/.test(x.id || x.name || ""));
+            if (!r) process.exit(2);
+            process.stdout.write(r.id || r.name);
+          ' "$response") || { echo "No supported Node.js 22/18 Appwrite runtime was returned."; exit 1; }
+
+          payload=$(node -e '
+            const runtime=process.argv[1];
+            process.stdout.write(JSON.stringify({
+              functionId:"qasedak-inbox",
+              name:"Qasedak Inbox",
+              runtime,
+              execute:["users"],
+              enabled:true,
+              logging:true,
+              entrypoint:"index.js",
+              commands:"npm install",
+              scopes:["rows.read"],
+              timeout:30,
+              description:"Returns only the authenticated user's sent and received messages."
+            }));
+          ' "$runtime")
+
+          status=$(curl -sS -o /tmp/function.json -w "%{http_code}" -X POST "${APPWRITE_ENDPOINT}/functions" "${headers[@]}" -H "Content-Type: application/json" --data "$payload")
+          if [ "$status" = "409" ]; then
+            status=$(curl -sS -o /tmp/function.json -w "%{http_code}" -X PUT "${APPWRITE_ENDPOINT}/functions/qasedak-inbox" "${headers[@]}" -H "Content-Type: application/json" --data "$payload")
+          fi
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            cat /tmp/function.json
+            echo "Function setup failed (HTTP $status). The API key may need functions.write scope."
+            exit 1
+          fi
+          echo "Function configuration ready with users-only execution and rows.read scope."
+
+      - name: Package and deploy function
+        env:
+          APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
+          APPWRITE_PROJECT_ID: 6b12c6680001cabf3bda
+          APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+        run: |
+          set -euo pipefail
+          cd functions/inbox
+          tar --exclude=code.tar.gz -czf code.tar.gz .
+          status=$(curl -sS -o /tmp/deployment.json -w "%{http_code}" -X POST "${APPWRITE_ENDPOINT}/functions/qasedak-inbox/deployments" \
+            -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" \
+            -H "X-Appwrite-Key: $APPWRITE_API_KEY" \
+            -F "entrypoint=index.js" \
+            -F "activate=true" \
+            -F "code=@code.tar.gz;type=application/gzip")
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            cat /tmp/deployment.json
+            echo "Function deployment failed (HTTP $status)."
+            exit 1
+          fi
+          cat /tmp/deployment.json

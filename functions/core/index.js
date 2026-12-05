@@ -74,7 +74,7 @@ export default async ({ req, res, error }) => {
           : "نام کاربری یا گذرواژه درست نیست." }, response.status === 429 ? 429 : 401);
       }
       const session = await response.json();
-      if (!session.$id || !session.userId) return json(res, { error: "پاسخ سرویس ورود کامل نبود." }, 502);
+      if (!session || typeof session !== "object") return json(res, { error: "پاسخ سرویس ورود قابل خواندن نبود." }, 502);
       return json(res, { email: appUser.email });
     }
 

@@ -839,6 +839,20 @@
     }
   }
 
+  // Keep the bottom-nav unread indicator current even when the Messages view
+  // is not open or realtime delivery is unavailable on the current connection.
+  window.setInterval(() => {
+    if (currentUser?.emailVerification && document.visibilityState === 'visible') {
+      loadMessages();
+    }
+  }, 12000);
+  window.addEventListener('focus', () => {
+    if (currentUser?.emailVerification) loadMessages();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && currentUser?.emailVerification) loadMessages();
+  });
+
   document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
     const view = button.dataset.view;
     if ((view === 'send' || view === 'encounters' || view === 'messages') && (!currentUser || !currentUser.emailVerification)) {

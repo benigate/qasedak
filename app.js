@@ -467,9 +467,10 @@
     if (!connectionId) { setNotice('#chatNotice', language === 'fa' ? 'ابتدا یک ارتباط تأییدشده انتخاب کن.' : 'Choose a confirmed connection first.', true); return; }
     if (!body || body.length > 500) { setNotice('#chatNotice', language === 'fa' ? 'پیام باید بین ۱ تا ۵۰۰ نویسه باشد.' : 'Message must be 1–500 characters.', true); return; }
     try {
-      await callCore('sendMessage', { connectionId, body });
+      const result = await callCore('sendMessage', { connectionId, body });
+      if (!result.messageId) throw new Error(language === 'fa' ? 'سرور شناسهٔ پیام ذخیره‌شده را برنگرداند؛ ارسال تأیید نشد.' : 'The server did not confirm a stored message ID.');
       $('#chatInput').value = ''; $('#chatCharCount').textContent = '0';
-      setNotice('#chatNotice', language === 'fa' ? 'پیامت فرستاده شد.' : 'Message sent.');
+      setNotice('#chatNotice', language === 'fa' ? 'پیام با موفقیت در سرور ذخیره شد.' : 'Message stored successfully on the server.');
       await loadMessages();
     } catch (e) { setNotice('#chatNotice', explainError(e), true); }
   }
@@ -512,19 +513,15 @@
   async function loadMessages() {
     if (!currentUser) return renderMessages([]);
     try {
-      const execution = await functions.createExecution({
-        functionId: 'qasedak-inbox',
-        body: '',
-        async: false
-      });
-      if (execution.statusCode < 200 || execution.statusCode >= 300) {
-        throw new Error('Inbox service returned HTTP ' + execution.statusCode);
-      }
-      const payload = JSON.parse(execution.responseBody || '{}');
+      // Read through the authenticated core function so inbox requests use
+      // the same verified identity and server-side database access as sends.
+      const payload = await callCore('inbox');
       if (!Array.isArray(payload.rows)) throw new Error(payload.error || 'Invalid inbox response.');
       renderMessages(payload.rows);
+      return true;
     } catch (error) {
-      setNotice('#authNotice', explainError(error), true);
+      setNotice('#chatNotice', explainError(error), true);
+      return false;
     }
   }
 

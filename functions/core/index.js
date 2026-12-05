@@ -259,8 +259,8 @@ export default async ({ req, res, error }) => {
       await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id, data });
       const updated = { ...encounter, ...data };
       if (!(updated.likedA && updated.likedB)) return json(res, { ok: true, waiting: true });
-      const a = await getProfile(updated.userAId);
-      const b = await getProfile(updated.userBId);
+      const a = await getWallet(updated.userAId);
+      const b = await getWallet(updated.userBId);
       const result = await finishConnection(updated, a, b);
       return json(res, { ok: true, ...result });
     }
@@ -275,7 +275,6 @@ export default async ({ req, res, error }) => {
       if (Number(wallet.seedBalance || 0) >= 1) return json(res, { error: "You already have enough dandelions." }, 409);
       if (encounter.sacrificeRequestedBy) return json(res, { error: "A sacrifice request was already made for this encounter." }, 409);
       const otherId = side === "A" ? encounter.userBId : encounter.userAId;
-      const otherProfile = await getProfile(otherId);
       const otherWallet = await getWallet(otherId);
       if (Number(otherWallet.seedBalance || 0) < 2) return json(res, { error: "The other person does not have enough dandelions to gift one and confirm." }, 409);
       await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,

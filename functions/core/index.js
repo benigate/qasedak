@@ -239,6 +239,47 @@ export default async ({ req, res, error }) => {
       }
     }
 
+    async function reconcileQueuedDandelion(prefs) {
+      // Both people may already have paid for and released a dandelion while
+      // an older terminal encounter prevented pairing. Reconcile that existing
+      // queue on state reads; never deduct another seed for already-paid items.
+      const mine = await tables.listRows({ databaseId: DATABASE_ID, tableId: DANDELIONS,
+        queries: [Query.equal("senderId", [user.$id]), Query.equal("status", ["traveling"]),
+          Query.orderAsc("$createdAt"), Query.limit(1)], total: false });
+      if (!mine.rows.length) return false;
+      const queue = await tables.listRows({ databaseId: DATABASE_ID, tableId: DANDELIONS,
+        queries: [Query.equal("status", ["traveling"]), Query.notEqual("senderId", user.$id),
+          Query.orderAsc("$createdAt"), Query.limit(100)], total: false });
+      for (const candidate of queue.rows) {
+        const blocked = await tables.listRows({ databaseId: DATABASE_ID, tableId: BLOCKS,
+          queries: [Query.or([
+            Query.and([Query.equal("blockerId", [user.$id]), Query.equal("blockedId", [candidate.senderId])]),
+            Query.and([Query.equal("blockerId", [candidate.senderId]), Query.equal("blockedId", [user.$id])])
+          ]), Query.limit(1)], total: false });
+        if (blocked.rows.length) continue;
+        const prior = await tables.listRows({ databaseId: DATABASE_ID, tableId: ENCOUNTERS,
+          queries: [Query.equal("pairKey", [pairKey(user.$id, candidate.senderId)]), Query.limit(100)], total: false });
+        if (prior.rows.some(item => ["pending", "awaiting_sacrifice", "connected"].includes(item.status))) continue;
+        let otherPrefs;
+        try { otherPrefs = await getMatchingProfile(candidate.senderId); } catch { continue; }
+        if (!isCompatible(prefs, otherPrefs)) continue;
+        const encounterId = ID.unique();
+        const expiry = addHours(now(), ENCOUNTER_HOURS);
+        await runTransaction([
+          { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: mine.rows[0].$id,
+            data: { status: "encounter", encounterId } },
+          { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: candidate.$id,
+            data: { status: "encounter", encounterId } },
+          { kind: "create", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounterId,
+            data: { pairKey: pairKey(user.$id, candidate.senderId), userAId: user.$id, userBId: candidate.senderId,
+              dandelionAId: mine.rows[0].$id, dandelionBId: candidate.$id, status: "pending",
+              likedA: false, likedB: false, expiresAt: expiry, sacrificeRequestedBy: "", sacrificeStatus: "" } }
+        ]);
+        return true;
+      }
+      return false;
+    }
+
     if (action === "diagnostics") {
       const prefs = await account.getPrefs();
       await syncMatchingProfile(user.$id, prefs);
@@ -287,7 +328,9 @@ export default async ({ req, res, error }) => {
     await expireEncounters();
 
     if (action === "state") {
-      await syncMatchingProfile(user.$id, await account.getPrefs());
+      const currentPrefs = await account.getPrefs();
+      await syncMatchingProfile(user.$id, currentPrefs);
+      await reconcileQueuedDandelion(currentPrefs);
       const [encounters, connections, flying, badges] = await Promise.all([
         tables.listRows({ databaseId: DATABASE_ID, tableId: ENCOUNTERS,
           queries: [Query.or([Query.equal("userAId", [user.$id]), Query.equal("userBId", [user.$id])]),

@@ -134,7 +134,7 @@
         </div>
         <div id="chatThread" class="chat-thread"><p class="empty">پیامی در این گفت‌وگو نیست؛ اولین پیام را تو بفرست.</p></div>
         <div class="chat-compose">
-          <textarea id="chatInput" maxlength="500" rows="2" placeholder="پیامت را اینجا بنویس..."></textarea>
+          <textarea id="chatInput" maxlength="500" rows="1" placeholder="پیامت را اینجا بنویس..."></textarea>
           <div class="chat-compose-bottom"><span class="counter"><span id="chatCharCount">0</span>/500</span><button id="chatSendButton" class="primary chat-send" type="button" data-fa="ارسال" data-en="Send">ارسال</button></div>
         </div>
         <p id="chatNotice" class="notice" role="status"></p>
@@ -142,11 +142,14 @@
       <div id="chatProfileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalName">
         <div class="profile-modal-card">
           <button id="closeChatProfileButton" class="profile-modal-close" type="button" aria-label="بستن">×</button>
-          <span id="profileModalAvatar" class="chat-avatar profile-avatar">✳</span>
+          <div class="public-profile-cover"><span id="profileModalAvatar" class="chat-avatar profile-avatar">✳</span></div>
           <h3 id="profileModalName">نام کاربر</h3>
           <p id="profileModalUsername" class="muted">@username</p>
-          <p id="profileModalBio" class="profile-modal-bio">بیوگرافی</p>
-          <p class="profile-modal-note" data-fa="این ارتباط با تأیید دوطرفه شکل گرفته است." data-en="This connection was mutually confirmed.">این ارتباط با تأیید دوطرفه شکل گرفته است.</p>
+
+          <p id="profileModalConnection" class="profile-modal-connection">ارتباط تأییدشده</p>
+          <section class="public-profile-section"><h4 id="profileModalBioLabel">دربارهٔ من</h4><p id="profileModalBio" class="profile-modal-bio">بیوگرافی</p></section>
+          <section class="public-profile-section"><h4 id="profileModalAccountLabel">شناسهٔ عمومی</h4><p class="profile-modal-account">@username</p></section>
+          <p class="profile-modal-note" data-fa="فقط اطلاعات عمومی‌ای نمایش داده می‌شود که صاحب حساب برای پروفایلش ثبت کرده است." data-en="Only information the account owner has made public is shown.">فقط اطلاعات عمومی‌ای نمایش داده می‌شود که صاحب حساب برای پروفایلش ثبت کرده است.</p>
         </div>
       </div>
       <select id="connectionSelect" class="form-select hidden" aria-hidden="true"><option value="">ابتدا یک ارتباط بساز</option></select>

@@ -135,7 +135,7 @@ jobs:
             }
 
             await ensureTable('users', 'Users', ['create("users")', 'read("users")', 'read("guests")']);
-            await ensureTable('messages', 'Messages', ['create("users")']);
+            await ensureTable('messages', 'Messages', []);
             // Private system tables: no browser-level table permissions.
             await ensureTable('wallets', 'Private Dandelion Wallets', []);
             await ensureTable('dandelions', 'Dandelion Flights', []);

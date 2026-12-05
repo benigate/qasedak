@@ -123,6 +123,7 @@
       $('#profileAge').value = currentPrefs.age || '';
       $('#profileGender').value = currentPrefs.gender || 'woman';
       $('#profileInterest').value = currentPrefs.interestedGender || 'both';
+      $('#privacyShowBiography').checked = currentPrefs.showBiography !== false;
       updateBioCount();
     } else {
       $('#accountStatus').textContent = language === 'fa' ? 'برای ارسال و دریافت پیام وارد شو یا حساب بساز.' : 'Sign in or create an account to send and receive messages.';
@@ -166,7 +167,7 @@
         if (duplicate.rows.some(row => row.$id !== currentProfile.$id)) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
       }
       await account.updateName({ name: displayName });
-      await account.updatePrefs({ age, gender, interestedGender });
+      await account.updatePrefs({ ...currentPrefs, age, gender, interestedGender, showBiography: currentPrefs.showBiography !== false });
       await tables.updateRow({ databaseId: DATABASE_ID, tableId: USERS_TABLE, rowId: currentProfile.$id, data: { displayName, username, biography } });
       currentUser = await account.get();
       currentPrefs = { age, gender, interestedGender };
@@ -217,7 +218,7 @@
       if (existing.rows.length) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
       await account.create({ userId: ID.unique(), email, password, name: displayName });
       await account.createEmailPasswordSession({ email, password });
-      await account.updatePrefs({ age, gender, interestedGender });
+      await account.updatePrefs({ age, gender, interestedGender, showBiography: true });
       currentPrefs = { age, gender, interestedGender };
       currentUser = await account.get();
       currentProfile = await ensureProfile(currentUser, displayName, username);
@@ -899,6 +900,23 @@
     panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   $('#profileBadgesClose').addEventListener('click', () => $('#profileBadgesPanel').classList.add('hidden'));
+  $('#profilePrivacyShortcut').addEventListener('click', () => {
+    if (!currentUser || !currentProfile) return;
+    $('#privacyShowBiography').checked = currentPrefs.showBiography !== false;
+    $('#privacyNotice').textContent = '';
+    $('#profilePrivacyPanel').classList.remove('hidden');
+    $('#profilePrivacyPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#profilePrivacyClose').addEventListener('click', () => $('#profilePrivacyPanel').classList.add('hidden'));
+  $('#savePrivacyButton').addEventListener('click', async () => {
+    const button = $('#savePrivacyButton'); button.disabled = true;
+    try {
+      const updatedPrefs = { ...currentPrefs, showBiography: $('#privacyShowBiography').checked };
+      await account.updatePrefs(updatedPrefs); currentPrefs = updatedPrefs;
+      setNotice('#privacyNotice', language === 'fa' ? 'تنظیم حریم خصوصی ذخیره شد.' : 'Privacy settings saved.');
+    } catch (error) { setNotice('#privacyNotice', explainError(error), true); }
+    finally { button.disabled = false; }
+  });
   $('#profileWalletShortcut').addEventListener('click', () => {
     const panel = $('#walletPanel');
     panel.classList.remove('hidden');

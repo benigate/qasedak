@@ -114,6 +114,12 @@ export default async ({ req, res, error }) => {
       return tables.getRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounterId });
     }
 
+    async function findConnectionForEncounter(encounterId) {
+      const found = await tables.listRows({ databaseId: DATABASE_ID, tableId: CONNECTIONS,
+        queries: [Query.equal("encounterId", [encounterId]), Query.limit(1)], total: false });
+      return found.rows[0] || null;
+    }
+
     function participant(encounter, userId) {
       if (encounter.userAId === userId) return "A";
       if (encounter.userBId === userId) return "B";
@@ -121,6 +127,9 @@ export default async ({ req, res, error }) => {
     }
 
     async function finishConnection(encounter, walletA, walletB, balancesAfter = null) {
+      if (encounter.status === "connected" && encounter.connectionId) {
+        return { connected: true, connectionId: encounter.connectionId, alreadyConnected: true };
+      }
       const balanceA = balancesAfter?.a ?? Number(walletA.seedBalance || 0);
       const balanceB = balancesAfter?.b ?? Number(walletB.seedBalance || 0);
       if (balanceA < 1 || balanceB < 1) {
@@ -131,7 +140,8 @@ export default async ({ req, res, error }) => {
         return { connected: false, needsSacrifice: true };
       }
       const connectionId = ID.unique();
-      await runTransaction([
+      try {
+        await runTransaction([
         { kind: "update", databaseId: DATABASE_ID, tableId: WALLETS, rowId: walletA.$id, data: { seedBalance: balanceA - 1 } },
         { kind: "update", databaseId: DATABASE_ID, tableId: WALLETS, rowId: walletB.$id, data: { seedBalance: balanceB - 1 } },
         { kind: "create", databaseId: DATABASE_ID, tableId: CONNECTIONS, rowId: connectionId,
@@ -142,7 +152,17 @@ export default async ({ req, res, error }) => {
           data: { status: "completed", encounterId: encounter.$id } },
         { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionBId,
           data: { status: "completed", encounterId: encounter.$id } }
-      ]);
+        ]);
+      } catch (e) {
+        // The unique encounter index is the final concurrency guard. If another
+        // simultaneous approval already committed, return that connection and
+        // never deduct either wallet a second time.
+        if (e?.code === 409) {
+          const existing = await findConnectionForEncounter(encounter.$id);
+          if (existing) return { connected: true, connectionId: existing.$id, alreadyConnected: true };
+        }
+        throw e;
+      }
       return { connected: true, connectionId };
     }
 

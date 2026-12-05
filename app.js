@@ -856,6 +856,8 @@
   $('#chatSendButton').addEventListener('click', sendConnectedMessage);
   $('#chatMediaButton').addEventListener('click', () => $('#chatMediaInput').click());
   $('#chatMediaInput').addEventListener('change', chooseChatFiles);
+  $('#chatMusicButton').addEventListener('click', () => $('#chatMusicInput').click());
+  $('#chatMusicInput').addEventListener('change', chooseChatFiles);
   $('#voiceRecordButton').addEventListener('click', toggleVoiceRecording);
   $('#chatProfileButton').addEventListener('click', openChatProfile);
   $('#closeChatProfileButton').addEventListener('click', () => $('#chatProfileModal').classList.add('hidden'));

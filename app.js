@@ -564,9 +564,10 @@
     if (!activeConnectionId || !currentUser) throw new Error(language === 'fa' ? 'ابتدا یک گفت‌وگوی فعال را باز کن.' : 'Open an active conversation first.');
     if (!file || file.size > 50000000) throw new Error(language === 'fa' ? 'حجم هر فایل باید حداکثر ۵۰ مگابایت باشد.' : 'Each file must be 50 MB or smaller.');
     if (mediaType === 'video' && (!durationSeconds || durationSeconds > 60)) throw new Error(language === 'fa' ? 'مدت ویدئو باید حداکثر ۶۰ ثانیه باشد.' : 'Videos must be 60 seconds or shorter.');
+    const normalizedMime = String(file.type || '').split(';')[0].trim().toLowerCase();
     const allowed = mediaType === 'photo' ? /^image\/(jpeg|png|webp)$/ :
-      mediaType === 'video' ? /^video\/(mp4|webm|quicktime)$/ : /^audio\/(mpeg|mp4|ogg|wav|webm|x-wav|aac)$/;
-    if (!allowed.test(file.type)) throw new Error(language === 'fa' ? 'قالب این فایل پشتیبانی نمی‌شود.' : 'This file format is not supported.');
+      mediaType === 'video' ? /^video\/(mp4|webm|quicktime)$/ : /^audio\/(mpeg|mp4|ogg|wav|webm|x-wav|aac|x-m4a)$/;
+    if (!allowed.test(normalizedMime)) throw new Error(language === 'fa' ? 'قالب این فایل پشتیبانی نمی‌شود.' : 'This file format is not supported.');
     const reservation = await callCore('reserveMediaUpload', { connectionId: activeConnectionId, mediaType, fileName: file.name, mimeType: file.type, fileSize: file.size, durationSeconds });
     if (!reservation.reservationId || !reservation.recipientId) throw new Error(reservation.error || 'Could not reserve media quota.');
     let uploaded = false;

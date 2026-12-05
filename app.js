@@ -500,8 +500,16 @@
       const preview = document.createElement('small'); preview.className = 'conversation-preview';
       const related = cachedMessages.filter(m => m.senderId === c.userId || m.receiverId === c.userId);
       const last = related[related.length - 1];
-      preview.textContent = last ? last.body : (language === 'fa' ? 'شروع یک گفت‌وگوی تازه' : 'Start a new conversation');
-      details.append(name, username, preview);
+      preview.textContent = last ? (last.messageName || last.body || (language === 'fa' ? 'رسانه' : 'Media')) : (language === 'fa' ? 'شروع یک گفت‌وگوی تازه' : 'Start a new conversation');
+      const unreadCount = related.filter(m => m.receiverId === currentUser?.$id && m.senderId === c.userId && m.status !== 'read').length;
+      if (unreadCount) {
+        const unread = document.createElement('span'); unread.className = 'conversation-unread';
+        unread.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+        unread.setAttribute('aria-label', language === 'fa' ? unreadCount + ' پیام خوانده‌نشده' : unreadCount + ' unread messages');
+        button.append(avatar, details, unread);
+      } else button.append(avatar, details);
+      const arrow = document.createElement('span'); arrow.className = 'conversation-arrow'; arrow.textContent = '‹';
+      button.append(arrow); list.append(button);
       const arrow = document.createElement('span'); arrow.className = 'conversation-arrow'; arrow.textContent = '‹';
       button.append(avatar, details, arrow); list.append(button);
     });
@@ -516,6 +524,7 @@
     $('#chatPersonUsername').textContent = '@' + person.username;
     $('#chatAvatar').textContent = (person.displayName || person.username || '✳').trim().slice(0,1).toUpperCase();
     renderMessages(cachedMessages);
+    callCore('markRead', { connectionId }).then(() => loadMessages()).catch(error => console.warn('Could not mark messages read:', error));
     if (refresh) loadMessages();
   }
 

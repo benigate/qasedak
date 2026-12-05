@@ -20,6 +20,9 @@ export default async ({ req, res, error }) => {
 
     const { Account } = await import("node-appwrite");
     const user = await new Account(identityClient).get();
+    if (!user.emailVerification) {
+      return res.json({ error: "Email verification required." }, 403);
+    }
 
     // Use the function's narrowly-scoped ephemeral key only after identity
     // validation. Never accept a user ID from the request body.
@@ -43,7 +46,20 @@ export default async ({ req, res, error }) => {
       total: false
     });
 
-    return res.json({ rows: result.rows });
+    // Return only the fields the inbox UI needs; do not leak future columns.
+    const rows = result.rows
+      .filter(row => row.senderId === user.$id || row.receiverId === user.$id)
+      .map(row => ({
+        $id: row.$id,
+        $createdAt: row.$createdAt,
+        senderId: row.senderId,
+        receiverId: row.receiverId,
+        senderUsername: row.senderUsername,
+        receiverUsername: row.receiverUsername,
+        body: row.body
+      }));
+
+    return res.json({ rows });
   } catch (e) {
     error("Inbox request failed: " + (e?.message || String(e)));
     return res.json({ error: "Could not load messages." }, 500);

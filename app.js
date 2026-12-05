@@ -554,6 +554,9 @@
     $('#profileModalUsername').textContent = '@' + person.username;
     $('#profileModalAccount').textContent = '@' + person.username;
     $('#profileModalBio').textContent = person.biography || (language === 'fa' ? 'هنوز بیوگرافی‌ای ننوشته است.' : 'No biography yet.');
+    $('#profileModalAgeSection').classList.toggle('hidden', person.age === null || person.age === undefined);
+    $('#profileModalAge').textContent = language === 'fa' ? String(person.age) + ' سال' : String(person.age) + ' years old';
+    $('#profileModalAgeLabel').textContent = language === 'fa' ? 'سن' : 'Age';
     $('#profileModalAvatar').textContent = (person.displayName || person.username || '✳').trim().slice(0,1).toUpperCase();
     $('#profileModalConnection').textContent = language === 'fa' ? 'ارتباط تأییدشده · امکان گفت‌وگو فعال است' : 'Confirmed connection · messaging is active';
     $('#profileModalAccountLabel').textContent = language === 'fa' ? 'شناسهٔ عمومی' : 'Public username';
@@ -904,6 +907,7 @@
     if (!currentUser || !currentProfile) return;
     $('#privacyShowBiography').checked = currentPrefs.showBiography !== false;
     $('#privacyShowInDiscovery').checked = currentPrefs.showInDiscovery !== false;
+    $('#privacyShowAge').checked = currentPrefs.showAge !== false;
     $('#privacyNotice').textContent = '';
     $('#profilePrivacyPanel').classList.remove('hidden');
     $('#profilePrivacyPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -913,7 +917,8 @@
     const button = $('#savePrivacyButton'); button.disabled = true;
     try {
       const updatedPrefs = { ...currentPrefs, showBiography: $('#privacyShowBiography').checked,
-        showInDiscovery: $('#privacyShowInDiscovery').checked };
+        showInDiscovery: $('#privacyShowInDiscovery').checked,
+        showAge: $('#privacyShowAge').checked };
       await account.updatePrefs(updatedPrefs); currentPrefs = updatedPrefs;
       setNotice('#privacyNotice', language === 'fa' ? 'تنظیم حریم خصوصی ذخیره شد.' : 'Privacy settings saved.');
     } catch (error) { setNotice('#privacyNotice', explainError(error), true); }

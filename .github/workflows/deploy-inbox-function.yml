@@ -30,12 +30,26 @@ jobs:
           response=$(curl -fsS "${APPWRITE_ENDPOINT}/functions/runtimes" "${headers[@]}")
           runtime=$(node -e '
             const d=JSON.parse(process.argv[1]);
-            const list=d.runtimes || [];
-            const r=list.find(x => /node-22/.test(x.id || x.name || "")) ||
-                    list.find(x => /node-18/.test(x.id || x.name || ""));
-            if (!r) process.exit(2);
-            process.stdout.write(r.id || r.name);
-          ' "$response") || { echo "No supported Node.js 22/18 Appwrite runtime was returned."; exit 1; }
+            const list=Array.isArray(d.runtimes) ? d.runtimes : [];
+            const candidates=list.map(x => {
+              if (typeof x === "string") return x;
+              if (!x || typeof x !== "object") return "";
+              return Object.values(x).filter(v => typeof v === "string").join(" ");
+            });
+            const match=candidates.find(x => /node[-_ ]?22/i.test(x)) ||
+                        candidates.find(x => /node[-_ ]?18/i.test(x));
+            if (!match) {
+              process.stderr.write("Runtime response shape: " + JSON.stringify(d).slice(0,2500) + "\\n");
+              process.exit(2);
+            }
+            const item=list[candidates.indexOf(match)];
+            if (typeof item === "string") process.stdout.write(item);
+            else {
+              const id=item.id || item.$id || item.name || item.key || item.runtime;
+              if (!id) { process.stderr.write("Matched runtime has no identifier: "+JSON.stringify(item)); process.exit(3); }
+              process.stdout.write(id);
+            }
+          ' "$response") || { echo "Could not identify a supported Node.js runtime from Appwrite's response."; exit 1; }
 
           payload=$(node -e '
             const runtime=process.argv[1];

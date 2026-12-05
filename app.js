@@ -116,18 +116,14 @@
     }
     try {
       setNotice('#authNotice', language === 'fa' ? 'در حال ساخت حساب...' : 'Creating account...');
-      await account.create({ userId: ID.unique(), email, password, name: displayName });
-      await account.createEmailPasswordSession({ email, password });
       const existing = await tables.listRows({
         databaseId: DATABASE_ID,
         tableId: USERS_TABLE,
         queries: [Query.equal('username', [username]), Query.limit(1)]
       });
-      if (existing.rows.length) {
-        await account.delete();
-        await account.deleteSession({ sessionId: 'current' }).catch(() => {});
-        throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است؛ دوباره ثبت‌نام کن و نام دیگری انتخاب کن.' : 'That username is taken. Please sign up again with another one.');
-      }
+      if (existing.rows.length) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
+      await account.create({ userId: ID.unique(), email, password, name: displayName });
+      await account.createEmailPasswordSession({ email, password });
       currentUser = await account.get();
       currentProfile = await ensureProfile(currentUser, displayName, username);
       updateAccountUI();

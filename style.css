@@ -210,3 +210,104 @@ input,.form-select,textarea{background:#101b2acc;border-color:#71849a55}
   body::before,body::after,.dandelion{animation:none!important}
   *{scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+
+/* Qasedak dreamlight art direction — visual skin only; layout stays unchanged */
+:root{
+  --bg:#050d19;
+  --panel:#101c2d;
+  --text:#f6f0e4;
+  --muted:#b6c5d2;
+  --gold:#f0d79c;
+  --line:#77b9b477;
+  --accent:#78f0d0;
+}
+html,body{background-color:#050d19}
+body{
+  background:
+    radial-gradient(ellipse at 8% 18%,#087c7180 0,transparent 31%),
+    radial-gradient(ellipse at 92% 28%,#6135a76b 0,transparent 34%),
+    radial-gradient(ellipse at 50% 100%,#07546a66 0,transparent 42%),
+    linear-gradient(150deg,#04101b 0%,#071a2a 42%,#11102a 76%,#050d19 100%);
+}
+body::before{
+  opacity:.68;
+  background:
+    radial-gradient(2px 2px at 8% 15%,#e8fff4 45%,transparent 65%),
+    radial-gradient(1px 1px at 18% 78%,#f7dca0 45%,transparent 65%),
+    radial-gradient(2px 2px at 33% 36%,#8df7e3 45%,transparent 65%),
+    radial-gradient(1px 1px at 47% 88%,#fff0c4 45%,transparent 65%),
+    radial-gradient(2px 2px at 61% 19%,#c5b7ff 45%,transparent 65%),
+    radial-gradient(1px 1px at 76% 61%,#b9fff0 45%,transparent 65%),
+    radial-gradient(2px 2px at 91% 39%,#f6d99c 45%,transparent 65%),
+    radial-gradient(1px 1px at 84% 90%,#d7c4ff 45%,transparent 65%);
+  background-size:310px 370px;
+}
+body::after{
+  opacity:.72;
+  background:
+    radial-gradient(ellipse at 16% 24%,#00e0b52c 0,transparent 38%),
+    radial-gradient(ellipse at 84% 42%,#9d52ff2d 0,transparent 40%),
+    radial-gradient(ellipse at 48% 88%,#00a9d42b 0,transparent 44%);
+  filter:blur(42px);
+}
+.topbar{
+  background:linear-gradient(90deg,#061a20e8,#11132ae8);
+  border-bottom-color:#8cebd52b;
+}
+.brand{color:#f2dba7;text-shadow:0 0 12px #e8cb8a88,0 0 30px #49dfc755}
+.hero{
+  border-color:#77e8d55c;
+  background:
+    radial-gradient(ellipse at 18% 5%,#00e1b52e,transparent 42%),
+    radial-gradient(ellipse at 88% 80%,#a04cff2b,transparent 48%),
+    linear-gradient(145deg,#0c2934e8,#11172de8 62%,#17122be8);
+  box-shadow:0 22px 70px #0008,0 0 32px #25d6bd18,inset 0 1px #ffffff20;
+}
+.hero::before{
+  background:
+    radial-gradient(ellipse at 50% 110%,#00e7d11c,transparent 52%),
+    linear-gradient(115deg,transparent 12%,#ffffff0a 46%,transparent 72%);
+}
+.hero h1{color:#fff0d0;text-shadow:0 0 22px #f2dba766,0 0 50px #45e2ce35}
+.eyebrow{color:#a7f0d9;text-shadow:0 0 18px #36d9b655}
+.intro,.muted{color:#c3d1dc}
+.dandelion{
+  color:#f4dfa9;
+  text-shadow:0 0 18px #fff0c5,0 0 48px #7ef8e0aa,0 0 90px #6b57df77;
+  filter:drop-shadow(0 0 18px #9fffe8aa);
+}
+.quote{color:#f0dfb8}
+.stats,.place,.account-status,.bio-panel,.message-card,.media-preview,.profile-modal-card,.conversation-item,.encounter-card{
+  border-color:#72d9cb55;
+  background:
+    linear-gradient(130deg,#0b3035bb,#151b36e8 58%,#24183be0);
+  box-shadow:0 14px 38px #0006,0 0 22px #29d8c512,inset 0 1px #ffffff14;
+  backdrop-filter:blur(16px);
+}
+.stats strong{color:#f2d79a;text-shadow:0 0 18px #f4d28c55}
+.stats span{color:#c2d0db}
+.place>span{color:#8cf5d9;text-shadow:0 0 18px #61f3d5aa}
+.primary{
+  color:#15221e;
+  background:linear-gradient(110deg,#f4dfa9 0%,#d8c18c 48%,#a9f0d9 100%);
+  box-shadow:0 8px 30px #d8c18c38,0 0 22px #5de4ce20;
+}
+.secondary,.language,input,.form-select,textarea{border-color:#70d8c45c}
+input,.form-select,textarea{background:linear-gradient(135deg,#0b1d2dcc,#17162cdd);color:#f6f0e4}
+input:focus,.form-select:focus,textarea:focus{border-color:#8af2d9;box-shadow:0 0 0 3px #5de4ce20}
+.bottom-nav{
+  background:linear-gradient(90deg,#061a20f2,#11132af2);
+  border-top-color:#7be7d44a;
+  box-shadow:0 -12px 42px #0008,0 0 28px #36d7c318;
+}
+.bottom-nav button.selected{color:#f3d99f;text-shadow:0 0 16px #f3d99f77}
+.chat-compose{background:linear-gradient(130deg,#0b2931f2,#17172df2);border-color:#70d8c455}
+.chat-tool{background:linear-gradient(130deg,#12363b,#242044);border-color:#70d8c455;color:#d9f7ec}
+.message-outgoing{background:linear-gradient(135deg,#12463f,#1c3450);border-color:#62d9b7}
+.public-profile-cover{background:radial-gradient(ellipse at 18% 20%,#3ee7c7aa,transparent 42%),radial-gradient(ellipse at 82% 78%,#a86aff99,transparent 45%),linear-gradient(130deg,#071e2a,#17132d)}
+@media(hover:hover){
+  .place,.conversation-item,.encounter-card,.stats{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+  .place:hover,.conversation-item:hover,.encounter-card:hover{transform:translateY(-2px);border-color:#9cf4df88;box-shadow:0 18px 42px #0007,0 0 24px #44ddc522}
+}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}}

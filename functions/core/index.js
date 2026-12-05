@@ -299,9 +299,7 @@ export default async ({ req, res, error }) => {
       const donor = wallet;
       const receiver = await getWallet(encounter.sacrificeRequestedBy);
       if (Number(donor.seedBalance || 0) < 2) return json(res, { error: "You need at least two dandelions: one to gift and one to confirm." }, 409);
-      const walletA = encounter.userAId === user.$id ? donor : receiver;
-      const walletB = encounter.userBId === user.$id ? donor : receiver;
-      const donorNewBalance = Number(donor.seedBalance) - 2;
+            const donorNewBalance = Number(donor.seedBalance) - 2;
       const receiverNewBalance = Number(receiver.seedBalance || 0);
       const connectionId = ID.unique();
       await runTransaction([

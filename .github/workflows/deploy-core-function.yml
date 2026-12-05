@@ -36,7 +36,7 @@ jobs:
               logging:true,
               entrypoint:"index.js",
               commands:"npm install",
-              scopes:["rows.read","rows.write","users.read"],
+              scopes:["rows.read","rows.write"],
               timeout:60,
               description:"Secure random dandelion matching, mutual approval, sacrifice gifts, wallets and connected messaging."
             }));
@@ -47,7 +47,7 @@ jobs:
           fi
           if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
             cat /tmp/function.json
-            echo "Core function configuration failed (HTTP $status). Check functions.write scope on APPWRITE_API_KEY."
+            echo "Core function configuration failed (HTTP $status). Ensure APPWRITE_API_KEY itself holds rows.read and rows.write, as well as functions.write."
             exit 1
           fi
           echo "Core function configured with restricted execution and scoped ephemeral key."

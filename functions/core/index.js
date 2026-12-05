@@ -1,0 +1,342 @@
+import { Account, Client, ID, Query, TablesDB, Users } from "node-appwrite";
+
+const DATABASE_ID = "6b12c83a003a05ee947d";
+const USERS = "users";
+const DANDELIONS = "dandelions";
+const ENCOUNTERS = "encounters";
+const CONNECTIONS = "connections";
+const BADGES = "badges";
+const MESSAGES = "messages";
+const STARTING_SEEDS = 3;
+const ENCOUNTER_HOURS = 48;
+const SACRIFICE_HOURS = 24;
+
+const json = (res, data, status = 200) => res.json(data, status);
+const pairKey = (a, b) => [a, b].sort().join(":");
+const now = () => new Date();
+const addHours = (date, hours) => new Date(date.getTime() + hours * 3600000).toISOString();
+const isCompatible = (a, b) => {
+  const ap = a.prefs || {};
+  const bp = b.prefs || {};
+  const aLikesB = ap.interestedGender === "both" || ap.interestedGender === bp.gender;
+  const bLikesA = bp.interestedGender === "both" || bp.interestedGender === ap.gender;
+  return Boolean(ap.gender && bp.gender && aLikesB && bLikesA);
+};
+
+export default async ({ req, res, error }) => {
+  const jwt = req.headers["x-appwrite-user-jwt"];
+  const key = req.headers["x-appwrite-key"];
+  if (!jwt || !key) return json(res, { error: "Authentication required." }, 401);
+
+  const identityClient = new Client()
+    .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
+    .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
+    .setJWT(jwt);
+  const serverClient = new Client()
+    .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
+    .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
+    .setKey(key);
+  const account = new Account(identityClient);
+  const tables = new TablesDB(serverClient);
+  const users = new Users(serverClient);
+
+  try {
+    const user = await account.get();
+    if (!user.emailVerification) return json(res, { error: "Email verification required." }, 403);
+    const body = req.bodyJson || (req.bodyRaw ? JSON.parse(req.bodyRaw) : {});
+    const action = body.action;
+    const profile = await getProfile(user.$id);
+
+    async function getProfile(userId) {
+      const row = await tables.getRow({ databaseId: DATABASE_ID, tableId: USERS, rowId: userId });
+      if (row.seedBalance === undefined || row.seedBalance === null) {
+        return tables.updateRow({
+          databaseId: DATABASE_ID, tableId: USERS, rowId: userId,
+          data: { seedBalance: STARTING_SEEDS, seedDebt: 0 }
+        });
+      }
+      return row;
+    }
+
+    async function runTransaction(operations) {
+      const tx = await tables.createTransaction({ ttl: 60 });
+      try {
+        for (const operation of operations) {
+          const args = { ...operation, transactionId: tx.$id };
+          if (args.kind === "create") {
+            delete args.kind;
+            await tables.createRow(args);
+          } else if (args.kind === "update") {
+            delete args.kind;
+            await tables.updateRow(args);
+          }
+        }
+        await tables.updateTransaction({ transactionId: tx.$id, commit: true });
+      } catch (e) {
+        try { await tables.updateTransaction({ transactionId: tx.$id, rollback: true }); } catch {}
+        throw e;
+      }
+    }
+
+    async function getEncounter(encounterId) {
+      return tables.getRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounterId });
+    }
+
+    function participant(encounter, userId) {
+      if (encounter.userAId === userId) return "A";
+      if (encounter.userBId === userId) return "B";
+      return null;
+    }
+
+    async function finishConnection(encounter, profileA, profileB, balancesAfter = null) {
+      const balanceA = balancesAfter?.a ?? Number(profileA.seedBalance || 0);
+      const balanceB = balancesAfter?.b ?? Number(profileB.seedBalance || 0);
+      if (balanceA < 1 || balanceB < 1) {
+        await tables.updateRow({
+          databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
+          data: { status: "awaiting_sacrifice" }
+        });
+        return { connected: false, needsSacrifice: true };
+      }
+      const connectionId = ID.unique();
+      await runTransaction([
+        { kind: "update", databaseId: DATABASE_ID, tableId: USERS, rowId: profileA.$id, data: { seedBalance: balanceA - 1 } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: USERS, rowId: profileB.$id, data: { seedBalance: balanceB - 1 } },
+        { kind: "create", databaseId: DATABASE_ID, tableId: CONNECTIONS, rowId: connectionId,
+          data: { userAId: encounter.userAId, userBId: encounter.userBId, encounterId: encounter.$id, status: "active" } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
+          data: { status: "connected", connectionId, connectedAt: now().toISOString() } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionAId,
+          data: { status: "completed", encounterId: encounter.$id } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionBId,
+          data: { status: "completed", encounterId: encounter.$id } }
+      ]);
+      return { connected: true, connectionId };
+    }
+
+    async function expireEncounters() {
+      const pending = await tables.listRows({
+        databaseId: DATABASE_ID, tableId: ENCOUNTERS,
+        queries: [
+          Query.or([Query.equal("userAId", [user.$id]), Query.equal("userBId", [user.$id])]),
+          Query.equal("status", ["pending", "awaiting_sacrifice"]),
+          Query.lessThan("expiresAt", now().toISOString()),
+          Query.limit(100)
+        ],
+        total: false
+      });
+      for (const encounter of pending.rows) {
+        await runTransaction([
+          { kind: "update", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
+            data: { status: "expired" } },
+          { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionAId,
+            data: { status: "traveling", encounterId: "" } },
+          { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionBId,
+            data: { status: "traveling", encounterId: "" } }
+        ]);
+      }
+    }
+
+    await expireEncounters();
+
+    if (action === "state") {
+      const [encounters, connections, flying, badges] = await Promise.all([
+        tables.listRows({ databaseId: DATABASE_ID, tableId: ENCOUNTERS,
+          queries: [Query.or([Query.equal("userAId", [user.$id]), Query.equal("userBId", [user.$id])]),
+            Query.orderDesc("$createdAt"), Query.limit(50)], total: false }),
+        tables.listRows({ databaseId: DATABASE_ID, tableId: CONNECTIONS,
+          queries: [Query.or([Query.equal("userAId", [user.$id]), Query.equal("userBId", [user.$id])]),
+            Query.equal("status", ["active"]), Query.limit(100)], total: false }),
+        tables.listRows({ databaseId: DATABASE_ID, tableId: DANDELIONS,
+          queries: [Query.equal("senderId", [user.$id]), Query.equal("status", ["traveling"]), Query.limit(100)], total: false }),
+        tables.listRows({ databaseId: DATABASE_ID, tableId: BADGES,
+          queries: [Query.equal("userId", [user.$id]), Query.limit(100)], total: false })
+      ]);
+      const otherIds = new Set();
+      for (const c of connections.rows) otherIds.add(c.userAId === user.$id ? c.userBId : c.userAId);
+      const connectedProfiles = await Promise.all([...otherIds].map(async id => {
+        const p = await getProfile(id);
+        return { userId: id, username: p.username, displayName: p.displayName, biography: p.biography || "" };
+      }));
+      const pending = encounters.rows.filter(e => ["pending", "awaiting_sacrifice"].includes(e.status));
+      const encounterProfiles = await Promise.all(pending.map(async e => {
+        const otherId = e.userAId === user.$id ? e.userBId : e.userAId;
+        const p = await getProfile(otherId);
+        return { encounterId: e.$id, userId: otherId, username: p.username, displayName: p.displayName,
+          biography: p.biography || "", status: e.status, likedByMe: e.userAId === user.$id ? e.likedA : e.likedB,
+          likedByThem: e.userAId === user.$id ? e.likedB : e.likedA,
+          expiresAt: e.expiresAt, sacrificeRequestedBy: e.sacrificeRequestedBy || "",
+          sacrificeStatus: e.sacrificeStatus || "" };
+      }));
+      return json(res, { seedBalance: Number(profile.seedBalance || 0), seedDebt: Number(profile.seedDebt || 0),
+        travelingCount: flying.total, encounters: encounterProfiles, connections: connectedProfiles,
+        badges: badges.rows.map(b => ({ key: b.badgeKey, earnedAt: b.$createdAt })) });
+    }
+
+    if (action === "release") {
+      if (Number(profile.seedBalance || 0) < 1) return json(res, { error: "No dandelions left." }, 409);
+      const queue = await tables.listRows({
+        databaseId: DATABASE_ID, tableId: DANDELIONS,
+        queries: [Query.equal("status", ["traveling"]), Query.notEqual("senderId", user.$id),
+          Query.orderAsc("$createdAt"), Query.limit(100)], total: false
+      });
+      const candidates = [...queue.rows].sort(() => Math.random() - 0.5);
+      const currentAccountPrefs = await account.getPrefs();
+      let candidate = null;
+      let candidateUser = null;
+      let keyForPair = "";
+      for (const row of candidates) {
+        const candidatePair = pairKey(user.$id, row.senderId);
+        const prior = await tables.listRows({ databaseId: DATABASE_ID, tableId: ENCOUNTERS,
+          queries: [Query.equal("pairKey", [candidatePair]), Query.limit(1)], total: false });
+        if (prior.rows.length) continue;
+        try {
+          const other = await users.get({ userId: row.senderId });
+          if (!other.emailVerification || !isCompatible({ prefs: currentAccountPrefs }, other)) continue;
+          candidate = row;
+          candidateUser = other;
+          keyForPair = candidatePair;
+          break;
+        } catch {}
+      }
+      const dandelionId = ID.unique();
+      const encounterId = candidate ? ID.unique() : "";
+      const expiry = addHours(now(), ENCOUNTER_HOURS);
+      const ops = [
+        { kind: "update", databaseId: DATABASE_ID, tableId: USERS, rowId: profile.$id,
+          data: { seedBalance: Number(profile.seedBalance || 0) - 1 } },
+        { kind: "create", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: dandelionId,
+          data: { senderId: user.$id, status: candidate ? "encounter" : "traveling", encounterId,
+            hopCount: 0, lastUserId: "" } }
+      ];
+      if (candidate) {
+        ops.push({ kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: candidate.$id,
+          data: { status: "encounter", encounterId } });
+        ops.push({ kind: "create", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounterId,
+          data: { pairKey: keyForPair, userAId: user.$id, userBId: candidate.senderId,
+            dandelionAId: dandelionId, dandelionBId: candidate.$id, status: "pending",
+            likedA: false, likedB: false, expiresAt: expiry, sacrificeRequestedBy: "", sacrificeStatus: "" } });
+      }
+      await runTransaction(ops);
+      return json(res, { ok: true, matched: Boolean(candidate), encounterId: encounterId || null,
+        otherUsername: candidateUser ? (await getProfile(candidate.senderId)).username : null,
+        seedBalance: Number(profile.seedBalance || 0) - 1 });
+    }
+
+    if (action === "like" || action === "decline") {
+      const encounter = await getEncounter(body.encounterId);
+      const side = participant(encounter, user.$id);
+      if (!side || !["pending", "awaiting_sacrifice"].includes(encounter.status)) {
+        return json(res, { error: "This encounter is no longer active." }, 409);
+      }
+      const otherLiked = side === "A" ? encounter.likedB : encounter.likedA;
+      if (action === "decline") {
+        const charge = otherLiked && Number(profile.seedBalance || 0) > 0 ? 1 : 0;
+        const ops = [
+          { kind: "update", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
+            data: { status: "declined", declinedBy: user.$id } },
+          { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionAId,
+            data: { status: "traveling", encounterId: "" } },
+          { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionBId,
+            data: { status: "traveling", encounterId: "" } }
+        ];
+        if (charge) ops.push({ kind: "update", databaseId: DATABASE_ID, tableId: USERS, rowId: profile.$id,
+          data: { seedBalance: Number(profile.seedBalance) - 1 } });
+        await runTransaction(ops);
+        return json(res, { ok: true, declined: true, charged: charge, seedBalance: Number(profile.seedBalance || 0) - charge });
+      }
+      const data = side === "A" ? { likedA: true } : { likedB: true };
+      await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id, data });
+      const updated = { ...encounter, ...data };
+      if (!(updated.likedA && updated.likedB)) return json(res, { ok: true, waiting: true });
+      const a = await getProfile(updated.userAId);
+      const b = await getProfile(updated.userBId);
+      const result = await finishConnection(updated, a, b);
+      return json(res, { ok: true, ...result });
+    }
+
+    if (action === "requestSacrifice") {
+      const encounter = await getEncounter(body.encounterId);
+      const side = participant(encounter, user.$id);
+      if (!side || !["pending", "awaiting_sacrifice"].includes(encounter.status)) return json(res, { error: "Encounter unavailable." }, 409);
+      const likedMe = side === "A" ? encounter.likedA : encounter.likedB;
+      const likedOther = side === "A" ? encounter.likedB : encounter.likedA;
+      if (!likedMe || !likedOther) return json(res, { error: "Both people must like each other first." }, 409);
+      if (Number(profile.seedBalance || 0) >= 1) return json(res, { error: "You already have enough dandelions." }, 409);
+      if (encounter.sacrificeRequestedBy) return json(res, { error: "A sacrifice request was already made for this encounter." }, 409);
+      const otherId = side === "A" ? encounter.userBId : encounter.userAId;
+      const otherProfile = await getProfile(otherId);
+      if (Number(otherProfile.seedBalance || 0) < 2) return json(res, { error: "The other person does not have enough dandelions to gift one and confirm." }, 409);
+      await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
+        data: { status: "awaiting_sacrifice", sacrificeRequestedBy: user.$id,
+          sacrificeExpiresAt: addHours(now(), SACRIFICE_HOURS), sacrificeStatus: "pending" } });
+      return json(res, { ok: true, requested: true });
+    }
+
+    if (action === "respondSacrifice") {
+      const encounter = await getEncounter(body.encounterId);
+      const side = participant(encounter, user.$id);
+      if (!side || encounter.status !== "awaiting_sacrifice" || encounter.sacrificeStatus !== "pending") {
+        return json(res, { error: "No active sacrifice request." }, 409);
+      }
+      if (encounter.sacrificeRequestedBy === user.$id) return json(res, { error: "You cannot answer your own request." }, 403);
+      if (now().getTime() > new Date(encounter.sacrificeExpiresAt).getTime()) return json(res, { error: "The sacrifice request has expired." }, 410);
+      if (!body.accept) {
+        await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
+          data: { sacrificeStatus: "declined" } });
+        return json(res, { ok: true, accepted: false });
+      }
+      const donor = profile;
+      const receiver = await getProfile(encounter.sacrificeRequestedBy);
+      if (Number(donor.seedBalance || 0) < 2) return json(res, { error: "You need at least two dandelions: one to gift and one to confirm." }, 409);
+      const profileA = encounter.userAId === donor.appwriteUserId ? donor : receiver;
+      const profileB = encounter.userBId === donor.appwriteUserId ? donor : receiver;
+      const donorNewBalance = Number(donor.seedBalance) - 2;
+      const receiverNewBalance = Number(receiver.seedBalance || 0);
+      const connectionId = ID.unique();
+      await runTransaction([
+        { kind: "update", databaseId: DATABASE_ID, tableId: USERS, rowId: donor.$id,
+          data: { seedBalance: donorNewBalance } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: USERS, rowId: receiver.$id,
+          data: { seedBalance: receiverNewBalance } },
+        { kind: "create", databaseId: DATABASE_ID, tableId: CONNECTIONS, rowId: connectionId,
+          data: { userAId: encounter.userAId, userBId: encounter.userBId, encounterId: encounter.$id, status: "active" } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
+          data: { status: "connected", connectionId, sacrificeStatus: "accepted", connectedAt: now().toISOString() } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionAId,
+          data: { status: "completed", encounterId: encounter.$id } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionBId,
+          data: { status: "completed", encounterId: encounter.$id } },
+        { kind: "create", databaseId: DATABASE_ID, tableId: BADGES, rowId: ID.unique(),
+          data: { userId: donor.appwriteUserId, badgeKey: "selfless", encounterId: encounter.$id } }
+      ]);
+      return json(res, { ok: true, accepted: true, connected: true, seedBalance: donorNewBalance });
+    }
+
+    if (action === "sendMessage") {
+      const connectionId = String(body.connectionId || "");
+      const text = String(body.body || "").trim();
+      if (!connectionId || !text || text.length > 500) return json(res, { error: "Choose a connection and write a message up to 500 characters." }, 400);
+      const connection = await tables.getRow({ databaseId: DATABASE_ID, tableId: CONNECTIONS, rowId: connectionId });
+      if (connection.status !== "active" || ![connection.userAId, connection.userBId].includes(user.$id)) {
+        return json(res, { error: "Messages are available only between connected people." }, 403);
+      }
+      const recipientId = connection.userAId === user.$id ? connection.userBId : connection.userAId;
+      const recipientProfile = await getProfile(recipientId);
+      const message = await tables.createRow({
+        databaseId: DATABASE_ID, tableId: MESSAGES, rowId: ID.unique(),
+        data: { senderId: user.$id, receiverId: recipientId, senderUsername: profile.username,
+          receiverUsername: recipientProfile.username, body: text, messageLanguage: profile.uiLanguage || "fa", status: "sent" },
+        permissions: []
+      });
+      return json(res, { ok: true, messageId: message.$id });
+    }
+
+    return json(res, { error: "Unknown action." }, 400);
+  } catch (e) {
+    error("Qasedak core failed: " + (e?.message || String(e)));
+    const message = e?.message || String(e);
+    const status = e?.code === 404 ? 404 : e?.code === 409 ? 409 : 500;
+    return json(res, { error: status === 500 ? "The request could not be completed. Please try again." : message }, status);
+  }
+};

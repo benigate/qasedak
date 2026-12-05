@@ -126,7 +126,7 @@
           <article class="profile-menu-card">
             <span class="profile-menu-icon">⚙</span><strong data-fa="تنظیمات حساب" data-en="Account settings">تنظیمات حساب</strong>
             <small data-fa="زبان، امنیت و خروج از حساب" data-en="Language, security and sign out">زبان، امنیت و خروج از حساب</small>
-            <span class="profile-menu-actions"><button id="profileLanguageShortcut" type="button" data-fa="تغییر زبان" data-en="Change language">تغییر زبان</button><button id="profileLogoutShortcut" type="button" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button></span>
+            <span class="profile-menu-actions"><button id="profileLanguageShortcut" type="button" data-fa="تغییر زبان" data-en="Change language">تغییر زبان</button><button id="profilePasswordShortcut" type="button" data-fa="تغییر رمز عبور" data-en="Change password">تغییر رمز عبور</button><button id="profileLogoutShortcut" type="button" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button></span>
           </article>
         </div>
         <section id="walletPanel" class="wallet-panel hidden" aria-labelledby="walletPanelTitle">
@@ -163,6 +163,14 @@
             <input id="privacyShowAge" type="checkbox" checked>
           </label>
           <button id="savePrivacyButton" class="primary" type="button" data-fa="ذخیره تنظیمات" data-en="Save settings">ذخیره تنظیمات</button><p id="privacyNotice" class="notice" role="status"></p>
+        </section>
+        <section id="profileSecurityPanel" class="profile-privacy-panel hidden" aria-labelledby="profileSecurityTitle">
+          <div class="profile-badges-heading"><h3 id="profileSecurityTitle" data-fa="امنیت حساب" data-en="Account security">امنیت حساب</h3><button id="profileSecurityClose" class="text-button" type="button" data-fa="بستن" data-en="Close">بستن</button></div>
+          <p class="muted" data-fa="برای تغییر رمز عبور، ابتدا رمز فعلی‌ات را وارد کن." data-en="Enter your current password before choosing a new one.">برای تغییر رمز عبور، ابتدا رمز فعلی‌ات را وارد کن.</p>
+          <label for="currentPasswordInput" data-fa="رمز عبور فعلی" data-en="Current password">رمز عبور فعلی</label><input id="currentPasswordInput" type="password" autocomplete="current-password">
+          <label for="newPasswordInput" data-fa="رمز عبور جدید" data-en="New password">رمز عبور جدید</label><input id="newPasswordInput" type="password" minlength="8" autocomplete="new-password">
+          <label for="confirmPasswordInput" data-fa="تکرار رمز عبور جدید" data-en="Confirm new password">تکرار رمز عبور جدید</label><input id="confirmPasswordInput" type="password" minlength="8" autocomplete="new-password">
+          <button id="savePasswordButton" class="primary" type="button" data-fa="ذخیره رمز عبور جدید" data-en="Save new password">ذخیره رمز عبور جدید</button><p id="passwordNotice" class="notice" role="status"></p>
         </section>
         <p id="profileHubNotice" class="notice" role="status"></p>
       </div>

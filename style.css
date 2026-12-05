@@ -48,3 +48,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:480px){.chat-room{min-height:calc(100dvh - 165px)}.chat-compose{bottom:72px}.message-card{max-width:90%}}
 
 .public-profile-cover{height:116px;margin:-22px -20px 16px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 100%,#9c8952aa 0,#3b4b3c 42%,#1a2921 78%);border-bottom:1px solid var(--line)}.public-profile-cover .profile-avatar{width:82px;height:82px;border:4px solid #1b2922;font-size:30px}.profile-modal-connection{display:inline-block;margin:8px 0 18px;padding:6px 12px;border:1px solid #8c9c6b66;border-radius:30px;color:#d8c58b;font-size:11px}.public-profile-section{margin:12px 0;padding:14px 15px;text-align:right;border:1px solid var(--line);border-radius:15px;background:#101a1680}.public-profile-section h4{margin:0 0 8px;color:var(--gold);font-size:13px}.profile-modal-bio{margin:0;line-height:2;white-space:pre-wrap;text-align:right;color:var(--text);font-size:13px}.profile-modal-account{margin:0;color:var(--muted);font-size:13px;text-align:right}.profile-modal-note{font-size:10px;line-height:1.8}
+
+
+/* Seamless, edge-to-edge conversation layout */
+body:has(#chatRoomView:not(.hidden)) main{max-width:none;width:100%;padding:0}
+body:has(#chatRoomView:not(.hidden)) #messagesView{max-width:none;width:100%;padding:0 16px}
+body:has(#chatRoomView:not(.hidden)) .chat-room{min-height:calc(100dvh - 154px);width:100%}
+body:has(#chatRoomView:not(.hidden)) .chat-room-top{border-bottom:0;padding:10px 0 12px}
+body:has(#chatRoomView:not(.hidden)) .chat-thread{padding:18px 0;min-height:0}
+body:has(#chatRoomView:not(.hidden)) .chat-compose{position:sticky;bottom:76px;padding:8px 0 6px;border:0;border-top:1px solid #ffffff18;border-radius:0;background:transparent;box-shadow:none}
+body:has(#chatRoomView:not(.hidden)) .chat-compose textarea{padding:8px 2px;border:0;border-radius:0;background:transparent;box-shadow:none}
+body:has(#chatRoomView:not(.hidden)) .chat-compose textarea:focus{border:0;outline:0}
+@media(max-width:480px){body:has(#chatRoomView:not(.hidden)) .chat-room{min-height:calc(100dvh - 145px)}body:has(#chatRoomView:not(.hidden)) #messagesView{padding-inline:13px}}

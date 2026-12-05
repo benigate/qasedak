@@ -98,7 +98,8 @@ export default async ({ req, res, error }) => {
         getProfile(userId),
         new Users(serverClient).getPrefs({ userId }).catch(() => ({ showBiography: false }))
       ]);
-      return prefs.showBiography === false ? { ...row, biography: "" } : row;
+      return { ...row, biography: prefs.showBiography === false ? "" : (row.biography || ""),
+        age: prefs.showAge === false ? null : (Number.isFinite(Number(prefs.age)) ? Number(prefs.age) : null) };
     }
 
     async function getWallet(userId) {
@@ -359,14 +360,14 @@ export default async ({ req, res, error }) => {
         const otherId = connection.userAId === user.$id ? connection.userBId : connection.userAId;
         const p = await getVisibleProfile(otherId);
         return { connectionId: connection.$id, userId: otherId, username: p.username,
-          displayName: p.displayName, biography: p.biography || "" };
+          displayName: p.displayName, biography: p.biography || "", age: p.age ?? null };
       }));
       const pending = encounters.rows.filter(e => ["pending", "awaiting_sacrifice"].includes(e.status));
       const encounterProfiles = await Promise.all(pending.map(async e => {
         const otherId = e.userAId === user.$id ? e.userBId : e.userAId;
         const p = await getVisibleProfile(otherId);
         return { encounterId: e.$id, userId: otherId, username: p.username, displayName: p.displayName,
-          biography: p.biography || "", status: e.status, likedByMe: e.userAId === user.$id ? e.likedA : e.likedB,
+          biography: p.biography || "", age: p.age ?? null, status: e.status, likedByMe: e.userAId === user.$id ? e.likedA : e.likedB,
           likedByThem: e.userAId === user.$id ? e.likedB : e.likedA,
           expiresAt: e.expiresAt, sacrificeRequestedBy: e.sacrificeRequestedBy || "",
           sacrificeStatus: e.sacrificeStatus || "" };

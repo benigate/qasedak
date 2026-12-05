@@ -1,0 +1,8 @@
+{
+  "name": "qasedak-inbox-function",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "node-appwrite": "20.1.0"
+  }
+}

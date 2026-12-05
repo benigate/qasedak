@@ -120,6 +120,9 @@
       $('#bioInput').value = currentProfile.biography || '';
       $('#profileDisplayName').value = currentProfile.displayName || currentUser.name || '';
       $('#profileUsername').value = currentProfile.username || '';
+      $('#profileBirthDate').value = currentPrefs.birthDate || '';
+      $('#profileBirthDate').readOnly = Boolean(currentPrefs.birthDate);
+      $('#profileBirthDate').disabled = Boolean(currentPrefs.birthDate);
       $('#profileAge').value = currentPrefs.age || '';
       $('#profileGender').value = currentPrefs.gender || 'woman';
       $('#profileInterest').value = currentPrefs.interestedGender || 'both';
@@ -142,11 +145,22 @@
     $('#bioWordCount').classList.toggle('error', count > 200);
   }
 
+  function ageFromBirthDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return null;
+    const date = new Date(value + 'T00:00:00');
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
+    const today = new Date();
+    let age = today.getFullYear() - date.getFullYear();
+    if (today.getMonth() < date.getMonth() || (today.getMonth() === date.getMonth() && today.getDate() < date.getDate())) age--;
+    return age;
+  }
+
   async function saveProfile() {
     if (!currentUser || !currentProfile) return;
     const displayName = $('#profileDisplayName').value.trim();
     const username = $('#profileUsername').value.trim().toLowerCase();
-    const age = Number($('#profileAge').value);
+    const birthDate = currentPrefs.birthDate || $('#profileBirthDate').value;
+    const age = ageFromBirthDate(birthDate);
     const gender = $('#profileGender').value;
     const interestedGender = $('#profileInterest').value;
     const biography = $('#bioInput').value.trim();
@@ -155,8 +169,8 @@
       setNotice('#bioNotice', language === 'fa' ? 'بیوگرافی نباید بیشتر از ۲۰۰ کلمه باشد.' : 'Your biography must be 200 words or fewer.', true);
       return;
     }
-    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
-      setNotice('#profileNotice', language === 'fa' ? 'نام، نام کاربری، سن و ترجیحات را درست وارد کن.' : 'Check your name, username, age and preferences.', true);
+    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !birthDate || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
+      setNotice('#profileNotice', language === 'fa' ? 'نام، نام کاربری، تاریخ تولد معتبر (۱۸ سال به بالا) و ترجیحات را درست وارد کن.' : 'Check your name, username, a valid date of birth (18+) and preferences.', true);
       return;
     }
     const button = $('#saveProfileButton');
@@ -167,10 +181,10 @@
         if (duplicate.rows.some(row => row.$id !== currentProfile.$id)) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
       }
       await account.updateName({ name: displayName });
-      await account.updatePrefs({ ...currentPrefs, age, gender, interestedGender, showBiography: currentPrefs.showBiography !== false });
+      await account.updatePrefs({ ...currentPrefs, birthDate, age, gender, interestedGender, showBiography: currentPrefs.showBiography !== false });
       await tables.updateRow({ databaseId: DATABASE_ID, tableId: USERS_TABLE, rowId: currentProfile.$id, data: { displayName, username, biography } });
       currentUser = await account.get();
-      currentPrefs = { ...currentPrefs, age, gender, interestedGender, showBiography: currentPrefs.showBiography !== false };
+      currentPrefs = { ...currentPrefs, birthDate, age, gender, interestedGender, showBiography: currentPrefs.showBiography !== false };
       currentProfile = { ...currentProfile, displayName, username, biography };
       updateAccountUI();
       $('#profileEditPanel').classList.add('hidden');
@@ -201,10 +215,11 @@
     const username = $('#username').value.trim().toLowerCase();
     const email = $('#emailInput').value.trim().toLowerCase();
     const password = $('#passwordInput').value;
-    const age = Number($('#ageInput').value);
+    const birthDate = $('#birthDateInput').value;
+    const age = ageFromBirthDate(birthDate);
     const gender = $('#genderInput').value;
     const interestedGender = $('#interestInput').value;
-    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !email || password.length < 8 || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
+    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !email || password.length < 8 || !birthDate || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
       setNotice('#authNotice', language === 'fa' ? 'همهٔ فیلدها را کامل کن؛ ثبت‌نام فقط برای افراد ۱۸ سال به بالا است.' : 'Complete all fields. Registration is for adults aged 18 or older only.', true);
       return;
     }
@@ -218,8 +233,8 @@
       if (existing.rows.length) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
       await account.create({ userId: ID.unique(), email, password, name: displayName });
       await account.createEmailPasswordSession({ email, password });
-      await account.updatePrefs({ age, gender, interestedGender, showBiography: true });
-      currentPrefs = { age, gender, interestedGender };
+      await account.updatePrefs({ birthDate, age, gender, interestedGender, showBiography: true });
+      currentPrefs = { birthDate, age, gender, interestedGender };
       currentUser = await account.get();
       currentProfile = await ensureProfile(currentUser, displayName, username);
       await account.createVerification({ url: location.origin + location.pathname });
@@ -891,6 +906,9 @@
     show('account');
     const panel = $('#profileEditPanel');
     panel.classList.remove('hidden');
+    $('#profileBirthDate').value = currentPrefs.birthDate || '';
+    $('#profileBirthDate').readOnly = Boolean(currentPrefs.birthDate);
+    $('#profileBirthDate').disabled = Boolean(currentPrefs.birthDate);
     $('#profileAge').value = currentPrefs.age || '';
     $('#profileGender').value = currentPrefs.gender || 'woman';
     $('#profileInterest').value = currentPrefs.interestedGender || 'both';

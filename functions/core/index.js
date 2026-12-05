@@ -162,11 +162,11 @@ export default async ({ req, res, error }) => {
         tables.listRows({ databaseId: DATABASE_ID, tableId: BADGES,
           queries: [Query.equal("userId", [user.$id]), Query.limit(100)], total: false })
       ]);
-      const otherIds = new Set();
-      for (const c of connections.rows) otherIds.add(c.userAId === user.$id ? c.userBId : c.userAId);
-      const connectedProfiles = await Promise.all([...otherIds].map(async id => {
-        const p = await getProfile(id);
-        return { userId: id, username: p.username, displayName: p.displayName, biography: p.biography || "" };
+      const connectedProfiles = await Promise.all(connections.rows.map(async connection => {
+        const otherId = connection.userAId === user.$id ? connection.userBId : connection.userAId;
+        const p = await getProfile(otherId);
+        return { connectionId: connection.$id, userId: otherId, username: p.username,
+          displayName: p.displayName, biography: p.biography || "" };
       }));
       const pending = encounters.rows.filter(e => ["pending", "awaiting_sacrifice"].includes(e.status));
       const encounterProfiles = await Promise.all(pending.map(async e => {
@@ -179,7 +179,7 @@ export default async ({ req, res, error }) => {
           sacrificeStatus: e.sacrificeStatus || "" };
       }));
       return json(res, { seedBalance: Number(wallet.seedBalance || 0), seedDebt: Number(wallet.seedDebt || 0),
-        travelingCount: flying.total, encounters: encounterProfiles, connections: connectedProfiles,
+        travelingCount: flying.rows.length, encounters: encounterProfiles, connections: connectedProfiles,
         badges: badges.rows.map(b => ({ key: b.badgeKey, earnedAt: b.$createdAt })) });
     }
 

@@ -96,6 +96,48 @@
       <button id="verifyButton" class="secondary hidden" data-fa="ارسال دوبارهٔ ایمیل تأیید" data-en="Resend verification email">ارسال دوبارهٔ ایمیل تأیید</button><button id="logoutButton" class="secondary hidden" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button>
       <p id="authNotice" class="notice" role="status"></p>
     </section>
+    <section id="profileView" class="view">
+      <p class="eyebrow" data-fa="گوشهٔ شخصی تو" data-en="Your personal corner">گوشهٔ شخصی تو</p>
+      <h2 data-fa="پروفایل من" data-en="My profile">پروفایل من</h2>
+      <div class="profile-dashboard">
+        <article class="profile-summary-card">
+          <div class="profile-summary-avatar" aria-hidden="true">✳</div>
+          <div class="profile-summary-copy">
+            <h3 id="profileHubName">مهمان قاصدک</h3>
+            <p id="profileHubUsername" class="muted">@username</p>
+            <p id="profileHubBio" class="profile-bio-preview" data-fa="هنوز بیوگرافی‌ای ننوشته‌ای." data-en="You haven't written a biography yet.">هنوز بیوگرافی‌ای ننوشته‌ای.</p>
+          </div>
+        </article>
+        <div class="profile-card-grid">
+          <button class="profile-menu-card" id="profileEditShortcut" type="button">
+            <span class="profile-menu-icon">✎</span><strong data-fa="ویرایش پروفایل" data-en="Edit profile">ویرایش پروفایل</strong>
+            <small data-fa="نام، مشخصات و بیوگرافی" data-en="Name, details and biography">نام، مشخصات و بیوگرافی</small>
+          </button>
+          <article class="profile-menu-card">
+            <span class="profile-menu-icon">✧</span><strong data-fa="کیف پول قاصدک" data-en="Dandelion wallet">کیف پول قاصدک</strong>
+            <small><span data-fa="موجودی فعلی:" data-en="Current balance:">موجودی فعلی:</span> <b id="profileHubBalance">—</b></small>
+          </article>
+          <article class="profile-menu-card">
+            <span class="profile-menu-icon">◇</span><strong data-fa="نشان‌ها و افتخارات" data-en="Badges and achievements">نشان‌ها و افتخارات</strong>
+            <small><span data-fa="نشان‌های دریافت‌شده:" data-en="Badges earned:">نشان‌های دریافت‌شده:</span> <b id="profileHubBadges">۰</b></small>
+          </article>
+          <article class="profile-menu-card">
+            <span class="profile-menu-icon">⌑</span><strong data-fa="حریم خصوصی" data-en="Privacy">حریم خصوصی</strong>
+            <small data-fa="مدیریت اطلاعات قابل مشاهده؛ در مرحله بعد فعال می‌شود." data-en="Control what others can see; controls are coming in a later step.">مدیریت اطلاعات قابل مشاهده؛ در مرحله بعد فعال می‌شود.</small>
+          </article>
+          <article class="profile-menu-card">
+            <span class="profile-menu-icon">⚙</span><strong data-fa="تنظیمات حساب" data-en="Account settings">تنظیمات حساب</strong>
+            <small data-fa="زبان، امنیت و خروج از حساب" data-en="Language, security and sign out">زبان، امنیت و خروج از حساب</small>
+            <span class="profile-menu-actions"><button id="profileLanguageShortcut" type="button" data-fa="تغییر زبان" data-en="Change language">تغییر زبان</button><button id="profileLogoutShortcut" type="button" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button></span>
+          </article>
+        </div>
+        <p id="profileHubNotice" class="notice" role="status"></p>
+      </div>
+      <div id="profileGuestPanel" class="account-status hidden">
+        <span data-fa="برای دیدن پروفایل و کیف پولت وارد حساب شو." data-en="Sign in to view your profile and wallet.">برای دیدن پروفایل و کیف پولت وارد حساب شو.</span>
+        <button id="profileGuestLogin" class="secondary" type="button" data-fa="ورود یا ثبت‌نام" data-en="Sign in or create an account">ورود یا ثبت‌نام</button>
+      </div>
+    </section>
     <section id="sendView" class="view">
       <p class="eyebrow" data-fa="سپردن قاصدک به باد" data-en="Set a dandelion free">سپردن قاصدک به باد</p>
       <h2 data-fa="مسیرت را به اتفاق بسپار" data-en="Let chance choose the path">مسیرت را به اتفاق بسپار</h2>
@@ -160,9 +202,10 @@
     </section>  </main>
   <nav class="bottom-nav" aria-label="Main navigation">
     <button data-view="home" class="selected"><span>⌂</span><small data-fa="خانه" data-en="Home">خانه</small></button>
-    <button data-view="world"><span>✧</span><small data-fa="جهان" data-en="World">جهان</small></button>
-    <button data-view="send"><span>✳</span><small data-fa="رها کردن" data-en="Release">رها کردن</small></button><button data-view="encounters"><span>✧</span><small data-fa="برخوردها" data-en="Encounters">برخوردها</small></button>
-    <button data-view="messages"><span>☰</span><i id="messagesUnreadDot" class="messages-status-dot" aria-label="بدون پیام خوانده‌نشده"></i><small data-fa="پیام‌ها" data-en="Messages">پیام‌ها</small></button><button data-view="wheel"><span>✧</span><small data-fa="گردونه" data-en="Wheel">گردونه</small></button>
+    <button data-view="world"><span>✧</span><small data-fa="اکتشاف" data-en="Explore">اکتشاف</small></button>
+    <button data-view="messages"><span>☰</span><i id="messagesUnreadDot" class="messages-status-dot" aria-label="بدون پیام خوانده‌نشده"></i><small data-fa="پیام‌ها" data-en="Messages">پیام‌ها</small></button>
+    <button data-view="encounters"><span>✧</span><small data-fa="آشنایی‌ها" data-en="Connections">آشنایی‌ها</small></button>
+    <button data-view="profile"><span>♙</span><small data-fa="پروفایل" data-en="Profile">پروفایل</small></button>
   </nav>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
   <script src="app.js?v=20261205-11"></script>

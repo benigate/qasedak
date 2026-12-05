@@ -1,42 +1,43 @@
-# Qasedak — V4 Foundation
+# Qasedak
 
-A lightweight, bilingual (Persian/English) progressive web app foundation for the Qasedak concept.
+Qasedak is a bilingual (Persian/English), mobile-first web app built around serendipitous encounters and private messaging.
 
-## Files
-- `index.html`: app structure and navigation
-- `style.css`: responsive mobile-first styling
-- `app.js`: language toggle, local message drafts/history, and local seed counter
-- `manifest.webmanifest`: PWA metadata
-- `sw.js`: basic offline app shell caching
+## Live app
 
-## Important limitations
-This is a front-end prototype only. Messages are stored in the current browser using localStorage. They are **not** delivered to another person. There is no account system, backend, database, real recipient matching, push notification, or live game logic yet.
+https://benigate.github.io/qasedak/
 
-## Run
-Serve this folder from any static web host over HTTPS. Open the URL on a phone and use the browser's install/add-to-home-screen option where available.
+## Architecture
 
-## Privacy
-Do not store sensitive personal information in this prototype. Clearing browser data may erase locally stored messages.
+- `index.html`, `style.css`, and `app.js`: browser application and interface.
+- Appwrite Account: email/password accounts and email verification.
+- Appwrite TablesDB: public profile fields plus private wallets, matching preferences, dandelion flights, encounters, connections, blocks, badges, and messages.
+- `qasedak-core`: authenticated server-side matching, seed accounting, mutual approval, safety blocking, sacrifice gifts, and connected messaging.
+- `qasedak-inbox`: authenticated inbox retrieval, filtered to the signed-in user.
+- GitHub Actions: deploys GitHub Pages, provisions Appwrite schema, and deploys Appwrite functions.
 
-## Product principle
-Every dandelion carries a message. Every message holds a possibility.
+## Product rules
 
-
-## Product principles
-
-- Encounters are serendipitous: people meet only when both have released a dandelion. There is no public user directory or direct username targeting.
-- Both people review each other's public profile and biography before choosing.
+- Adults 18+ only. Email verification is required before matching or messaging.
+- Usernames are unique. Email is private; public profile fields are display name, username, and optional biography.
+- Encounters are serendipitous: both people must release a dandelion. There is no public directory or direct username targeting.
+- Matching respects both users' gender preferences and excludes previous pairs and blocked users.
+- Both people can review the other's profile and biography before deciding.
 - A connection requires mutual approval and one additional dandelion from each person.
-- A person with no dandelion may request one optional sacrifice gift per encounter. The giver earns the Selfless badge only when the connection completes.
-- Encounters expire after 48 hours; a sacrifice request expires after 24 hours.
-- Declining lets both dandelions continue to new people. Safety blocking is free and prevents future matching between the pair.
-- The profile biography is free-form, with a 200-word limit.
-- Beta wallets currently receive 3 starter dandelions; replenishment/earning rules are intentionally not implemented until the economy is agreed.
+- A person with no dandelion may request one optional sacrifice gift per encounter. The donor spends two dandelions (one gift and one for their own approval); the donor earns the Selfless badge when the connection completes.
+- Encounters expire after 48 hours; sacrifice requests expire after 24 hours. Expiration is processed when a user next calls the core function.
+- Declining requeues both dandelions. Safety blocking is free and prevents future matching between the pair.
+- The biography limit is 200 words. Messages are limited to 500 characters and only available between connected users.
+- Beta wallets start with 3 dandelions. Replenishment and earning rules are not implemented yet.
 
-## Background audio direction
+## Security notes
 
-- Use an original, subtle ambient soundscape rather than a recognizable copyrighted song.
+- Matching preferences and wallet data are stored in private tables and accessed by server functions.
+- Message table permissions do not allow direct browser writes. Messages are created by the core function only after checking an active connection.
+- Inbox responses are derived from the authenticated Appwrite identity and filtered to messages where that user is sender or receiver.
+- Do not commit API keys, credentials, or other secrets. The Appwrite API key is stored as a GitHub Actions secret.
+
+## Audio and performance direction
+
 - Audio is optional and off by default; never autoplay.
-- Add a clear play/pause control and a volume control, with a gentle fade in/out.
-- Remember the user's choice on that device, and respect reduced-motion/data-saving preferences.
-- Keep the experience fully usable in silence; music must never be required for navigation or interaction.
+- Keep the experience fully usable in silence.
+- Prefer optimized WebP/AVIF imagery, lazy loading, and lightweight motion.

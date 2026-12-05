@@ -482,6 +482,35 @@ export default async ({ req, res, error }) => {
       return json(res, { ok: true, accepted: true, connected: true, seedBalance: donorNewBalance });
     }
 
+    if (action === "inbox") {
+      const result = await tables.listRows({
+        databaseId: DATABASE_ID,
+        tableId: MESSAGES,
+        queries: [
+          Query.or([
+            Query.equal("senderId", [user.$id]),
+            Query.equal("receiverId", [user.$id])
+          ]),
+          Query.orderAsc("$createdAt"),
+          Query.limit(100)
+        ],
+        total: false
+      });
+      const rows = result.rows
+        .filter(row => row.senderId === user.$id || row.receiverId === user.$id)
+        .map(row => ({
+          $id: row.$id,
+          $createdAt: row.$createdAt,
+          senderId: row.senderId,
+          receiverId: row.receiverId,
+          senderUsername: row.senderUsername,
+          receiverUsername: row.receiverUsername,
+          body: row.body,
+          status: row.status || "sent"
+        }));
+      return json(res, { ok: true, rows });
+    }
+
     if (action === "sendMessage") {
       const connectionId = String(body.connectionId || "");
       const text = String(body.body || "").trim();

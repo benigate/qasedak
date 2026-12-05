@@ -339,7 +339,6 @@
 
   async function callCore(action, values = {}) {
     if (!currentUser || !currentUser.emailVerification) throw new Error(language === 'fa' ? 'ابتدا وارد حساب تأییدشده شو.' : 'Sign in with a verified account first.');
-    const sessionJwt = await account.createJWT();
     const execution = await functions.createExecution({ functionId: 'qasedak-core',
       body: JSON.stringify({ action, ...values }), async: false,
       headers: { 'content-type': 'application/json' } });

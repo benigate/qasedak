@@ -27,7 +27,7 @@ jobs:
           test -n "$APPWRITE_API_KEY" || { echo "Missing APPWRITE_API_KEY secret"; exit 1; }
 
           headers=(-H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" -H "X-Appwrite-Key: $APPWRITE_API_KEY")
-          runtime="node-22.0"
+          runtime="node-22"
 
           payload=$(node -e '
             const runtime=process.argv[1];

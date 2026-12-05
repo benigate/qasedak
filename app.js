@@ -717,7 +717,10 @@
       return;
     }
     const person = knownConnections.find(c => c.connectionId === activeConnectionId);
-    const visibleRows = person ? rows.filter(m => m.senderId === person.userId || m.receiverId === person.userId) : [];
+    const hiddenKey = 'q_hidden_messages_' + currentUser.$id;
+    let hiddenIds = [];
+    try { hiddenIds = JSON.parse(localStorage.getItem(hiddenKey) || '[]'); } catch {}
+    const visibleRows = person ? rows.filter(m => (m.senderId === person.userId || m.receiverId === person.userId) && !hiddenIds.includes(m.$id)) : [];
     if (!activeConnectionId) {
       list.replaceChildren();
       const p = document.createElement('p'); p.className = 'empty';
@@ -754,17 +757,40 @@
       const small = document.createElement('small');
       small.textContent = new Date(message.$createdAt).toLocaleString(language === 'fa' ? 'fa-IR' : 'en');
       card.append(small);
-      const actions = document.createElement('div'); actions.className = 'message-actions';
+      const actions = document.createElement('div'); actions.className = 'message-actions hidden';
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'message-delete';
-      remove.textContent = language === 'fa' ? 'حذف برای هر دو نفر' : 'Delete for both';
+      remove.textContent = language === 'fa' ? 'حذف' : 'Delete';
+      const bothLabel = document.createElement('label'); bothLabel.className = 'delete-both-option';
+      const both = document.createElement('input'); both.type = 'checkbox'; both.checked = false;
+      const bothText = document.createElement('span'); bothText.textContent = language === 'fa' ? 'حذف برای هر دو' : 'Delete for both';
+      bothLabel.append(both, bothText);
       remove.addEventListener('click', async () => {
-        const prompt = language === 'fa' ? 'این پیام برای هر دو نفر حذف شود؟' : 'Delete this message for both people?';
-        if (!window.confirm(prompt)) return;
-        remove.disabled = true;
-        try { await callCore('deleteMessage', { messageId: message.$id }); await loadMessages(); }
-        catch (error) { remove.disabled = false; setNotice('#chatNotice', explainError(error), true); }
+        if (both.checked) {
+          const prompt = language === 'fa' ? 'این پیام و رسانهٔ آن برای هر دو نفر حذف شود؟' : 'Delete this message and its media for both people?';
+          if (!window.confirm(prompt)) return;
+          remove.disabled = true;
+          try { await callCore('deleteMessage', { messageId: message.$id }); await loadMessages(); }
+          catch (error) { remove.disabled = false; setNotice('#chatNotice', explainError(error), true); }
+        } else {
+          const prompt = language === 'fa' ? 'این پیام فقط از گفت‌وگوی خودت پنهان شود؟ طرف مقابل همچنان آن را می‌بیند.' : 'Hide this message only from your chat? The other person will still see it.';
+          if (!window.confirm(prompt)) return;
+          const key = 'q_hidden_messages_' + currentUser.$id;
+          let hidden = [];
+          try { hidden = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+          if (!hidden.includes(message.$id)) hidden.push(message.$id);
+          localStorage.setItem(key, JSON.stringify(hidden));
+          card.remove();
+        }
       });
-      actions.append(remove); card.append(actions);
+      actions.append(remove, bothLabel); card.append(actions);
+      let pressTimer = null;
+      const revealActions = () => { actions.classList.remove('hidden'); card.classList.add('message-actions-open'); };
+      card.addEventListener('contextmenu', event => { event.preventDefault(); revealActions(); });
+      card.addEventListener('pointerdown', event => {
+        if (event.target.closest('button,input,audio,video')) return;
+        pressTimer = window.setTimeout(revealActions, 500);
+      });
+      ['pointerup','pointerleave','pointercancel'].forEach(name => card.addEventListener(name, () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } }));
 
       list.append(card);
     });

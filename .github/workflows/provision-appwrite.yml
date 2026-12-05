@@ -56,16 +56,31 @@ jobs:
             return data;
           }
 
-          async function ensureTable(id, name) {
+          async function ensureTable(id, name, permissions) {
             try {
-              await request(`/tablesdb/${encodeURIComponent(databaseId)}/tables/${encodeURIComponent(id)}`);
-              console.log(`Table exists: ${id}`);
+              await request(`/tablesdb/${encodeURIComponent(databaseId)}/tables/${encodeURIComponent(id)}`, 'PUT', { name, permissions, rowSecurity: true });
+              console.log(`Table secured: ${id}`);
             } catch (e) {
               if (e.status !== 404) throw e;
               await request(`/tablesdb/${encodeURIComponent(databaseId)}/tables`, 'POST', {
-                tableId: id, name, permissions: [], rowSecurity: true
+                tableId: id, name, permissions, rowSecurity: true
               });
               console.log(`Created table: ${id}`);
+            }
+          }
+
+          async function ensureIndex(table, key, columns) {
+            try {
+              await request(`/tablesdb/${encodeURIComponent(databaseId)}/tables/${encodeURIComponent(table)}/indexes`, 'POST', {
+                key, type: 'key', columns
+              });
+              console.log(`Created index: ${table}.${key}`);
+            } catch (e) {
+              if (e.status === 409) {
+                console.log(`Index already exists: ${table}.${key}`);
+                return;
+              }
+              throw e;
             }
           }
 
@@ -102,13 +117,14 @@ jobs:
               databaseId = match.$id;
             }
 
-            await ensureTable('users', 'Users');
-            await ensureTable('messages', 'Messages');
+            await ensureTable('users', 'Users', ['create("users")', 'read("users")']);
+            await ensureTable('messages', 'Messages', ['create("users")']);
 
             const schema = {
               users: [
                 { key: 'appwriteUserId', type: 'string', size: 36, required: true },
                 { key: 'displayName', type: 'string', size: 80 },
+                { key: 'username', type: 'string', size: 30 },
                 { key: 'uiLanguage', type: 'string', size: 10 }
               ],
               messages: [
@@ -123,6 +139,9 @@ jobs:
             for (const [table, columns] of Object.entries(schema)) {
               for (const column of columns) await ensureColumn(table, column);
             }
-            console.log('Qasedak Appwrite schema provisioning completed.');
+            await ensureIndex('users', 'username_key', ['username']);
+            await ensureIndex('messages', 'sender_id_key', ['senderId']);
+            await ensureIndex('messages', 'receiver_id_key', ['receiverId']);
+            console.log('Qasedak Appwrite schema and access permissions completed.');
           })().catch(error => { console.error(error); process.exit(1); });
           NODE

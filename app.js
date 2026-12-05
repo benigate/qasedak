@@ -250,8 +250,8 @@
     try {
       setNotice('#loginNotice', language === 'fa' ? 'در حال ورود...' : 'Signing in...');
       const execution = await functions.createExecution({
-        functionId: 'qasedak-username-login',
-        body: JSON.stringify({ username, password }),
+        functionId: 'qasedak-core',
+        body: JSON.stringify({ action: 'usernameLogin', username, password }),
         async: false,
         headers: { 'content-type': 'application/json' }
       });

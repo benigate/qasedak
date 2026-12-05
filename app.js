@@ -17,6 +17,9 @@
   let bioEditorOpen = false;
   let language = localStorage.getItem('q_lang') || 'fa';
   let realtimeUnsubscribe = null;
+  let knownConnections = [];
+  let activeConnectionId = '';
+  let cachedMessages = [];
   let wheelRotation = 0;
   const fortunes = [
     'امروز به چیزی که آرامشت را می‌سازد فرصت بده.',
@@ -456,27 +459,88 @@
   }
 
   function renderConnections(connections) {
-    const select = $('#connectionSelect'); const previous = select.value; select.replaceChildren();
+    knownConnections = connections || [];
+    const select = $('#connectionSelect'); const previous = activeConnectionId || select.value; select.replaceChildren();
     const first = document.createElement('option'); first.value = ''; first.textContent = language === 'fa' ? 'یک ارتباط را انتخاب کن' : 'Choose a connection'; select.append(first);
-    connections.forEach(c => { const o = document.createElement('option'); o.value = c.connectionId; o.textContent = (c.displayName || c.username) + ' · @' + c.username; select.append(o); });
-    if (connections.some(c => c.connectionId === previous)) select.value = previous;
+    knownConnections.forEach(c => { const o = document.createElement('option'); o.value = c.connectionId; o.textContent = (c.displayName || c.username) + ' · @' + c.username; select.append(o); });
+    if (knownConnections.some(c => c.connectionId === previous)) {
+      activeConnectionId = previous; select.value = previous;
+    } else {
+      activeConnectionId = ''; select.value = '';
+      $('#chatRoomView').classList.add('hidden'); $('#chatInboxView').classList.remove('hidden');
+    }
+    renderConversationList();
+    if (activeConnectionId) openConversation(activeConnectionId, false);
+  }
+
+  function renderConversationList() {
+    const list = $('#conversationList'); list.replaceChildren();
+    if (!knownConnections.length) {
+      const p = document.createElement('p'); p.className = 'empty';
+      p.textContent = language === 'fa' ? 'هنوز ارتباطی نداری. وقتی برخوردی را دوطرفه تأیید کنید، گفت‌وگویتان اینجا ظاهر می‌شود.' : 'No connections yet. Mutually confirmed encounters will appear here.';
+      list.append(p); return;
+    }
+    knownConnections.forEach(c => {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'conversation-item';
+      button.addEventListener('click', () => openConversation(c.connectionId));
+      const avatar = document.createElement('span'); avatar.className = 'chat-avatar';
+      avatar.textContent = (c.displayName || c.username || '✳').trim().slice(0,1).toUpperCase();
+      const details = document.createElement('span'); details.className = 'conversation-details';
+      const name = document.createElement('strong'); name.textContent = c.displayName || c.username;
+      const username = document.createElement('small'); username.textContent = '@' + c.username;
+      const preview = document.createElement('small'); preview.className = 'conversation-preview';
+      const related = cachedMessages.filter(m => m.senderId === c.userId || m.receiverId === c.userId);
+      const last = related[related.length - 1];
+      preview.textContent = last ? last.body : (language === 'fa' ? 'شروع یک گفت‌وگوی تازه' : 'Start a new conversation');
+      details.append(name, username, preview);
+      const arrow = document.createElement('span'); arrow.className = 'conversation-arrow'; arrow.textContent = '‹';
+      button.append(avatar, details, arrow); list.append(button);
+    });
+  }
+
+  function openConversation(connectionId, refresh = true) {
+    const person = knownConnections.find(c => c.connectionId === connectionId);
+    if (!person) return;
+    activeConnectionId = connectionId; $('#connectionSelect').value = connectionId;
+    $('#chatInboxView').classList.add('hidden'); $('#chatRoomView').classList.remove('hidden');
+    $('#chatPersonName').textContent = person.displayName || person.username;
+    $('#chatPersonUsername').textContent = '@' + person.username;
+    $('#chatAvatar').textContent = (person.displayName || person.username || '✳').trim().slice(0,1).toUpperCase();
+    renderMessages(cachedMessages);
+    if (refresh) loadMessages();
+  }
+
+  function openChatProfile() {
+    const person = knownConnections.find(c => c.connectionId === activeConnectionId);
+    if (!person) return;
+    $('#profileModalName').textContent = person.displayName || person.username;
+    $('#profileModalUsername').textContent = '@' + person.username;
+    $('#profileModalBio').textContent = person.biography || (language === 'fa' ? 'هنوز بیوگرافی‌ای ننوشته است.' : 'No biography yet.');
+    $('#profileModalAvatar').textContent = (person.displayName || person.username || '✳').trim().slice(0,1).toUpperCase();
+    $('#chatProfileModal').classList.remove('hidden');
   }
 
   async function sendConnectedMessage() {
-    const connectionId = $('#connectionSelect').value; const body = $('#chatInput').value.trim();
-    if (!connectionId) { setNotice('#chatNotice', language === 'fa' ? 'ابتدا یک ارتباط تأییدشده انتخاب کن.' : 'Choose a confirmed connection first.', true); return; }
+    const connectionId = activeConnectionId || $('#connectionSelect').value;
+    const body = $('#chatInput').value.trim();
+    if (!connectionId) { setNotice('#chatNotice', language === 'fa' ? 'ابتدا یک گفت‌وگوی تأییدشده را باز کن.' : 'Open a confirmed conversation first.', true); return; }
     if (!body || body.length > 500) { setNotice('#chatNotice', language === 'fa' ? 'پیام باید بین ۱ تا ۵۰۰ نویسه باشد.' : 'Message must be 1–500 characters.', true); return; }
+    const button = $('#chatSendButton'); button.disabled = true;
+    setNotice('#chatNotice', language === 'fa' ? 'در حال ذخیرهٔ پیام...' : 'Saving message...');
     try {
       const result = await callCore('sendMessage', { connectionId, body });
-      if (!result.messageId) throw new Error(language === 'fa' ? 'سرور شناسهٔ پیام ذخیره‌شده را برنگرداند؛ ارسال تأیید نشد.' : 'The server did not confirm a stored message ID.');
+      if (!result.messageId) throw new Error(language === 'fa' ? 'سرور ذخیرهٔ پیام را تأیید نکرد.' : 'The server did not confirm message storage.');
       $('#chatInput').value = ''; $('#chatCharCount').textContent = '0';
-      setNotice('#chatNotice', language === 'fa' ? 'پیام با موفقیت در سرور ذخیره شد.' : 'Message stored successfully on the server.');
+      setNotice('#chatNotice', language === 'fa' ? 'پیام در سرور ذخیره شد.' : 'Message stored on the server.');
       await loadMessages();
     } catch (e) { setNotice('#chatNotice', explainError(e), true); }
+    finally { button.disabled = false; }
   }
 
   function renderMessages(rows) {
-    const list = $('#messageList');
+    cachedMessages = Array.isArray(rows) ? rows : [];
+    renderConversationList();
+    const list = $('#chatThread');
     if (!list) return;
     list.replaceChildren();
     if (!currentUser) {
@@ -486,26 +550,29 @@
       list.append(p);
       return;
     }
-    if (!rows.length) {
+    const person = knownConnections.find(c => c.connectionId === activeConnectionId);
+    const visibleRows = person ? rows.filter(m => m.senderId === person.userId || m.receiverId === person.userId) : [];
+    if (!activeConnectionId) {
+      list.replaceChildren();
+      const p = document.createElement('p'); p.className = 'empty';
+      p.textContent = language === 'fa' ? 'برای شروع، یکی از گفت‌وگوها را انتخاب کن.' : 'Choose a conversation to begin.';
+      list.append(p); return;
+    }
+    if (!visibleRows.length) {
       const p = document.createElement('p');
       p.className = 'empty';
       p.textContent = language === 'fa' ? 'هنوز پیامی نداری؛ پس از یک ارتباط تأییدشده می‌توانی گفت‌وگو را شروع کنی.' : 'No messages yet. Start a conversation after a confirmed connection.';
       list.append(p);
       return;
     }
-    rows.forEach((message) => {
+    visibleRows.forEach((message) => {
       const card = document.createElement('article');
-      card.className = 'message-card';
-      const heading = document.createElement('strong');
-      const incoming = message.receiverId === currentUser.$id;
-      heading.textContent = incoming
-        ? (language === 'fa' ? 'از @' + message.senderUsername : 'From @' + message.senderUsername)
-        : (language === 'fa' ? 'به @' + message.receiverUsername : 'To @' + message.receiverUsername);
+      card.className = 'message-card ' + (message.senderId === currentUser.$id ? 'message-outgoing' : 'message-incoming');
       const body = document.createElement('p');
       body.textContent = message.body;
       const small = document.createElement('small');
       small.textContent = new Date(message.$createdAt).toLocaleString(language === 'fa' ? 'fa-IR' : 'en');
-      card.append(heading, body, small);
+      card.append(body, small);
       list.append(card);
     });
   }

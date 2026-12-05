@@ -1,6 +1,6 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
-  const { Client, Account, TablesDB, ID, Query, Permission, Role } = window.Appwrite;
+  const { Client, Account, TablesDB, Functions, ID, Query, Permission, Role } = window.Appwrite;
   const ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
   const PROJECT_ID = '6b12c6680001cabf3bda';
   const DATABASE_ID = '6b12c83a003a05ee947d';
@@ -10,6 +10,7 @@
   const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
   const account = new Account(client);
   const tables = new TablesDB(client);
+  const functions = new Functions(client);
   let currentUser = null;
   let currentProfile = null;
   let language = localStorage.getItem('q_lang') || 'fa';
@@ -310,13 +311,17 @@
   async function loadMessages() {
     if (!currentUser) return renderMessages([]);
     try {
-      const [sent, received] = await Promise.all([
-        tables.listRows({ databaseId: DATABASE_ID, tableId: MESSAGES_TABLE, queries: [Query.equal('senderId', [currentUser.$id]), Query.orderDesc('$createdAt'), Query.limit(100)] }),
-        tables.listRows({ databaseId: DATABASE_ID, tableId: MESSAGES_TABLE, queries: [Query.equal('receiverId', [currentUser.$id]), Query.orderDesc('$createdAt'), Query.limit(100)] })
-      ]);
-      const all = [...sent.rows, ...received.rows].filter((row, index, list) => list.findIndex((other) => other.$id === row.$id) === index);
-      all.sort((a, b) => new Date(b.$createdAt) - new Date(a.$createdAt));
-      renderMessages(all);
+      const execution = await functions.createExecution({
+        functionId: 'qasedak-inbox',
+        body: '',
+        async: false
+      });
+      if (execution.statusCode < 200 || execution.statusCode >= 300) {
+        throw new Error('Inbox service returned HTTP ' + execution.statusCode);
+      }
+      const payload = JSON.parse(execution.responseBody || '{}');
+      if (!Array.isArray(payload.rows)) throw new Error(payload.error || 'Invalid inbox response.');
+      renderMessages(payload.rows);
     } catch (error) {
       setNotice('#authNotice', explainError(error), true);
     }

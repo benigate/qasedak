@@ -15,6 +15,7 @@
   const MEDIA_BUCKET_ID = 'qasedak-media';
   let mediaRecorder = null;
   let voiceChunks = [];
+  let pendingMedia = [];
   let currentUser = null;
   let currentProfile = null;
   let currentPrefs = {};
@@ -597,15 +598,77 @@
     }
   }
 
+  function clearPendingMedia() {
+    pendingMedia.forEach(item => URL.revokeObjectURL(item.previewUrl));
+    pendingMedia = [];
+    $('#mediaPreview').replaceChildren();
+    $('#mediaPreview').classList.add('hidden');
+  }
+
+  function renderPendingMedia() {
+    const panel = $('#mediaPreview');
+    panel.replaceChildren();
+    if (!pendingMedia.length) { panel.classList.add('hidden'); return; }
+    panel.classList.remove('hidden');
+    const title = document.createElement('p');
+    title.className = 'media-preview-title';
+    title.textContent = language === 'fa' ? 'پیش‌نمایش؛ هنوز ارسال نشده' : 'Preview — not sent yet';
+    panel.append(title);
+    pendingMedia.forEach((item, index) => {
+      const row = document.createElement('div'); row.className = 'media-preview-item';
+      if (item.type === 'photo') {
+        const image = document.createElement('img'); image.src = item.previewUrl; image.alt = item.file.name; row.append(image);
+      } else if (item.type === 'video') {
+        const video = document.createElement('video'); video.src = item.previewUrl; video.controls = true; video.playsInline = true; row.append(video);
+      } else {
+        const audio = document.createElement('audio'); audio.src = item.previewUrl; audio.controls = true; row.append(audio);
+      }
+      const name = document.createElement('span'); name.textContent = item.file.name; row.append(name);
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'chat-tool media-remove';
+      remove.textContent = language === 'fa' ? 'حذف' : 'Remove';
+      remove.addEventListener('click', () => {
+        URL.revokeObjectURL(item.previewUrl);
+        pendingMedia.splice(index, 1);
+        renderPendingMedia();
+      });
+      row.append(remove); panel.append(row);
+    });
+    const actions = document.createElement('div'); actions.className = 'media-preview-actions';
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary compact';
+    cancel.textContent = language === 'fa' ? 'لغو و حذف همه' : 'Cancel all';
+    cancel.addEventListener('click', clearPendingMedia);
+    const confirm = document.createElement('button'); confirm.type = 'button'; confirm.className = 'primary compact';
+    confirm.textContent = language === 'fa' ? 'تأیید و ارسال' : 'Confirm & send';
+    confirm.addEventListener('click', sendPendingMedia);
+    actions.append(cancel, confirm); panel.append(actions);
+  }
+
   async function chooseChatFiles(event) {
     const files = [...(event.target.files || [])]; event.target.value = '';
-    for (const file of files) {
-      try {
+    clearPendingMedia();
+    try {
+      for (const file of files) {
         const type = file.type.startsWith('image/') ? 'photo' : file.type.startsWith('video/') ? 'video' : 'audio';
         const duration = type === 'video' || type === 'audio' ? await getMediaDuration(file) : 0;
-        await uploadChatMedia(file, type, duration);
-      } catch (error) { setNotice('#chatNotice', explainError(error), true); break; }
-    }
+        if (file.size > 50000000) throw new Error(language === 'fa' ? 'حجم هر فایل باید حداکثر ۵۰ مگابایت باشد.' : 'Each file must be 50 MB or smaller.');
+        if (type === 'video' && (!duration || duration > 60)) throw new Error(language === 'fa' ? 'مدت ویدئو باید حداکثر ۶۰ ثانیه باشد.' : 'Videos must be 60 seconds or shorter.');
+        pendingMedia.push({ file, type, duration, previewUrl: URL.createObjectURL(file) });
+      }
+      renderPendingMedia();
+    } catch (error) { clearPendingMedia(); setNotice('#chatNotice', explainError(error), true); }
+  }
+
+  async function sendPendingMedia() {
+    if (!pendingMedia.length) return;
+    const confirm = $('#mediaPreview .primary');
+    confirm.disabled = true;
+    const items = [...pendingMedia];
+    try {
+      for (const item of items) await uploadChatMedia(item.file, item.type, item.duration);
+      clearPendingMedia();
+      setNotice('#chatNotice', language === 'fa' ? 'همهٔ رسانه‌ها ارسال شدند.' : 'All media sent.');
+    } catch (error) { setNotice('#chatNotice', explainError(error), true); }
+    finally { renderPendingMedia(); }
   }
 
   async function toggleVoiceRecording() {
@@ -628,7 +691,7 @@
           const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
           const extension = blob.type.includes('ogg') ? 'ogg' : blob.type.includes('mp4') ? 'm4a' : 'webm';
           const file = new File([blob], 'voice-' + Date.now() + '.' + extension, { type: blob.type });
-          await uploadChatMedia(file, 'voice', 0);
+          clearPendingMedia(); pendingMedia.push({ file, type: 'voice', duration: 0, previewUrl: URL.createObjectURL(file) }); renderPendingMedia();
         } catch (error) { setNotice('#chatNotice', explainError(error), true); }
         finally { button.disabled = false; button.textContent = language === 'fa' ? '🎙 ضبط صدا' : '🎙 Record voice'; }
       };
@@ -688,6 +751,18 @@
       const small = document.createElement('small');
       small.textContent = new Date(message.$createdAt).toLocaleString(language === 'fa' ? 'fa-IR' : 'en');
       card.append(small);
+      const actions = document.createElement('div'); actions.className = 'message-actions';
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'message-delete';
+      remove.textContent = language === 'fa' ? 'حذف برای هر دو نفر' : 'Delete for both';
+      remove.addEventListener('click', async () => {
+        const prompt = language === 'fa' ? 'این پیام برای هر دو نفر حذف شود؟' : 'Delete this message for both people?';
+        if (!window.confirm(prompt)) return;
+        remove.disabled = true;
+        try { await callCore('deleteMessage', { messageId: message.$id }); await loadMessages(); }
+        catch (error) { remove.disabled = false; setNotice('#chatNotice', explainError(error), true); }
+      });
+      actions.append(remove); card.append(actions);
+
       list.append(card);
     });
   }

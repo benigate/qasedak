@@ -311,10 +311,12 @@
   async function loadMessages() {
     if (!currentUser) return renderMessages([]);
     try {
+      const sessionJwt = await account.createJWT();
       const execution = await functions.createExecution({
         functionId: 'qasedak-inbox',
         body: '',
-        async: false
+        async: false,
+        headers: { 'x-appwrite-user-jwt': sessionJwt.jwt }
       });
       if (execution.statusCode < 200 || execution.statusCode >= 300) {
         throw new Error('Inbox service returned HTTP ' + execution.statusCode);

@@ -84,6 +84,34 @@ jobs:
             }
           }
 
+          async function ensureMediaBucket() {
+            const bucketId = 'qasedak-media';
+            const payload = {
+              bucketId,
+              name: 'Qasedak private chat media',
+              permissions: ['create("users")'],
+              fileSecurity: true,
+              enabled: true,
+              maximumFileSize: 52428800,
+              allowedFileExtensions: ['jpg','jpeg','png','webp','mp4','mov','webm','mp3','m4a','ogg','wav']
+            };
+            try {
+              await request('/storage/buckets/' + encodeURIComponent(bucketId), 'PUT', {
+                name: payload.name,
+                permissions: payload.permissions,
+                fileSecurity: payload.fileSecurity,
+                enabled: payload.enabled,
+                maximumFileSize: payload.maximumFileSize,
+                allowedFileExtensions: payload.allowedFileExtensions
+              });
+              console.log('Updated private media bucket: ' + bucketId);
+            } catch (e) {
+              if (e.status !== 404) throw e;
+              await request('/storage/buckets', 'POST', payload);
+              console.log('Created private media bucket: ' + bucketId);
+            }
+          }
+
           async function ensurePlatform() {
             try {
               await request('/project/platforms/web', 'POST', {
@@ -135,7 +163,7 @@ jobs:
             }
 
             await ensureTable('users', 'Users', ['create("users")', 'read("users")', 'read("guests")']);
-            await ensureTable('messages', 'Messages', []);
+            await ensureTable('messages', 'Messages', []);\n            await ensureTable('media', 'Private Chat Media Metadata', []);
             // Private system tables: no browser-level table permissions.
             await ensureTable('wallets', 'Private Dandelion Wallets', []);
             await ensureTable('matching_profiles', 'Private Matching Preferences', []);
@@ -220,7 +248,7 @@ jobs:
             await ensureIndex('users', 'username_key', ['username']);
           await ensureIndex('users', 'username_unique', ['username'], 'unique');
             await ensureIndex('messages', 'sender_id_key', ['senderId']);
-            await ensureIndex('messages', 'receiver_id_key', ['receiverId']);
+            await ensureIndex('messages', 'receiver_id_key', ['receiverId']);\n            await ensureIndex('media', 'media_owner_created_key', ['ownerId']);\n            await ensureIndex('media', 'media_connection_key', ['connectionId']);\n            await ensureIndex('media', 'media_file_unique', ['fileId'], 'unique');
             await ensureIndex('wallets', 'wallet_user_unique', ['userId'], 'unique');
             await ensureIndex('matching_profiles', 'matching_user_unique', ['userId'], 'unique');
             await ensureIndex('dandelions', 'dandelion_status_key', ['status']);
@@ -237,7 +265,7 @@ jobs:
             // Prevent duplicate rewards if a sacrifice response is submitted twice.
             await ensureIndex('badges', 'badge_encounter_unique', ['userId', 'badgeKey', 'encounterId'], 'unique');
             await ensureIndex('blocks', 'block_pair_unique', ['blockerId', 'blockedId'], 'unique');
-            await ensurePlatform();
+            await ensureMediaBucket();\n            await ensurePlatform();
           console.log('Qasedak Appwrite schema and access permissions completed.');
           })().catch(error => { console.error(error); process.exit(1); });
           NODE

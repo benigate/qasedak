@@ -243,12 +243,12 @@
     const username = $('#loginUsernameInput').value.trim().toLowerCase();
     const password = $('#loginPasswordInput').value;
     if (!username || !password) {
-      setNotice('#authNotice', language === 'fa' ? 'نام کاربری و گذرواژه را وارد کن.' : 'Enter your username and password.', true);
+      setNotice('#loginNotice', language === 'fa' ? 'نام کاربری و گذرواژه را وارد کن.' : 'Enter your username and password.', true);
       return;
     }
     const button = $('#loginButton'); button.disabled = true;
     try {
-      setNotice('#authNotice', language === 'fa' ? 'در حال ورود...' : 'Signing in...');
+      setNotice('#loginNotice', language === 'fa' ? 'در حال ورود...' : 'Signing in...');
       const execution = await functions.createExecution({
         functionId: 'qasedak-username-login',
         body: JSON.stringify({ username, password }),
@@ -263,7 +263,7 @@
       await account.createSession({ userId: result.userId, secret: result.secret });
       await finishLogin();
     } catch (error) {
-      setNotice('#authNotice', explainError(error), true);
+      setNotice('#loginNotice', explainError(error), true);
     } finally { button.disabled = false; }
   }
 
@@ -271,16 +271,16 @@
     const email = $('#emailLoginInput').value.trim().toLowerCase();
     const password = $('#emailLoginPasswordInput').value;
     if (!email || !password) {
-      setNotice('#authNotice', language === 'fa' ? 'ایمیل و گذرواژه را وارد کن.' : 'Enter your email and password.', true);
+      setNotice('#loginNotice', language === 'fa' ? 'ایمیل و گذرواژه را وارد کن.' : 'Enter your email and password.', true);
       return;
     }
     const button = $('#emailLoginButton'); button.disabled = true;
     try {
-      setNotice('#authNotice', language === 'fa' ? 'در حال ورود...' : 'Signing in...');
+      setNotice('#loginNotice', language === 'fa' ? 'در حال ورود...' : 'Signing in...');
       await account.createEmailPasswordSession({ email, password });
       await finishLogin();
     } catch (error) {
-      setNotice('#authNotice', explainError(error), true);
+      setNotice('#loginNotice', explainError(error), true);
     } finally { button.disabled = false; }
   }
 

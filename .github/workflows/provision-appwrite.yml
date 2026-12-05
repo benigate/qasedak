@@ -142,6 +142,7 @@ jobs:
             await ensureTable('encounters', 'Dandelion Encounters', []);
             await ensureTable('connections', 'Confirmed Connections', []);
             await ensureTable('badges', 'Earned Badges', []);
+            await ensureTable('blocks', 'Safety Blocks', []);
 
             const schema = {
               users: [
@@ -199,6 +200,11 @@ jobs:
                 { key: 'userId', type: 'string', size: 36, required: true },
                 { key: 'badgeKey', type: 'string', size: 30, required: true },
                 { key: 'encounterId', type: 'string', size: 36 }
+              ],
+              blocks: [
+                { key: 'blockerId', type: 'string', size: 36, required: true },
+                { key: 'blockedId', type: 'string', size: 36, required: true },
+                { key: 'encounterId', type: 'string', size: 36 }
               ]
             };
 
@@ -219,6 +225,7 @@ jobs:
             await ensureIndex('connections', 'connection_user_a_key', ['userAId']);
             await ensureIndex('connections', 'connection_user_b_key', ['userBId']);
             await ensureIndex('badges', 'badge_user_key', ['userId']);
+            await ensureIndex('blocks', 'block_pair_unique', ['blockerId', 'blockedId'], 'unique');
             await ensurePlatform();
           console.log('Qasedak Appwrite schema and access permissions completed.');
           })().catch(error => { console.error(error); process.exit(1); });

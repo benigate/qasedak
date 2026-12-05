@@ -322,7 +322,8 @@ export default async ({ req, res, error }) => {
       }
       const data = side === "A" ? { likedA: true } : { likedB: true };
       await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id, data });
-      const updated = { ...encounter, ...data };
+      // Re-read after the write so near-simultaneous likes can complete together.
+      const updated = await getEncounter(encounter.$id);
       if (!(updated.likedA && updated.likedB)) return json(res, { ok: true, waiting: true });
       const a = await getWallet(updated.userAId);
       const b = await getWallet(updated.userBId);

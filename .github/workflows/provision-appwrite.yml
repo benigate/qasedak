@@ -86,12 +86,6 @@ jobs:
 
           async function ensurePlatform() {
             try {
-              const result = await request('/project/platforms');
-              const platforms = result.platforms || [];
-              if (platforms.some(platform => platform.type === 'web' && platform.hostname === 'benigate.github.io')) {
-                console.log('GitHub Pages web platform is already registered.');
-                return;
-              }
               await request('/project/platforms/web', 'POST', {
                 platformId: 'qasedak-github-pages',
                 name: 'Qasedak GitHub Pages',
@@ -99,7 +93,11 @@ jobs:
               });
               console.log('Registered GitHub Pages as an Appwrite web platform.');
             } catch (e) {
-              console.log('Could not automatically register the Appwrite web platform. Check that APPWRITE_API_KEY includes platforms.read and platforms.write. Details:', e.message);
+              if (e.status === 409) {
+                console.log('GitHub Pages platform already exists; continuing.');
+                return;
+              }
+              console.log('Could not automatically register the Appwrite web platform. Check that APPWRITE_API_KEY includes platforms.write. Details:', e.message);
             }
           }
 
@@ -136,7 +134,7 @@ jobs:
               databaseId = match.$id;
             }
 
-            await ensureTable('users', 'Users', ['create("users")', 'read("users")']);
+            await ensureTable('users', 'Users', ['create("users")', 'read("users")', 'read("guests")']);
             await ensureTable('messages', 'Messages', ['create("users")']);
 
             const schema = {

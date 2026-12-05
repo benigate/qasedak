@@ -13,6 +13,7 @@
   const functions = new Functions(client);
   let currentUser = null;
   let currentProfile = null;
+  let currentPrefs = {};
   let language = localStorage.getItem('q_lang') || 'fa';
   let realtimeUnsubscribe = null;
   let wheelRotation = 0;
@@ -96,12 +97,19 @@
     $('#logoutButton').classList.toggle('hidden', !loggedIn);
     $('#verifyButton').classList.toggle('hidden', !loggedIn || Boolean(currentUser.emailVerification));
     $('#bioPanel').classList.toggle('hidden', !loggedIn || !currentProfile);
+    $('#editProfileButton').classList.toggle('hidden', !loggedIn || !currentProfile);
+    $('#editBioButton').classList.toggle('hidden', !loggedIn || !currentProfile);
     if (loggedIn && currentProfile) {
       $('#accountStatus').textContent = !currentUser.emailVerification
         ? (language === 'fa' ? 'حساب ساخته شده؛ برای فعال شدن، ایمیل خود را تأیید کن. پیام‌رسان تا آن زمان غیرفعال است.' : 'Account created. Verify your email to activate it. Messaging is disabled until then.')
         : (language === 'fa' ? 'وارد شدی: ' + currentProfile.displayName + '  ·  نام کاربری: @' + currentProfile.username : 'Signed in: ' + currentProfile.displayName + ' · Username: @' + currentProfile.username);
       $('#accountButton').textContent = '@' + currentProfile.username;
       $('#bioInput').value = currentProfile.biography || '';
+      $('#profileDisplayName').value = currentProfile.displayName || currentUser.name || '';
+      $('#profileUsername').value = currentProfile.username || '';
+      $('#profileAge').value = currentPrefs.age || '';
+      $('#profileGender').value = currentPrefs.gender || 'woman';
+      $('#profileInterest').value = currentPrefs.interestedGender || 'both';
       updateBioCount();
     } else {
       $('#bioPanel').classList.add('hidden');
@@ -138,14 +146,49 @@
       });
       currentProfile = { ...currentProfile, biography };
       setNotice('#bioNotice', language === 'fa' ? 'بیوگرافی ذخیره شد.' : 'Biography saved.');
+      $('#bioPanel').classList.add('hidden');
+      $('#editBioButton').classList.remove('hidden');
     } catch (error) {
       setNotice('#bioNotice', explainError(error), true);
     }
   }
 
+  async function saveProfile() {
+    if (!currentUser || !currentProfile) return;
+    const displayName = $('#profileDisplayName').value.trim();
+    const username = $('#profileUsername').value.trim().toLowerCase();
+    const age = Number($('#profileAge').value);
+    const gender = $('#profileGender').value;
+    const interestedGender = $('#profileInterest').value;
+    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
+      setNotice('#profileNotice', language === 'fa' ? 'نام، نام کاربری، سن و ترجیحات را درست وارد کن.' : 'Check your name, username, age and preferences.', true);
+      return;
+    }
+    const button = $('#saveProfileButton');
+    button.disabled = true;
+    try {
+      if (username !== currentProfile.username) {
+        const duplicate = await tables.listRows({ databaseId: DATABASE_ID, tableId: USERS_TABLE, queries: [Query.equal('username', [username]), Query.limit(1)] });
+        if (duplicate.rows.some(row => row.$id !== currentProfile.$id)) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
+      }
+      await account.updateName({ name: displayName });
+      await account.updatePrefs({ age, gender, interestedGender });
+      await tables.updateRow({ databaseId: DATABASE_ID, tableId: USERS_TABLE, rowId: currentProfile.$id, data: { displayName, username } });
+      currentUser = await account.get();
+      currentPrefs = { age, gender, interestedGender };
+      currentProfile = { ...currentProfile, displayName, username };
+      updateAccountUI();
+      $('#profileEditPanel').classList.add('hidden');
+      setNotice('#profileNotice', language === 'fa' ? 'اطلاعات پروفایل ذخیره شد.' : 'Profile information saved.');
+    } catch (error) {
+      setNotice('#profileNotice', explainError(error), true);
+    } finally { button.disabled = false; }
+  }
+
   async function refreshSession() {
     try {
       currentUser = await account.get();
+      currentPrefs = await account.getPrefs();
       currentProfile = await ensureProfile(currentUser);
       updateAccountUI();
       setupRealtime();
@@ -153,6 +196,7 @@
     } catch {
       currentUser = null;
       currentProfile = null;
+      currentPrefs = {};
       updateAccountUI();
     }
   }
@@ -180,6 +224,7 @@
       await account.create({ userId: ID.unique(), email, password, name: displayName });
       await account.createEmailPasswordSession({ email, password });
       await account.updatePrefs({ age, gender, interestedGender });
+      currentPrefs = { age, gender, interestedGender };
       currentUser = await account.get();
       currentProfile = await ensureProfile(currentUser, displayName, username);
       await account.createVerification({ url: location.origin + location.pathname });
@@ -202,6 +247,7 @@
       setNotice('#authNotice', language === 'fa' ? 'در حال ورود...' : 'Signing in...');
       await account.createEmailPasswordSession({ email, password });
       currentUser = await account.get();
+      currentPrefs = await account.getPrefs();
       currentProfile = await ensureProfile(currentUser);
       updateAccountUI();
       if (currentUser.emailVerification) {
@@ -455,6 +501,9 @@
   $('#verifyButton').addEventListener('click', resendVerification);
   $('#bioInput').addEventListener('input', updateBioCount);
   $('#saveBioButton').addEventListener('click', saveBiography);
+  $('#editBioButton').addEventListener('click', () => { $('#bioPanel').classList.remove('hidden'); $('#editBioButton').classList.add('hidden'); $('#bioInput').focus(); });
+  $('#editProfileButton').addEventListener('click', () => { $('#profileEditPanel').classList.toggle('hidden'); });
+  $('#saveProfileButton').addEventListener('click', saveProfile);
   $('#releaseButton').addEventListener('click', releaseDandelion);
   $('#chatSendButton').addEventListener('click', sendConnectedMessage);
   $('#chatInput').addEventListener('input', (event) => { $('#chatCharCount').textContent = event.target.value.length; });

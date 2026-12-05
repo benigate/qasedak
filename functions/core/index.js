@@ -135,6 +135,21 @@ export default async ({ req, res, error }) => {
         ],
         total: false
       });
+      const expiredGifts = await tables.listRows({
+        databaseId: DATABASE_ID, tableId: ENCOUNTERS,
+        queries: [
+          Query.or([Query.equal("userAId", [user.$id]), Query.equal("userBId", [user.$id])]),
+          Query.equal("status", ["awaiting_sacrifice"]),
+          Query.equal("sacrificeStatus", ["pending"]),
+          Query.lessThan("sacrificeExpiresAt", now().toISOString()),
+          Query.limit(100)
+        ],
+        total: false
+      });
+      for (const gift of expiredGifts.rows) {
+        await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: gift.$id,
+          data: { sacrificeStatus: "expired" } });
+      }
       for (const encounter of pending.rows) {
         await runTransaction([
           { kind: "update", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,

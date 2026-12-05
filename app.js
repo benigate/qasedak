@@ -14,6 +14,7 @@
   let currentUser = null;
   let currentProfile = null;
   let currentPrefs = {};
+  let bioEditorOpen = false;
   let language = localStorage.getItem('q_lang') || 'fa';
   let realtimeUnsubscribe = null;
   let wheelRotation = 0;
@@ -97,15 +98,16 @@
     $('#logoutButton').classList.toggle('hidden', !loggedIn);
     $('#verifyButton').classList.toggle('hidden', !loggedIn || Boolean(currentUser.emailVerification));
     const hasBiography = Boolean(currentProfile?.biography?.trim());
-    $('#bioPanel').classList.toggle('hidden', !loggedIn || !currentProfile || hasBiography);
+    $('#bioPanel').classList.toggle('hidden', !loggedIn || !currentProfile || !bioEditorOpen);
     $('#editProfileButton').classList.toggle('hidden', !loggedIn || !currentProfile);
-    $('#editBioButton').classList.toggle('hidden', !loggedIn || !currentProfile || !hasBiography);
+    $('#editBioButton').classList.toggle('hidden', !loggedIn || !currentProfile || bioEditorOpen);
     if (loggedIn && currentProfile) {
       $('#accountStatus').textContent = !currentUser.emailVerification
         ? (language === 'fa' ? 'حساب ساخته شده؛ برای فعال شدن، ایمیل خود را تأیید کن. پیام‌رسان تا آن زمان غیرفعال است.' : 'Account created. Verify your email to activate it. Messaging is disabled until then.')
         : (language === 'fa' ? 'وارد شدی: ' + currentProfile.displayName + '  ·  نام کاربری: @' + currentProfile.username : 'Signed in: ' + currentProfile.displayName + ' · Username: @' + currentProfile.username);
       $('#accountButton').textContent = '@' + currentProfile.username;
       $('#bioInput').value = currentProfile.biography || '';
+      $('#editBioButton').textContent = language === 'fa' ? 'ویرایش بیوگرافی' : 'Edit biography';
       $('#profileDisplayName').value = currentProfile.displayName || currentUser.name || '';
       $('#profileUsername').value = currentProfile.username || '';
       $('#profileAge').value = currentPrefs.age || '';
@@ -146,9 +148,9 @@
         data: { biography }
       });
       currentProfile = { ...currentProfile, biography };
+      bioEditorOpen = false;
       setNotice('#bioNotice', language === 'fa' ? 'بیوگرافی ذخیره شد.' : 'Biography saved.');
-      $('#bioPanel').classList.add('hidden');
-      $('#editBioButton').classList.remove('hidden');
+      updateAccountUI();
     } catch (error) {
       setNotice('#bioNotice', explainError(error), true);
     }
@@ -333,7 +335,8 @@
   }
 
   async function loadCoreState() {
-    if (!currentUser || !currentUser.emailVerification) return;
+    if (!currentUser) { $('#releaseBalance').textContent = language === 'fa' ? 'برای دیدن موجودی وارد حساب شو.' : 'Sign in to see your balance.'; return; }
+    if (!currentUser.emailVerification) { $('#releaseBalance').textContent = language === 'fa' ? 'برای دیدن موجودی، ایمیلت را تأیید کن.' : 'Verify your email to see your balance.'; return; }
     try {
       const state = await callCore('state');
       $('#seedCount').textContent = String(state.seedBalance);
@@ -343,7 +346,7 @@
       renderEncounters(state.encounters || [], state.seedBalance);
       renderBadges(state.badges || []);
       renderConnections(state.connections || []);
-    } catch (e) { setNotice('#authNotice', explainError(e), true); }
+    } catch (e) { const message = explainError(e); $('#releaseBalance').textContent = language === 'fa' ? 'خطا در دریافت موجودی: ' + message : 'Could not load balance: ' + message; setNotice('#sendNotice', message, true); }
   }
 
   function renderEncounters(encounters, balance) {
@@ -502,8 +505,8 @@
   $('#verifyButton').addEventListener('click', resendVerification);
   $('#bioInput').addEventListener('input', updateBioCount);
   $('#saveBioButton').addEventListener('click', saveBiography);
-  $('#editBioButton').addEventListener('click', () => { $('#bioPanel').classList.remove('hidden'); $('#editBioButton').classList.add('hidden'); $('#bioInput').focus(); });
-  $('#editProfileButton').addEventListener('click', () => { $('#profileEditPanel').classList.toggle('hidden'); });
+  $('#editBioButton').addEventListener('click', () => { bioEditorOpen = true; updateAccountUI(); $('#bioInput').focus(); });
+  $('#editProfileButton').addEventListener('click', () => { const panel = $('#profileEditPanel'); panel.classList.toggle('hidden'); if (!panel.classList.contains('hidden')) { $('#profileAge').value = currentPrefs.age || ''; $('#profileGender').value = currentPrefs.gender || 'woman'; $('#profileInterest').value = currentPrefs.interestedGender || 'both'; panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   $('#saveProfileButton').addEventListener('click', saveProfile);
   $('#releaseButton').addEventListener('click', releaseDandelion);
   $('#chatSendButton').addEventListener('click', sendConnectedMessage);

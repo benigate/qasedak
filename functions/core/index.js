@@ -262,8 +262,13 @@ export default async ({ req, res, error }) => {
           ]), Query.limit(1)], total: false });
         if (blockRows.rows.length) { blocked++; continue; }
         const previous = await tables.listRows({ databaseId: DATABASE_ID, tableId: ENCOUNTERS,
-          queries: [Query.equal("pairKey", [pairKey(user.$id, row.senderId)]), Query.limit(1)], total: false });
-        if (previous.rows.length) { seenBefore++; continue; }
+          queries: [Query.equal("pairKey", [pairKey(user.$id, row.senderId)]), Query.limit(100)], total: false });
+        // A declined or expired encounter is history, not a permanent ban.
+        // Only an active/pending or already connected pair is excluded here;
+        // blocks are handled independently above.
+        if (previous.rows.some(item => ["pending", "awaiting_sacrifice", "connected"].includes(item.status))) {
+          seenBefore++; continue;
+        }
         compatible++;
       }
       return json(res, {
@@ -338,8 +343,9 @@ export default async ({ req, res, error }) => {
           ]), Query.limit(1)], total: false });
         if (blocked.rows.length) continue;
         const prior = await tables.listRows({ databaseId: DATABASE_ID, tableId: ENCOUNTERS,
-          queries: [Query.equal("pairKey", [candidatePair]), Query.limit(1)], total: false });
-        if (prior.rows.length) continue;
+          queries: [Query.equal("pairKey", [candidatePair]), Query.limit(100)], total: false });
+        // Permit another encounter after a declined or expired one.
+        if (prior.rows.some(item => ["pending", "awaiting_sacrifice", "connected"].includes(item.status))) continue;
         try {
           const otherPrefs = await getMatchingProfile(row.senderId);
           if (!isCompatible(currentAccountPrefs, otherPrefs)) continue;

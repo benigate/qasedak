@@ -96,7 +96,7 @@ export default async ({ req, res, error }) => {
     async function getVisibleProfile(userId) {
       const [row, prefs] = await Promise.all([
         getProfile(userId),
-        new Users(serverClient).getPrefs({ userId }).catch(() => ({}))
+        new Users(serverClient).getPrefs({ userId }).catch(() => ({ showBiography: false }))
       ]);
       return prefs.showBiography === false ? { ...row, biography: "" } : row;
     }

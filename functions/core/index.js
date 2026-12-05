@@ -93,6 +93,14 @@ export default async ({ req, res, error }) => {
       return tables.getRow({ databaseId: DATABASE_ID, tableId: USERS, rowId: userId });
     }
 
+    async function getVisibleProfile(userId) {
+      const [row, prefs] = await Promise.all([
+        getProfile(userId),
+        new Users(serverClient).getPrefs({ userId }).catch(() => ({}))
+      ]);
+      return prefs.showBiography === false ? { ...row, biography: "" } : row;
+    }
+
     async function getWallet(userId) {
       try {
         return await tables.getRow({ databaseId: DATABASE_ID, tableId: WALLETS, rowId: userId });
@@ -349,14 +357,14 @@ export default async ({ req, res, error }) => {
       ]);
       const connectedProfiles = await Promise.all(connections.rows.map(async connection => {
         const otherId = connection.userAId === user.$id ? connection.userBId : connection.userAId;
-        const p = await getProfile(otherId);
+        const p = await getVisibleProfile(otherId);
         return { connectionId: connection.$id, userId: otherId, username: p.username,
           displayName: p.displayName, biography: p.biography || "" };
       }));
       const pending = encounters.rows.filter(e => ["pending", "awaiting_sacrifice"].includes(e.status));
       const encounterProfiles = await Promise.all(pending.map(async e => {
         const otherId = e.userAId === user.$id ? e.userBId : e.userAId;
-        const p = await getProfile(otherId);
+        const p = await getVisibleProfile(otherId);
         return { encounterId: e.$id, userId: otherId, username: p.username, displayName: p.displayName,
           biography: p.biography || "", status: e.status, likedByMe: e.userAId === user.$id ? e.likedA : e.likedB,
           likedByThem: e.userAId === user.$id ? e.likedB : e.likedA,

@@ -1,4 +1,4 @@
-import { Account, Client, ID, Query, TablesDB, Users } from "node-appwrite";
+import { Account, Client, ID, Query, TablesDB } from "node-appwrite";
 
 const DATABASE_ID = "6b12c83a003a05ee947d";
 const USERS = "users";
@@ -8,6 +8,7 @@ const CONNECTIONS = "connections";
 const BADGES = "badges";
 const BLOCKS = "blocks";
 const WALLETS = "wallets";
+const MATCHING = "matching_profiles";
 const MESSAGES = "messages";
 const STARTING_SEEDS = 3;
 const ENCOUNTER_HOURS = 48;
@@ -18,8 +19,8 @@ const pairKey = (a, b) => [a, b].sort().join(":");
 const now = () => new Date();
 const addHours = (date, hours) => new Date(date.getTime() + hours * 3600000).toISOString();
 const isCompatible = (a, b) => {
-  const ap = a.prefs || {};
-  const bp = b.prefs || {};
+  const ap = a || {};
+  const bp = b || {};
   const aLikesB = ap.interestedGender === "both" || ap.interestedGender === bp.gender;
   const bLikesA = bp.interestedGender === "both" || bp.interestedGender === ap.gender;
   return Boolean(ap.gender && bp.gender && aLikesB && bLikesA);
@@ -40,7 +41,6 @@ export default async ({ req, res, error }) => {
     .setKey(key);
   const account = new Account(identityClient);
   const tables = new TablesDB(serverClient);
-  const users = new Users(serverClient);
 
   try {
     const user = await account.get();
@@ -67,6 +67,27 @@ export default async ({ req, res, error }) => {
           throw createError;
         }
       }
+    }
+
+    async function syncMatchingProfile(userId, prefs) {
+      try {
+        return await tables.updateRow({ databaseId: DATABASE_ID, tableId: MATCHING, rowId: userId,
+          data: { userId, gender: prefs.gender || "", interestedGender: prefs.interestedGender || "" } });
+      } catch (e) {
+        if (e?.code !== 404) throw e;
+        try {
+          return await tables.createRow({ databaseId: DATABASE_ID, tableId: MATCHING, rowId: userId,
+            data: { userId, gender: prefs.gender || "", interestedGender: prefs.interestedGender || "" } });
+        } catch (createError) {
+          if (createError?.code === 409) return tables.updateRow({ databaseId: DATABASE_ID, tableId: MATCHING, rowId: userId,
+            data: { gender: prefs.gender || "", interestedGender: prefs.interestedGender || "" } });
+          throw createError;
+        }
+      }
+    }
+
+    async function getMatchingProfile(userId) {
+      return tables.getRow({ databaseId: DATABASE_ID, tableId: MATCHING, rowId: userId });
     }
 
     async function runTransaction(operations) {
@@ -166,6 +187,7 @@ export default async ({ req, res, error }) => {
     await expireEncounters();
 
     if (action === "state") {
+      await syncMatchingProfile(user.$id, await account.getPrefs());
       const [encounters, connections, flying, badges] = await Promise.all([
         tables.listRows({ databaseId: DATABASE_ID, tableId: ENCOUNTERS,
           queries: [Query.or([Query.equal("userAId", [user.$id]), Query.equal("userBId", [user.$id])]),
@@ -208,6 +230,7 @@ export default async ({ req, res, error }) => {
       });
       const candidates = [...queue.rows].sort(() => Math.random() - 0.5);
       const currentAccountPrefs = await account.getPrefs();
+      await syncMatchingProfile(user.$id, currentAccountPrefs);
       let candidate = null;
       let candidateUser = null;
       let keyForPair = "";
@@ -223,10 +246,10 @@ export default async ({ req, res, error }) => {
           queries: [Query.equal("pairKey", [candidatePair]), Query.limit(1)], total: false });
         if (prior.rows.length) continue;
         try {
-          const other = await users.get({ userId: row.senderId });
-          if (!other.emailVerification || !isCompatible({ prefs: currentAccountPrefs }, other)) continue;
+          const otherPrefs = await getMatchingProfile(row.senderId);
+          if (!isCompatible(currentAccountPrefs, otherPrefs)) continue;
           candidate = row;
-          candidateUser = other;
+          candidateUser = await getProfile(row.senderId);
           keyForPair = candidatePair;
           break;
         } catch {}

@@ -109,7 +109,15 @@
     $('#bioPanel').classList.toggle('hidden', !loggedIn || !currentProfile || !bioEditorOpen);
     $('#editProfileButton').classList.toggle('hidden', !loggedIn || !currentProfile);
     $('#editBioButton').classList.toggle('hidden', !loggedIn || !currentProfile || bioEditorOpen);
+    const profileDashboard = document.querySelector('#profileView .profile-dashboard');
+    if (profileDashboard) profileDashboard.classList.toggle('hidden', !loggedIn || !currentProfile);
+    $('#profileGuestPanel').classList.toggle('hidden', loggedIn && Boolean(currentProfile));
     if (loggedIn && currentProfile) {
+      $('#profileHubName').textContent = currentProfile.displayName || currentUser.name || (language === 'fa' ? 'کاربر قاصدک' : 'Qasedak member');
+      $('#profileHubUsername').textContent = '@' + (currentProfile.username || '');
+      $('#profileHubBio').textContent = currentProfile.biography?.trim() || (language === 'fa' ? 'هنوز بیوگرافی‌ای ننوشته‌ای.' : "You haven't written a biography yet.");
+      $('#profileHubBalance').textContent = $('#seedCount').textContent || '—';
+      $('#profileHubBadges').textContent = String($('#badgeList').children.length);
       $('#accountStatus').textContent = !currentUser.emailVerification
         ? (language === 'fa' ? 'حساب ساخته شده؛ برای فعال شدن، ایمیل خود را تأیید کن. پیام‌رسان تا آن زمان غیرفعال است.' : 'Account created. Verify your email to activate it. Messaging is disabled until then.')
         : (language === 'fa' ? 'وارد شدی: ' + currentProfile.displayName + '  ·  نام کاربری: @' + currentProfile.username : 'Signed in: ' + currentProfile.displayName + ' · Username: @' + currentProfile.username);
@@ -463,8 +471,10 @@
 
   function renderBadges(badges) {
     const list = $('#badgeList'); list.replaceChildren();
-    if (!badges.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = language === 'fa' ? 'هنوز نشانی نگرفته‌ای.' : 'No badges yet.'; list.append(p); return; }
-    badges.forEach(b => { const item = document.createElement('span'); item.className = 'badge-chip'; item.textContent = b.key === 'selfless' ? (language === 'fa' ? '✧ فداکار' : '✧ Selfless') : b.key; list.append(item); });
+    if (!badges.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = language === 'fa' ? 'هنوز نشانی نگرفته‌ای.' : 'No badges yet.'; list.append(p); }
+    else badges.forEach(b => { const item = document.createElement('span'); item.className = 'badge-chip'; item.textContent = b.key === 'selfless' ? (language === 'fa' ? '✧ فداکار' : '✧ Selfless') : b.key; list.append(item); });
+    const count = badges.length;
+    if ($('#profileHubBadges')) $('#profileHubBadges').textContent = String(count);
   }
 
   function renderConnections(connections) {
@@ -864,6 +874,18 @@
   }));
   document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => show(button.dataset.go)));
   $('#accountButton').addEventListener('click', () => show('account'));
+  $('#profileEditShortcut').addEventListener('click', () => {
+    show('account');
+    const panel = $('#profileEditPanel');
+    panel.classList.remove('hidden');
+    $('#profileAge').value = currentPrefs.age || '';
+    $('#profileGender').value = currentPrefs.gender || 'woman';
+    $('#profileInterest').value = currentPrefs.interestedGender || 'both';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#profileGuestLogin').addEventListener('click', () => show('account'));
+  $('#profileLanguageShortcut').addEventListener('click', () => $('#languageButton').click());
+  $('#profileLogoutShortcut').addEventListener('click', logout);
   $('#languageButton').addEventListener('click', () => {
     language = language === 'fa' ? 'en' : 'fa';
     localStorage.setItem('q_lang', language);

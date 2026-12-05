@@ -69,10 +69,10 @@ jobs:
             }
           }
 
-          async function ensureIndex(table, key, columns) {
+          async function ensureIndex(table, key, columns, type = 'key') {
             try {
               await request(`/tablesdb/${encodeURIComponent(databaseId)}/tables/${encodeURIComponent(table)}/indexes`, 'POST', {
-                key, type: 'key', columns
+                key, type, columns
               });
               console.log(`Created index: ${table}.${key}`);
             } catch (e) {
@@ -81,6 +81,25 @@ jobs:
                 return;
               }
               throw e;
+            }
+          }
+
+          async function ensurePlatform() {
+            try {
+              const result = await request('/project/platforms');
+              const platforms = result.platforms || [];
+              if (platforms.some(platform => platform.type === 'web' && platform.hostname === 'benigate.github.io')) {
+                console.log('GitHub Pages web platform is already registered.');
+                return;
+              }
+              await request('/project/platforms/web', 'POST', {
+                platformId: 'qasedak-github-pages',
+                name: 'Qasedak GitHub Pages',
+                hostname: 'benigate.github.io'
+              });
+              console.log('Registered GitHub Pages as an Appwrite web platform.');
+            } catch (e) {
+              console.log('Could not automatically register the Appwrite web platform. Check that APPWRITE_API_KEY includes platforms.read and platforms.write. Details:', e.message);
             }
           }
 
@@ -142,8 +161,10 @@ jobs:
               for (const column of columns) await ensureColumn(table, column);
             }
             await ensureIndex('users', 'username_key', ['username']);
+          await ensureIndex('users', 'username_unique', ['username'], 'unique');
             await ensureIndex('messages', 'sender_id_key', ['senderId']);
             await ensureIndex('messages', 'receiver_id_key', ['receiverId']);
-            console.log('Qasedak Appwrite schema and access permissions completed.');
+            await ensurePlatform();
+          console.log('Qasedak Appwrite schema and access permissions completed.');
           })().catch(error => { console.error(error); process.exit(1); });
           NODE

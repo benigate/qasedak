@@ -136,6 +136,12 @@ jobs:
 
             await ensureTable('users', 'Users', ['create("users")', 'read("users")', 'read("guests")']);
             await ensureTable('messages', 'Messages', ['create("users")']);
+            // Private system tables: no browser-level table permissions.
+            await ensureTable('wallets', 'Private Dandelion Wallets', []);
+            await ensureTable('dandelions', 'Dandelion Flights', []);
+            await ensureTable('encounters', 'Dandelion Encounters', []);
+            await ensureTable('connections', 'Confirmed Connections', []);
+            await ensureTable('badges', 'Earned Badges', []);
 
             const schema = {
               users: [
@@ -153,6 +159,46 @@ jobs:
                 { key: 'body', type: 'mediumtext', required: true },
                 { key: 'messageLanguage', type: 'string', size: 10 },
                 { key: 'status', type: 'string', size: 20, required: false, default: 'in_transit' }
+              ],
+              wallets: [
+                { key: 'userId', type: 'string', size: 36, required: true },
+                { key: 'seedBalance', type: 'integer', required: true, default: 3 },
+                { key: 'seedDebt', type: 'integer', required: false, default: 0 }
+              ],
+              dandelions: [
+                { key: 'senderId', type: 'string', size: 36, required: true },
+                { key: 'status', type: 'string', size: 20, required: true },
+                { key: 'encounterId', type: 'string', size: 36 },
+                { key: 'hopCount', type: 'integer', required: false, default: 0 },
+                { key: 'lastUserId', type: 'string', size: 36 }
+              ],
+              encounters: [
+                { key: 'pairKey', type: 'string', size: 80, required: true },
+                { key: 'userAId', type: 'string', size: 36, required: true },
+                { key: 'userBId', type: 'string', size: 36, required: true },
+                { key: 'dandelionAId', type: 'string', size: 36, required: true },
+                { key: 'dandelionBId', type: 'string', size: 36, required: true },
+                { key: 'status', type: 'string', size: 24, required: true },
+                { key: 'likedA', type: 'boolean', required: false, default: false },
+                { key: 'likedB', type: 'boolean', required: false, default: false },
+                { key: 'expiresAt', type: 'datetime', required: true },
+                { key: 'sacrificeRequestedBy', type: 'string', size: 36 },
+                { key: 'sacrificeStatus', type: 'string', size: 20 },
+                { key: 'sacrificeExpiresAt', type: 'datetime' },
+                { key: 'connectionId', type: 'string', size: 36 },
+                { key: 'connectedAt', type: 'datetime' },
+                { key: 'declinedBy', type: 'string', size: 36 }
+              ],
+              connections: [
+                { key: 'userAId', type: 'string', size: 36, required: true },
+                { key: 'userBId', type: 'string', size: 36, required: true },
+                { key: 'encounterId', type: 'string', size: 36, required: true },
+                { key: 'status', type: 'string', size: 20, required: true }
+              ],
+              badges: [
+                { key: 'userId', type: 'string', size: 36, required: true },
+                { key: 'badgeKey', type: 'string', size: 30, required: true },
+                { key: 'encounterId', type: 'string', size: 36 }
               ]
             };
 
@@ -163,6 +209,16 @@ jobs:
           await ensureIndex('users', 'username_unique', ['username'], 'unique');
             await ensureIndex('messages', 'sender_id_key', ['senderId']);
             await ensureIndex('messages', 'receiver_id_key', ['receiverId']);
+            await ensureIndex('wallets', 'wallet_user_unique', ['userId'], 'unique');
+            await ensureIndex('dandelions', 'dandelion_status_key', ['status']);
+            await ensureIndex('dandelions', 'dandelion_sender_key', ['senderId']);
+            await ensureIndex('encounters', 'encounter_pair_unique', ['pairKey'], 'unique');
+            await ensureIndex('encounters', 'encounter_user_a_key', ['userAId']);
+            await ensureIndex('encounters', 'encounter_user_b_key', ['userBId']);
+            await ensureIndex('encounters', 'encounter_expiry_key', ['expiresAt']);
+            await ensureIndex('connections', 'connection_user_a_key', ['userAId']);
+            await ensureIndex('connections', 'connection_user_b_key', ['userBId']);
+            await ensureIndex('badges', 'badge_user_key', ['userId']);
             await ensurePlatform();
           console.log('Qasedak Appwrite schema and access permissions completed.');
           })().catch(error => { console.error(error); process.exit(1); });

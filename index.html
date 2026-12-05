@@ -41,6 +41,15 @@
       <p class="eyebrow" data-fa="ورود به جهان قاصدک" data-en="Enter the Qasedak world">ورود به جهان قاصدک</p>
       <h2 data-fa="حساب قاصدک" data-en="Your Qasedak account">حساب قاصدک</h2>
       <div id="accountStatus" class="account-status">برای ارسال و دریافت پیام وارد شو یا حساب بساز.</div>
+      <section id="bioPanel" class="bio-panel hidden">
+        <h3 data-fa="بیوگرافی من" data-en="My biography">بیوگرافی من</h3>
+        <p class="muted" data-fa="خودت را با کلمات خودت توصیف کن؛ از شخصیت، علایق و سلیقه‌هایت بنویس." data-en="Describe yourself in your own words: your personality, interests and tastes.">خودت را با کلمات خودت توصیف کن؛ از شخصیت، علایق و سلیقه‌هایت بنویس.</p>
+        <label for="bioInput" data-fa="زندگی از نگاه من" data-en="Life through my eyes">زندگی از نگاه من</label>
+        <textarea id="bioInput" maxlength="3000" rows="6" placeholder="از خودت، چیزهایی که دوست داری و دنیایی که در آن زندگی می‌کنی بنویس..."></textarea>
+        <div class="counter"><span id="bioWordCount">0</span>/200 <span data-fa="کلمه" data-en="words">کلمه</span></div>
+        <button id="saveBioButton" class="secondary" type="button" data-fa="ذخیره بیوگرافی" data-en="Save biography">ذخیره بیوگرافی</button>
+        <p id="bioNotice" class="notice" role="status"></p>
+      </section>
       <div id="authForms">
         <label for="displayName" data-fa="نام نمایشی" data-en="Display name">نام نمایشی</label>
         <input id="displayName" maxlength="80" autocomplete="name" placeholder="نامی که دیگران می‌بینند">

@@ -18,3 +18,8 @@ input:focus{border-color:var(--gold)}
 .fortune-wheel span:nth-child(1){transform:rotate(22.5deg) translate(16px,-10px)}.fortune-wheel span:nth-child(2){transform:rotate(67.5deg) translate(16px,-10px)}.fortune-wheel span:nth-child(3){transform:rotate(112.5deg) translate(16px,-10px)}.fortune-wheel span:nth-child(4){transform:rotate(157.5deg) translate(16px,-10px)}.fortune-wheel span:nth-child(5){transform:rotate(202.5deg) translate(16px,-10px)}.fortune-wheel span:nth-child(6){transform:rotate(247.5deg) translate(16px,-10px)}.fortune-wheel span:nth-child(7){transform:rotate(292.5deg) translate(16px,-10px)}.fortune-wheel span:nth-child(8){transform:rotate(337.5deg) translate(16px,-10px)}
 .wheel-pointer{position:absolute;z-index:2;top:-1px;left:50%;transform:translateX(-50%);color:#f4dfa0;font-size:26px;text-shadow:0 2px 4px #000}
 .wheel-result{text-align:center;min-height:36px;color:var(--gold);font-weight:700;line-height:1.9}.wheel-note{text-align:center;font-size:11px}
+
+.bio-panel{margin-top:16px;padding:15px;background:#1b2922;border:1px solid var(--line);border-radius:16px}
+.bio-panel h3{margin:0;font-size:17px;color:var(--gold)}
+.bio-panel textarea{margin-top:8px;min-height:130px}
+#bioWordCount.error{color:#f28b82}

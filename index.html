@@ -155,6 +155,10 @@
             <span><strong data-fa="حضور در اکتشاف" data-en="Appear in discovery">حضور در اکتشاف</strong><small data-fa="اگر خاموش باشد، قاصدک‌های تازه‌ات برای آشنایی‌های جدید در صف اکتشاف قرار نمی‌گیرند." data-en="When off, your new dandelions won't be offered for new encounters in discovery.">اگر خاموش باشد، قاصدک‌های تازه‌ات برای آشنایی‌های جدید در صف اکتشاف قرار نمی‌گیرند.</small></span>
             <input id="privacyShowInDiscovery" type="checkbox" checked>
           </label>
+          <label class="privacy-option" for="privacyShowAge">
+            <span><strong data-fa="نمایش سن" data-en="Show age">نمایش سن</strong><small data-fa="اگر خاموش باشد، سن تو در نمایهٔ عمومی و اطلاعات آشنایی‌ها نمایش داده نمی‌شود." data-en="When off, your age won't appear on your public profile or encounter details.">اگر خاموش باشد، سن تو در نمایهٔ عمومی و اطلاعات آشنایی‌ها نمایش داده نمی‌شود.</small></span>
+            <input id="privacyShowAge" type="checkbox" checked>
+          </label>
           <button id="savePrivacyButton" class="primary" type="button" data-fa="ذخیره تنظیمات" data-en="Save settings">ذخیره تنظیمات</button><p id="privacyNotice" class="notice" role="status"></p>
         </section>
         <p id="profileHubNotice" class="notice" role="status"></p>
@@ -218,6 +222,7 @@
           <p id="profileModalUsername" class="muted">@username</p>
 
           <p id="profileModalConnection" class="profile-modal-connection">ارتباط تأییدشده</p>
+          <section id="profileModalAgeSection" class="public-profile-section hidden"><h4 id="profileModalAgeLabel">سن</h4><p id="profileModalAge"></p></section>
           <section class="public-profile-section"><h4 id="profileModalBioLabel">دربارهٔ من</h4><p id="profileModalBio" class="profile-modal-bio">بیوگرافی</p></section>
           <section class="public-profile-section"><h4 id="profileModalAccountLabel">شناسهٔ عمومی</h4><p id="profileModalAccount" class="profile-modal-account">@username</p></section>
           <p class="profile-modal-note" data-fa="فقط اطلاعات عمومی‌ای نمایش داده می‌شود که صاحب حساب برای پروفایلش ثبت کرده است." data-en="Only information the account owner has made public is shown.">فقط اطلاعات عمومی‌ای نمایش داده می‌شود که صاحب حساب برای پروفایلش ثبت کرده است.</p>

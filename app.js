@@ -260,7 +260,7 @@
     const sessionJwt = await account.createJWT();
     const execution = await functions.createExecution({ functionId: 'qasedak-core',
       body: JSON.stringify({ action, ...values }), async: false,
-      headers: { 'x-appwrite-user-jwt': sessionJwt.jwt } });
+      headers: { 'x-appwrite-user-jwt': sessionJwt.jwt, 'content-type': 'application/json' } });
     let payload = {};
     try { payload = JSON.parse(execution.responseBody || '{}'); } catch {}
     if (execution.statusCode < 200 || execution.statusCode >= 300 || payload.error) throw new Error(payload.error || ('Core service returned HTTP ' + execution.statusCode));
@@ -379,7 +379,7 @@
     if (!rows.length) {
       const p = document.createElement('p');
       p.className = 'empty';
-      p.textContent = language === 'fa' ? 'هنوز پیامی نداری. اولین پیام را بفرست.' : 'No messages yet. Send the first one.';
+      p.textContent = language === 'fa' ? 'هنوز پیامی نداری؛ پس از یک ارتباط تأییدشده می‌توانی گفت‌وگو را شروع کنی.' : 'No messages yet. Start a conversation after a confirmed connection.';
       list.append(p);
       return;
     }
@@ -435,7 +435,7 @@
     const view = button.dataset.view;
     if ((view === 'send' || view === 'encounters' || view === 'messages') && (!currentUser || !currentUser.emailVerification)) {
       show('account');
-      setNotice('#authNotice', !currentUser ? (language === 'fa' ? 'برای استفاده از پیام‌رسان وارد حساب شو.' : 'Sign in to use messaging.') : (language === 'fa' ? 'ابتدا ایمیلت را تأیید کن.' : 'Verify your email first.'), true);
+      setNotice('#authNotice', !currentUser ? (language === 'fa' ? 'برای رها کردن قاصدک یا استفاده از پیام‌رسان وارد حساب شو.' : 'Sign in to release a dandelion or use messaging.') : (language === 'fa' ? 'ابتدا ایمیلت را تأیید کن.' : 'Verify your email first.'), true);
       return;
     }
     show(view);

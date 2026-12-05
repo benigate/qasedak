@@ -1,1 +1,316 @@
-(()=>{const $=s=>document.querySelector(s);let lang=localStorage.getItem('q_lang')||'fa';let messages=JSON.parse(localStorage.getItem('q_messages')||'[]');let seeds=Number(localStorage.getItem('q_seeds')||3);function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.querySelectorAll('[data-fa]').forEach(el=>el.textContent=el.dataset[lang]);$('#messageInput').placeholder=lang==='fa'?'پیامت را اینجا بنویس...':'Write your message here...';$('#seedCount').textContent=seeds;renderMessages()}function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name+'View'));document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('selected',b.dataset.view===name))}document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));$('#languageButton').addEventListener('click',()=>{lang=lang==='fa'?'en':'fa';localStorage.setItem('q_lang',lang);applyLang()});$('#messageInput').addEventListener('input',e=>$('#charCount').textContent=e.target.value.length);$('#sendButton').addEventListener('click',()=>{const text=$('#messageInput').value.trim();if(!text){$('#sendNotice').textContent=lang==='fa'?'اول پیامت را بنویس.':'Write a message first.';return}if(seeds<1){$('#sendNotice').textContent=lang==='fa'?'فعلاً قاصدکی برای ارسال نداری.':'You have no dandelions left.';return}messages.unshift({text,date:new Date().toISOString(),status:lang==='fa'?'آزاد شد':'Released'});seeds--;localStorage.setItem('q_messages',JSON.stringify(messages));localStorage.setItem('q_seeds',String(seeds));$('#messageInput').value='';$('#charCount').textContent='0';$('#sendNotice').textContent=lang==='fa'?'قاصدکت به سفر رفت.':'Your dandelion has begun its journey.';$('#seedCount').textContent=seeds;renderMessages()});function renderMessages(){const list=$('#messageList');if(!list)return;list.innerHTML='';if(!messages.length){const p=document.createElement('p');p.className='empty';p.textContent=lang==='fa'?'هنوز پیامی نفرستاده‌ای.':'You have not sent a message yet.';list.append(p);return}messages.forEach(m=>{const card=document.createElement('article');card.className='message-card';const p=document.createElement('p');p.textContent=m.text;const small=document.createElement('small');small.textContent=m.status+' · '+new Date(m.date).toLocaleDateString(lang==='fa'?'fa-IR':'en');card.append(p,small);list.append(card)})}applyLang();if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));})();
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const { Client, Account, TablesDB, ID, Query, Permission, Role } = window.Appwrite;
+  const ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
+  const PROJECT_ID = '6b12c6680001cabf3bda';
+  const DATABASE_ID = '6b12c83a003a05ee947d';
+  const USERS_TABLE = 'users';
+  const MESSAGES_TABLE = 'messages';
+
+  const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
+  const account = new Account(client);
+  const tables = new TablesDB(client);
+  let currentUser = null;
+  let currentProfile = null;
+  let language = localStorage.getItem('q_lang') || 'fa';
+  let realtimeUnsubscribe = null;
+
+  function setNotice(selector, message, isError = false) {
+    const element = $(selector);
+    if (!element) return;
+    element.textContent = message;
+    element.classList.toggle('error', isError);
+  }
+
+  function show(view) {
+    document.querySelectorAll('.view').forEach((item) => item.classList.toggle('active', item.id === view + 'View'));
+    document.querySelectorAll('.bottom-nav button').forEach((button) => button.classList.toggle('selected', button.dataset.view === view));
+    if (view === 'messages' && currentUser) loadMessages();
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-fa]').forEach((element) => {
+      element.textContent = element.dataset[language];
+    });
+    $('#messageInput').placeholder = language === 'fa' ? 'پیامت را اینجا بنویس...' : 'Write your message here...';
+    $('#seedCount').textContent = '∞';
+    renderMessages([]);
+  }
+
+  function explainError(error) {
+    const message = String(error?.message || error || '');
+    if (/user_already_exists|already exists/i.test(message)) return language === 'fa' ? 'این ایمیل قبلاً ثبت شده؛ وارد حساب شو.' : 'This email is already registered. Please sign in.';
+    if (/invalid_credentials|user_invalid_credentials/i.test(message)) return language === 'fa' ? 'ایمیل یا گذرواژه درست نیست.' : 'Email or password is incorrect.';
+    if (/password.*(length|short)|user_password_too_short/i.test(message)) return language === 'fa' ? 'گذرواژه باید حداقل ۸ نویسه باشد.' : 'Password must be at least 8 characters.';
+    if (/database_not_found|table_not_found|column_not_found/i.test(message)) return language === 'fa' ? 'ساختار پایگاه داده هنوز آماده نیست؛ اجرای راه‌اندازی را بررسی می‌کنم.' : 'The database schema is not ready yet.';
+    if (/missing.*permission|not authorized|unauthorized|user_unauthorized/i.test(message)) return language === 'fa' ? 'دسترسی Appwrite کامل تنظیم نشده است؛ باید تنظیمات دسترسی جدول‌ها اصلاح شود.' : 'Appwrite table permissions need configuration.';
+    if (/failed to fetch|network/i.test(message)) return language === 'fa' ? 'ارتباط با سرویس برقرار نشد؛ اتصال اینترنت را بررسی کن.' : 'Could not reach the service. Check your connection.';
+    return message || (language === 'fa' ? 'خطای نامشخصی رخ داد.' : 'Something went wrong.');
+  }
+
+  async function ensureProfile(user, displayName = user.name || 'Qasedak user', username = '') {
+    const found = await tables.listRows({
+      databaseId: DATABASE_ID,
+      tableId: USERS_TABLE,
+      queries: [Query.equal('appwriteUserId', [user.$id]), Query.limit(1)]
+    });
+    if (found.rows.length) return found.rows[0];
+    const safeUsername = username || ('user_' + user.$id.slice(0, 8)).toLowerCase();
+    return tables.createRow({
+      databaseId: DATABASE_ID,
+      tableId: USERS_TABLE,
+      rowId: user.$id,
+      data: {
+        appwriteUserId: user.$id,
+        displayName: displayName.slice(0, 80),
+        username: safeUsername,
+        uiLanguage: language
+      },
+      permissions: [
+        Permission.read(Role.users()),
+        Permission.update(Role.user(user.$id)),
+        Permission.delete(Role.user(user.$id))
+      ]
+    });
+  }
+
+  function updateAccountUI() {
+    const loggedIn = Boolean(currentUser);
+    $('#authForms').classList.toggle('hidden', loggedIn);
+    $('#logoutButton').classList.toggle('hidden', !loggedIn);
+    if (loggedIn && currentProfile) {
+      $('#accountStatus').textContent = language === 'fa'
+        ? 'وارد شدی: ' + currentProfile.displayName + '  ·  نام کاربری: @' + currentProfile.username
+        : 'Signed in: ' + currentProfile.displayName + ' · Username: @' + currentProfile.username;
+      $('#accountButton').textContent = '@' + currentProfile.username;
+    } else {
+      $('#accountStatus').textContent = language === 'fa' ? 'برای ارسال و دریافت پیام وارد شو یا حساب بساز.' : 'Sign in or create an account to send and receive messages.';
+      $('#accountButton').textContent = language === 'fa' ? 'حساب کاربری' : 'Account';
+    }
+  }
+
+  async function refreshSession() {
+    try {
+      currentUser = await account.get();
+      currentProfile = await ensureProfile(currentUser);
+      updateAccountUI();
+      setupRealtime();
+      await loadMessages();
+    } catch {
+      currentUser = null;
+      currentProfile = null;
+      updateAccountUI();
+    }
+  }
+
+  async function signup() {
+    const displayName = $('#displayName').value.trim();
+    const username = $('#username').value.trim().toLowerCase();
+    const email = $('#emailInput').value.trim().toLowerCase();
+    const password = $('#passwordInput').value;
+    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !email || password.length < 8) {
+      setNotice('#authNotice', language === 'fa' ? 'نام نمایشی، نام کاربری انگلیسی (۳ تا ۳۰ حرف/عدد/_)، ایمیل و گذرواژه حداقل ۸ نویسه‌ای لازم است.' : 'Enter a display name, a 3–30 character username (letters, numbers, underscores), email, and password of at least 8 characters.', true);
+      return;
+    }
+    try {
+      setNotice('#authNotice', language === 'fa' ? 'در حال ساخت حساب...' : 'Creating account...');
+      const existing = await tables.listRows({
+        databaseId: DATABASE_ID,
+        tableId: USERS_TABLE,
+        queries: [Query.equal('username', [username]), Query.limit(1)]
+      });
+      if (existing.rows.length) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
+      await account.create({ userId: ID.unique(), email, password, name: displayName });
+      await account.createEmailPasswordSession({ email, password });
+      currentUser = await account.get();
+      currentProfile = await ensureProfile(currentUser, displayName, username);
+      updateAccountUI();
+      setupRealtime();
+      await loadMessages();
+      setNotice('#authNotice', language === 'fa' ? 'حساب قاصدکت ساخته شد. خوش آمدی!' : 'Your Qasedak account is ready. Welcome!');
+    } catch (error) {
+      setNotice('#authNotice', explainError(error), true);
+    }
+  }
+
+  async function login() {
+    const email = $('#emailInput').value.trim().toLowerCase();
+    const password = $('#passwordInput').value;
+    if (!email || !password) {
+      setNotice('#authNotice', language === 'fa' ? 'ایمیل و گذرواژه را وارد کن.' : 'Enter your email and password.', true);
+      return;
+    }
+    try {
+      setNotice('#authNotice', language === 'fa' ? 'در حال ورود...' : 'Signing in...');
+      await account.createEmailPasswordSession({ email, password });
+      currentUser = await account.get();
+      currentProfile = await ensureProfile(currentUser);
+      updateAccountUI();
+      setupRealtime();
+      await loadMessages();
+      setNotice('#authNotice', language === 'fa' ? 'خوش برگشتی!' : 'Welcome back!');
+    } catch (error) {
+      setNotice('#authNotice', explainError(error), true);
+    }
+  }
+
+  async function logout() {
+    try {
+      await account.deleteSession({ sessionId: 'current' });
+    } catch {}
+    if (realtimeUnsubscribe) realtimeUnsubscribe();
+    realtimeUnsubscribe = null;
+    currentUser = null;
+    currentProfile = null;
+    updateAccountUI();
+    renderMessages([]);
+    setNotice('#authNotice', language === 'fa' ? 'از حساب خارج شدی.' : 'You have signed out.');
+  }
+
+  async function sendMessage() {
+    if (!currentUser || !currentProfile) {
+      show('account');
+      setNotice('#authNotice', language === 'fa' ? 'برای ارسال پیام ابتدا وارد شو.' : 'Please sign in first.');
+      return;
+    }
+    const username = $('#recipientInput').value.trim().toLowerCase();
+    const body = $('#messageInput').value.trim();
+    if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+      setNotice('#sendNotice', language === 'fa' ? 'نام کاربری گیرنده را درست وارد کن.' : 'Enter a valid recipient username.', true);
+      return;
+    }
+    if (!body) {
+      setNotice('#sendNotice', language === 'fa' ? 'اول پیامت را بنویس.' : 'Write a message first.', true);
+      return;
+    }
+    if (body.length > 500) return;
+    try {
+      setNotice('#sendNotice', language === 'fa' ? 'در حال پیدا کردن گیرنده و ارسال...' : 'Finding recipient and sending...');
+      const matches = await tables.listRows({
+        databaseId: DATABASE_ID,
+        tableId: USERS_TABLE,
+        queries: [Query.equal('username', [username]), Query.limit(1)]
+      });
+      const recipient = matches.rows[0];
+      if (!recipient) throw new Error(language === 'fa' ? 'این نام کاربری پیدا نشد.' : 'No account found with that username.');
+      if (recipient.appwriteUserId === currentUser.$id) throw new Error(language === 'fa' ? 'نمی‌توانی به خودت پیام بفرستی!' : 'You cannot send a message to yourself.');
+      await tables.createRow({
+        databaseId: DATABASE_ID,
+        tableId: MESSAGES_TABLE,
+        rowId: ID.unique(),
+        data: {
+          senderId: currentUser.$id,
+          receiverId: recipient.appwriteUserId,
+          senderUsername: currentProfile.username,
+          receiverUsername: recipient.username,
+          body,
+          messageLanguage: language,
+          status: 'in_transit'
+        },
+        permissions: [
+          Permission.read(Role.user(currentUser.$id)),
+          Permission.read(Role.user(recipient.appwriteUserId))
+        ]
+      });
+      $('#messageInput').value = '';
+      $('#charCount').textContent = '0';
+      setNotice('#sendNotice', language === 'fa' ? 'پیام با موفقیت به قاصدک سپرده شد.' : 'Your message has been sent.');
+      await loadMessages();
+    } catch (error) {
+      setNotice('#sendNotice', explainError(error), true);
+    }
+  }
+
+  function renderMessages(rows) {
+    const list = $('#messageList');
+    if (!list) return;
+    list.replaceChildren();
+    if (!currentUser) {
+      const p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = language === 'fa' ? 'برای دیدن پیام‌ها وارد حساب شو.' : 'Sign in to see your messages.';
+      list.append(p);
+      return;
+    }
+    if (!rows.length) {
+      const p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = language === 'fa' ? 'هنوز پیامی نداری. اولین پیام را بفرست.' : 'No messages yet. Send the first one.';
+      list.append(p);
+      return;
+    }
+    rows.forEach((message) => {
+      const card = document.createElement('article');
+      card.className = 'message-card';
+      const heading = document.createElement('strong');
+      const incoming = message.receiverId === currentUser.$id;
+      heading.textContent = incoming
+        ? (language === 'fa' ? 'از @' + message.senderUsername : 'From @' + message.senderUsername)
+        : (language === 'fa' ? 'به @' + message.receiverUsername : 'To @' + message.receiverUsername);
+      const body = document.createElement('p');
+      body.textContent = message.body;
+      const small = document.createElement('small');
+      small.textContent = new Date(message.$createdAt).toLocaleString(language === 'fa' ? 'fa-IR' : 'en');
+      card.append(heading, body, small);
+      list.append(card);
+    });
+  }
+
+  async function loadMessages() {
+    if (!currentUser) return renderMessages([]);
+    try {
+      const [sent, received] = await Promise.all([
+        tables.listRows({ databaseId: DATABASE_ID, tableId: MESSAGES_TABLE, queries: [Query.equal('senderId', [currentUser.$id]), Query.orderDesc('$createdAt'), Query.limit(100)] }),
+        tables.listRows({ databaseId: DATABASE_ID, tableId: MESSAGES_TABLE, queries: [Query.equal('receiverId', [currentUser.$id]), Query.orderDesc('$createdAt'), Query.limit(100)] })
+      ]);
+      const all = [...sent.rows, ...received.rows].filter((row, index, list) => list.findIndex((other) => other.$id === row.$id) === index);
+      all.sort((a, b) => new Date(b.$createdAt) - new Date(a.$createdAt));
+      renderMessages(all);
+    } catch (error) {
+      setNotice('#authNotice', explainError(error), true);
+    }
+  }
+
+  function setupRealtime() {
+    if (realtimeUnsubscribe) realtimeUnsubscribe();
+    if (!currentUser) return;
+    try {
+      realtimeUnsubscribe = client.subscribe('tablesdb.' + DATABASE_ID + '.tables.' + MESSAGES_TABLE + '.rows', () => loadMessages());
+    } catch (error) {
+      console.warn('Realtime subscription unavailable:', error);
+    }
+  }
+
+  document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => {
+    const view = button.dataset.view;
+    if ((view === 'send' || view === 'messages') && !currentUser) {
+      show('account');
+      setNotice('#authNotice', language === 'fa' ? 'برای استفاده از پیام‌رسان وارد حساب شو.' : 'Sign in to use messaging.');
+      return;
+    }
+    show(view);
+  }));
+  document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => show(button.dataset.go)));
+  $('#accountButton').addEventListener('click', () => show('account'));
+  $('#languageButton').addEventListener('click', () => {
+    language = language === 'fa' ? 'en' : 'fa';
+    localStorage.setItem('q_lang', language);
+    applyLanguage();
+    updateAccountUI();
+  });
+  $('#signupButton').addEventListener('click', signup);
+  $('#loginButton').addEventListener('click', login);
+  $('#logoutButton').addEventListener('click', logout);
+  $('#sendButton').addEventListener('click', sendMessage);
+  $('#messageInput').addEventListener('input', (event) => { $('#charCount').textContent = event.target.value.length; });
+  $('#seedCount').textContent = '∞';
+
+  applyLanguage();
+  updateAccountUI();
+  refreshSession();
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+})();

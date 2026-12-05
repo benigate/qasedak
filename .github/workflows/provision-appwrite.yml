@@ -130,6 +130,8 @@ jobs:
               messages: [
                 { key: 'senderId', type: 'string', size: 36, required: true },
                 { key: 'receiverId', type: 'string', size: 36, required: true },
+                { key: 'senderUsername', type: 'string', size: 30 },
+                { key: 'receiverUsername', type: 'string', size: 30 },
                 { key: 'body', type: 'mediumtext', required: true },
                 { key: 'messageLanguage', type: 'string', size: 10 },
                 { key: 'status', type: 'string', size: 20, required: false, default: 'in_transit' }

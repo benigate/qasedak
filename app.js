@@ -448,11 +448,42 @@
   }
 
   function renderBadges(badges) {
-    const list = $('#badgeList'); list.replaceChildren();
-    if (!badges.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = language === 'fa' ? 'هنوز نشانی نگرفته‌ای.' : 'No badges yet.'; list.append(p); }
-    else badges.forEach(b => { const item = document.createElement('span'); item.className = 'badge-chip'; item.textContent = b.key === 'selfless' ? (language === 'fa' ? '✧ فداکار' : '✧ Selfless') : b.key; list.append(item); });
     const count = badges.length;
     if ($('#profileHubBadges')) $('#profileHubBadges').textContent = String(count);
+    const definitions = {
+      selfless: {
+        title: language === 'fa' ? 'فداکار' : 'Selfless',
+        description: language === 'fa' ? 'برای پذیرفتن درخواست فداکاری و بخشیدن یک قاصدک به دیگری.' : 'For accepting a sacrifice request and gifting a dandelion to someone.'
+      }
+    };
+    const renderList = list => {
+      if (!list) return;
+      list.replaceChildren();
+      if (!badges.length) {
+        const empty = document.createElement('p'); empty.className = 'empty';
+        empty.textContent = language === 'fa' ? 'هنوز نشانی نگرفته‌ای. تجربه‌هایت در قاصدک می‌توانند آغازگر افتخارهای بعدی باشند.' : 'No badges yet. Your experiences in Qasedak may lead to future achievements.';
+        list.append(empty); return;
+      }
+      badges.forEach(b => {
+        const definition = definitions[b.key] || {
+          title: language === 'fa' ? 'نشان ثبت‌شده' : 'Earned badge',
+          description: language === 'fa' ? 'این نشان در حساب تو ثبت شده است.' : 'This badge is recorded on your account.'
+        };
+        const card = document.createElement('article'); card.className = 'profile-badge-card';
+        const emblem = document.createElement('span'); emblem.className = 'profile-badge-emblem'; emblem.textContent = b.key === 'selfless' ? '✧' : '◇';
+        const copy = document.createElement('div'); copy.className = 'profile-badge-copy';
+        const title = document.createElement('strong'); title.textContent = definition.title;
+        const description = document.createElement('p'); description.textContent = definition.description;
+        const date = document.createElement('small');
+        const earned = b.earnedAt ? new Date(b.earnedAt) : null;
+        date.textContent = earned && !Number.isNaN(earned.getTime())
+          ? (language === 'fa' ? 'دریافت: ' : 'Earned: ') + earned.toLocaleDateString(language === 'fa' ? 'fa-IR' : 'en')
+          : (language === 'fa' ? 'تاریخ دریافت ثبت نشده' : 'Earned date unavailable');
+        copy.append(title, description, date); card.append(emblem, copy); list.append(card);
+      });
+    };
+    renderList($('#badgeList'));
+    renderList($('#profileBadgeList'));
   }
 
   function renderConnections(connections) {
@@ -861,6 +892,13 @@
     $('#profileInterest').value = currentPrefs.interestedGender || 'both';
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+  $('#profileBadgesShortcut').addEventListener('click', () => {
+    const panel = $('#profileBadgesPanel');
+    panel.classList.remove('hidden');
+    if (currentUser && currentUser.emailVerification) loadCoreState();
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#profileBadgesClose').addEventListener('click', () => $('#profileBadgesPanel').classList.add('hidden'));
   $('#profileWalletShortcut').addEventListener('click', () => {
     const panel = $('#walletPanel');
     panel.classList.remove('hidden');

@@ -46,10 +46,13 @@ export default async ({ req, res, error }) => {
         ? "نام کاربری یا گذرواژه درست نیست."
         : "ورود انجام نشد؛ دوباره تلاش کن." }, response.status === 429 ? 429 : 401);
     }
-    if (!session.$id || !session.userId || !session.secret) {
+    if (!session.$id || !session.userId) {
       return json(res, { error: "پاسخ سرویس ورود کامل نبود." }, 502);
     }
-    return json(res, { userId: session.userId, secret: session.secret });
+    // The server verifies the supplied password first. Return the email only
+    // after successful authentication so the browser SDK can establish its
+    // own persistent session and cookie.
+    return json(res, { email: appUser.email });
   } catch (e) {
     error("Username login failed: " + (e?.message || String(e)));
     return json(res, { error: "ورود انجام نشد؛ نام کاربری و گذرواژه را بررسی کن." }, 500);

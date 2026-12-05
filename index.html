@@ -65,25 +65,40 @@
       <p id="authNotice" class="notice" role="status"></p>
     </section>
     <section id="sendView" class="view">
-      <p class="eyebrow" data-fa="رها کردن یک پیام" data-en="Release a message">رها کردن یک پیام</p>
-      <h2 data-fa="چه چیزی می‌خواهی به جهان بگویی؟" data-en="What would you like to tell the world?">چه چیزی می‌خواهی به جهان بگویی؟</h2>
-      <p class="muted" data-fa="پیامت به یک نفر می‌رسد؛ پاسخ دادن همیشه انتخاب اوست." data-en="Your message goes to one person. Replying is always their choice.">پیامت به یک نفر می‌رسد؛ پاسخ دادن همیشه انتخاب اوست.</p>
-      <label for="recipientInput" data-fa="نام کاربری گیرنده" data-en="Recipient username">نام کاربری گیرنده</label><input id="recipientInput" maxlength="30" placeholder="مثلاً dandelion_7" autocomplete="off"><textarea id="messageInput" maxlength="500" placeholder="پیامت را اینجا بنویس..."></textarea>
-      <div class="counter"><span id="charCount">0</span>/500</div>
-      <button id="sendButton" class="primary" data-fa="رها کردن قاصدک" data-en="Release dandelion">رها کردن قاصدک</button>
+      <p class="eyebrow" data-fa="سپردن قاصدک به باد" data-en="Set a dandelion free">سپردن قاصدک به باد</p>
+      <h2 data-fa="مسیرت را به اتفاق بسپار" data-en="Let chance choose the path">مسیرت را به اتفاق بسپار</h2>
+      <p class="muted" data-fa="قاصدک تو فقط در مسیر کسانی قرار می‌گیرد که آن‌ها هم قاصدکی رها کرده‌اند. هیچ جست‌وجو یا انتخاب مستقیمی در کار نیست." data-en="Your dandelion can meet only someone who has also released one. No searching or direct selection.">قاصدک تو فقط در مسیر کسانی قرار می‌گیرد که آن‌ها هم قاصدکی رها کرده‌اند. هیچ جست‌وجو یا انتخاب مستقیمی در کار نیست.</p>
+      <div class="release-symbol" aria-hidden="true">✺</div>
+      <p id="releaseBalance" class="account-status" data-fa="موجودی قاصدک: در حال بررسی..." data-en="Dandelions: checking...">موجودی قاصدک: در حال بررسی...</p>
+      <button id="releaseButton" class="primary" data-fa="رها کردن یک قاصدک" data-en="Release a dandelion">رها کردن یک قاصدک</button>
       <p id="sendNotice" class="notice" role="status"></p>
+    </section>
+    <section id="encountersView" class="view">
+      <p class="eyebrow" data-fa="برخوردهای مسیر" data-en="Encounters along the way">برخوردهای مسیر</p>
+      <h2 data-fa="قاصدک‌هایی که به تو رسیده‌اند" data-en="Dandelions that found you">قاصدک‌هایی که به تو رسیده‌اند</h2>
+      <p class="muted" data-fa="پیش از هر تصمیم، می‌توانی بیوگرافی طرف مقابل را بخوانی." data-en="Read the other person's biography before deciding.">پیش از هر تصمیم، می‌توانی بیوگرافی طرف مقابل را بخوانی.</p>
+      <div id="encounterList" class="encounter-list"><p class="empty">هنوز برخوردی نداری.</p></div>
+      <h3 data-fa="نشان‌های تو" data-en="Your badges">نشان‌های تو</h3>
+      <div id="badgeList" class="badge-list"><p class="empty">هنوز نشانی نگرفته‌ای.</p></div>
     </section>
     <section id="wheelView" class="view"><p class="eyebrow" data-fa="یک لحظهٔ جادویی" data-en="A little moment of magic">یک لحظهٔ جادویی</p><h2 data-fa="گردونهٔ بخت قاصدک" data-en="Qasedak Wheel of Fortune">گردونهٔ بخت قاصدک</h2><p class="muted" data-fa="بچرخان و یک پیام الهام‌بخش برای امروزت پیدا کن." data-en="Spin for a little inspiration today.">بچرخان و یک پیام الهام‌بخش برای امروزت پیدا کن.</p><div class="wheel-wrap"><div class="wheel-pointer">▼</div><div id="fortuneWheel" class="fortune-wheel"><span>امید</span><span>راز</span><span>آرامش</span><span>جرئت</span><span>رویا</span><span>شگفتی</span><span>نور</span><span>آغاز</span></div></div><button id="spinButton" class="primary" data-fa="چرخاندن گردونه" data-en="Spin the wheel">چرخاندن گردونه</button><p id="wheelResult" class="wheel-result" aria-live="polite"></p><p class="muted wheel-note" data-fa="این نسخه فقط پیام‌های الهام‌بخش دارد؛ هنوز جایزهٔ واقعی یا خریدی به آن متصل نیست." data-en="This version offers inspirational messages only; no real prizes or purchases are connected yet.">این نسخه فقط پیام‌های الهام‌بخش دارد؛ هنوز جایزهٔ واقعی یا خریدی به آن متصل نیست.</p></section>
     <section id="messagesView" class="view">
-      <p class="eyebrow" data-fa="ردّ پیام‌ها" data-en="Message trails">ردّ پیام‌ها</p>
+      <p class="eyebrow" data-fa="گفت‌وگوی پس از برخورد" data-en="Conversation after the encounter">گفت‌وگوی پس از برخورد</p>
       <h2 data-fa="پیام‌های تو" data-en="Your messages">پیام‌های تو</h2>
+      <p class="muted" data-fa="فقط با کسانی می‌توانی گفت‌وگو کنی که برخوردتان به تأیید دوطرفه رسیده باشد." data-en="You can chat only with people whose encounter became a mutual connection.">فقط با کسانی می‌توانی گفت‌وگو کنی که برخوردتان به تأیید دوطرفه رسیده باشد.</p>
+      <label for="connectionSelect" data-fa="گفت‌وگو با" data-en="Conversation with">گفت‌وگو با</label>
+      <select id="connectionSelect" class="form-select"><option value="">ابتدا یک ارتباط بساز</option></select>
+      <textarea id="chatInput" maxlength="500" rows="4" placeholder="پیامت را بنویس..."></textarea>
+      <div class="counter"><span id="chatCharCount">0</span>/500</div>
+      <button id="chatSendButton" class="secondary" data-fa="ارسال پیام" data-en="Send message">ارسال پیام</button>
+      <p id="chatNotice" class="notice" role="status"></p>
       <div id="messageList" class="message-list"></div>
     </section>
   </main>
   <nav class="bottom-nav" aria-label="Main navigation">
     <button data-view="home" class="selected"><span>⌂</span><small data-fa="خانه" data-en="Home">خانه</small></button>
     <button data-view="world"><span>✧</span><small data-fa="جهان" data-en="World">جهان</small></button>
-    <button data-view="send"><span>✳</span><small data-fa="ارسال" data-en="Send">ارسال</small></button>
+    <button data-view="send"><span>✳</span><small data-fa="رها کردن" data-en="Release">رها کردن</small></button><button data-view="encounters"><span>✧</span><small data-fa="برخوردها" data-en="Encounters">برخوردها</small></button>
     <button data-view="messages"><span>☰</span><small data-fa="پیام‌ها" data-en="Messages">پیام‌ها</small></button><button data-view="wheel"><span>✧</span><small data-fa="گردونه" data-en="Wheel">گردونه</small></button>
   </nav>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>

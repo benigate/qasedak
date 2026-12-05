@@ -14,7 +14,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
 
@@ -77,8 +77,8 @@ jobs:
           fi
           deployment_id=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("/tmp/deployment.json","utf8")).$id)')
           echo "Appwrite deployment ID: $deployment_id"
-          for attempt in $(seq 1 72); do
-            code=$(curl --connect-timeout 10 --max-time 25 -sS -o /tmp/deployment-status.json -w "%{http_code}" \
+          for attempt in $(seq 1 18); do
+            code=$(curl --connect-timeout 5 --max-time 10 -sS -o /tmp/deployment-status.json -w "%{http_code}" \
               "$APPWRITE_ENDPOINT/functions/qasedak-core/deployments/$deployment_id" \
               -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" \
               -H "X-Appwrite-Key: $APPWRITE_API_KEY")
@@ -88,9 +88,9 @@ jobs:
               exit 1
             fi
             deployment_status=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("/tmp/deployment-status.json","utf8")).status || "unknown")')
-            echo "Appwrite deployment status: $deployment_status (check $attempt/72)"
+            echo "Appwrite deployment status: $deployment_status (check $attempt/18)"
             if [ "$deployment_status" = "ready" ] || [ "$deployment_status" = "active" ]; then
-              function_code=$(curl --connect-timeout 10 --max-time 25 -sS -o /tmp/function-status.json -w "%{http_code}" \
+              function_code=$(curl --connect-timeout 5 --max-time 10 -sS -o /tmp/function-status.json -w "%{http_code}" \
                 "$APPWRITE_ENDPOINT/functions/qasedak-core" \
                 -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" \
                 -H "X-Appwrite-Key: $APPWRITE_API_KEY")
@@ -112,7 +112,7 @@ jobs:
               node -e 'const d=JSON.parse(require("fs").readFileSync("/tmp/deployment-status.json","utf8")); console.error(d.buildLogs || d);'
               exit 1
             fi
-            sleep 10
+            sleep 5
           done
           cat /tmp/deployment-status.json
           echo "Timed out waiting for Appwrite deployment to become active."

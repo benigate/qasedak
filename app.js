@@ -108,6 +108,17 @@
     if (profileDashboard) profileDashboard.classList.toggle('hidden', !loggedIn || !currentProfile);
     $('#profileGuestPanel').classList.toggle('hidden', loggedIn && Boolean(currentProfile));
     if (loggedIn && currentProfile) {
+      const avatarImage = $('#profileAvatarImage');
+      const avatarFallback = $('#profileAvatarFallback');
+      if (currentPrefs.avatarFileId) {
+        avatarImage.src = storage.getFileView({ bucketId: MEDIA_BUCKET_ID, fileId: currentPrefs.avatarFileId }).toString();
+        avatarImage.classList.remove('hidden');
+        avatarFallback.classList.add('hidden');
+      } else {
+        avatarImage.removeAttribute('src');
+        avatarImage.classList.add('hidden');
+        avatarFallback.classList.remove('hidden');
+      }
       $('#profileHubName').textContent = currentProfile.displayName || currentUser.name || (language === 'fa' ? 'کاربر قاصدک' : 'Qasedak member');
       $('#profileHubUsername').textContent = '@' + (currentProfile.username || '');
       $('#profileHubBio').textContent = currentProfile.biography?.trim() || (language === 'fa' ? 'هنوز بیوگرافی‌ای ننوشته‌ای.' : "You haven't written a biography yet.");
@@ -903,6 +914,49 @@
   }));
   document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => show(button.dataset.go)));
   $('#accountButton').addEventListener('click', () => show('account'));
+  $('#profileAvatarButton').addEventListener('click', () => {
+    if (!currentUser || !currentUser.emailVerification) {
+      setNotice('#profileNotice', language === 'fa' ? 'برای تغییر عکس، ابتدا ایمیل حسابت را تأیید کن.' : 'Verify your email before changing your photo.', true);
+      return;
+    }
+    $('#profileAvatarInput').click();
+  });
+  $('#profileAvatarInput').addEventListener('change', async () => {
+    const file = $('#profileAvatarInput').files?.[0];
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 5 * 1024 * 1024) {
+      setNotice('#profileNotice', language === 'fa' ? 'فقط عکس JPG، PNG یا WebP تا حجم ۵ مگابایت مجاز است.' : 'Choose a JPG, PNG or WebP image up to 5 MB.', true);
+      $('#profileAvatarInput').value = '';
+      return;
+    }
+    const button = $('#profileAvatarButton');
+    button.disabled = true;
+    const previousId = currentPrefs.avatarFileId || '';
+    let uploadedId = '';
+    try {
+      uploadedId = ID.unique();
+      await storage.createFile({
+        bucketId: MEDIA_BUCKET_ID,
+        fileId: uploadedId,
+        file,
+        permissions: [Permission.read(Role.users()), Permission.delete(Role.user(currentUser.$id))]
+      });
+      const nextPrefs = { ...currentPrefs, avatarFileId: uploadedId };
+      await account.updatePrefs(nextPrefs);
+      currentPrefs = nextPrefs;
+      updateAccountUI();
+      if (previousId && previousId !== uploadedId) {
+        try { await storage.deleteFile({ bucketId: MEDIA_BUCKET_ID, fileId: previousId }); } catch {}
+      }
+      setNotice('#profileNotice', language === 'fa' ? 'عکس پروفایل با موفقیت ذخیره شد.' : 'Profile photo saved successfully.');
+    } catch (error) {
+      if (uploadedId) { try { await storage.deleteFile({ bucketId: MEDIA_BUCKET_ID, fileId: uploadedId }); } catch {} }
+      setNotice('#profileNotice', explainError(error), true);
+    } finally {
+      button.disabled = false;
+      $('#profileAvatarInput').value = '';
+    }
+  });
   $('#profileEditShortcut').addEventListener('click', () => {
     show('account');
     const panel = $('#profileEditPanel');

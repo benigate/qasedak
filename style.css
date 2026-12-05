@@ -38,3 +38,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .small{font-size:11px}
 .bottom-nav button{flex:1;min-width:0}
 .bottom-nav small{white-space:nowrap}
+
+
+.text-button { display: block; width: 100%; margin-top: 12px; background: transparent; border: 0; color: var(--accent, #c8b77a); padding: 10px; cursor: pointer; }
+.text-button:hover { text-decoration: underline; }

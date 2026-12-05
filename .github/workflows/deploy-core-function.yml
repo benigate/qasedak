@@ -90,9 +90,9 @@ jobs:
             deployment_status=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("/tmp/deployment-status.json","utf8")).status || "unknown")')
             echo "Appwrite deployment status: $deployment_status (check $attempt/72)"
             if [ "$deployment_status" = "ready" ] || [ "$deployment_status" = "active" ]; then
-              function_code=$(curl --connect-timeout 10 --max-time 25 -sS -o /tmp/function-status.json -w "%{http_code}" \\
-                "$APPWRITE_ENDPOINT/functions/qasedak-core" \\
-                -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" \\
+              function_code=$(curl --connect-timeout 10 --max-time 25 -sS -o /tmp/function-status.json -w "%{http_code}" \
+                "$APPWRITE_ENDPOINT/functions/qasedak-core" \
+                -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" \
                 -H "X-Appwrite-Key: $APPWRITE_API_KEY")
               if [ "$function_code" -ge 200 ] && [ "$function_code" -lt 300 ]; then
                 active_id=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("/tmp/function-status.json","utf8")).deploymentId || "")')

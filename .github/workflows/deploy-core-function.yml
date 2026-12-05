@@ -32,14 +32,14 @@ jobs:
               functionId:"qasedak-core",
               name:"Qasedak Dandelion Core",
               runtime:"node-22",
-              execute:["users"],
+              execute:["any"],
               enabled:true,
               logging:true,
               entrypoint:"index.js",
               commands:"npm install",
-              scopes:["rows.read","rows.write"],
+              scopes:["rows.read","rows.write","users.read"],
               timeout:60,
-              description:"Secure random dandelion matching, mutual approval, sacrifice gifts, wallets and connected messaging."
+              description:"Username login, secure random dandelion matching, mutual approval, sacrifice gifts, wallets and connected messaging."
             }));
           ')
           # The core function already exists. Update it directly; attempting POST

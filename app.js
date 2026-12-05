@@ -639,6 +639,17 @@
   $('#releaseButton').addEventListener('click', releaseDandelion);
   $('#diagnosticsButton').addEventListener('click', runDandelionDiagnostics);
   $('#chatSendButton').addEventListener('click', sendConnectedMessage);
+  $('#chatProfileButton').addEventListener('click', openChatProfile);
+  $('#closeChatProfileButton').addEventListener('click', () => $('#chatProfileModal').classList.add('hidden'));
+  $('#chatProfileModal').addEventListener('click', (event) => { if (event.target === $('#chatProfileModal')) $('#chatProfileModal').classList.add('hidden'); });
+  $('#backToInboxButton').addEventListener('click', () => {
+    $('#chatProfileModal').classList.add('hidden');
+    $('#chatRoomView').classList.add('hidden');
+    $('#chatInboxView').classList.remove('hidden');
+    activeConnectionId = '';
+    $('#connectionSelect').value = '';
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') $('#chatProfileModal').classList.add('hidden'); });
   $('#chatInput').addEventListener('input', (event) => { $('#chatCharCount').textContent = event.target.value.length; });
   $('#spinButton').addEventListener('click', () => {
     const wheel = $('#fortuneWheel');

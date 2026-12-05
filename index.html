@@ -116,19 +116,42 @@
       <div id="badgeList" class="badge-list"><p class="empty">هنوز نشانی نگرفته‌ای.</p></div>
     </section>
     <section id="wheelView" class="view"><p class="eyebrow" data-fa="یک لحظهٔ جادویی" data-en="A little moment of magic">یک لحظهٔ جادویی</p><h2 data-fa="گردونهٔ بخت قاصدک" data-en="Qasedak Wheel of Fortune">گردونهٔ بخت قاصدک</h2><p class="muted" data-fa="بچرخان و یک پیام الهام‌بخش برای امروزت پیدا کن." data-en="Spin for a little inspiration today.">بچرخان و یک پیام الهام‌بخش برای امروزت پیدا کن.</p><div class="wheel-wrap"><div class="wheel-pointer">▼</div><div id="fortuneWheel" class="fortune-wheel"><span>امید</span><span>راز</span><span>آرامش</span><span>جرئت</span><span>رویا</span><span>شگفتی</span><span>نور</span><span>آغاز</span></div></div><button id="spinButton" class="primary" data-fa="چرخاندن گردونه" data-en="Spin the wheel">چرخاندن گردونه</button><p id="wheelResult" class="wheel-result" aria-live="polite"></p><p class="muted wheel-note" data-fa="این نسخه فقط پیام‌های الهام‌بخش دارد؛ هنوز جایزهٔ واقعی یا خریدی به آن متصل نیست." data-en="This version offers inspirational messages only; no real prizes or purchases are connected yet.">این نسخه فقط پیام‌های الهام‌بخش دارد؛ هنوز جایزهٔ واقعی یا خریدی به آن متصل نیست.</p></section>
-    <section id="messagesView" class="view">
-      <p class="eyebrow" data-fa="گفت‌وگوی پس از برخورد" data-en="Conversation after the encounter">گفت‌وگوی پس از برخورد</p>
-      <h2 data-fa="پیام‌های تو" data-en="Your messages">پیام‌های تو</h2>
-      <p class="muted" data-fa="فقط با کسانی می‌توانی گفت‌وگو کنی که برخوردتان به تأیید دوطرفه رسیده باشد." data-en="You can chat only with people whose encounter became a mutual connection.">فقط با کسانی می‌توانی گفت‌وگو کنی که برخوردتان به تأیید دوطرفه رسیده باشد.</p>
-      <label for="connectionSelect" data-fa="گفت‌وگو با" data-en="Conversation with">گفت‌وگو با</label>
-      <select id="connectionSelect" class="form-select"><option value="">ابتدا یک ارتباط بساز</option></select>
-      <textarea id="chatInput" maxlength="500" rows="4" placeholder="پیامت را بنویس..."></textarea>
-      <div class="counter"><span id="chatCharCount">0</span>/500</div>
-      <button id="chatSendButton" class="secondary" data-fa="ارسال پیام" data-en="Send message">ارسال پیام</button>
-      <p id="chatNotice" class="notice" role="status"></p>
-      <div id="messageList" class="message-list"></div>
-    </section>
-  </main>
+    <section id="messagesView" class="view chat-view">
+      <div id="chatInboxView">
+        <p class="eyebrow" data-fa="پیام‌های قاصدک" data-en="Qasedak messages">پیام‌های قاصدک</p>
+        <h2 data-fa="گفت‌وگوهای تو" data-en="Your conversations">گفت‌وگوهای تو</h2>
+        <p class="muted" data-fa="هر گفت‌وگو، ادامهٔ یک برخورد دوطرفه است." data-en="Every conversation begins with a mutual connection.">هر گفت‌وگو، ادامهٔ یک برخورد دوطرفه است.</p>
+        <div id="conversationList" class="conversation-list"><p class="empty">هنوز گفت‌وگویی نداری.</p></div>
+      </div>
+      <div id="chatRoomView" class="chat-room hidden">
+        <div class="chat-room-top">
+          <button id="backToInboxButton" class="chat-back" type="button" aria-label="بازگشت">→</button>
+          <button id="chatProfileButton" class="chat-person" type="button">
+            <span id="chatAvatar" class="chat-avatar">✳</span>
+            <span><strong id="chatPersonName">گفت‌وگو</strong><small id="chatPersonUsername">@username</small></span>
+          </button>
+          <span class="chat-lock" title="ارتباط تأییدشده">✧</span>
+        </div>
+        <div id="chatThread" class="chat-thread"><p class="empty">پیامی در این گفت‌وگو نیست؛ اولین پیام را تو بفرست.</p></div>
+        <div class="chat-compose">
+          <textarea id="chatInput" maxlength="500" rows="2" placeholder="پیامت را اینجا بنویس..."></textarea>
+          <div class="chat-compose-bottom"><span class="counter"><span id="chatCharCount">0</span>/500</span><button id="chatSendButton" class="primary chat-send" type="button" data-fa="ارسال" data-en="Send">ارسال</button></div>
+        </div>
+        <p id="chatNotice" class="notice" role="status"></p>
+      </div>
+      <div id="chatProfileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalName">
+        <div class="profile-modal-card">
+          <button id="closeChatProfileButton" class="profile-modal-close" type="button" aria-label="بستن">×</button>
+          <span id="profileModalAvatar" class="chat-avatar profile-avatar">✳</span>
+          <h3 id="profileModalName">نام کاربر</h3>
+          <p id="profileModalUsername" class="muted">@username</p>
+          <p id="profileModalBio" class="profile-modal-bio">بیوگرافی</p>
+          <p class="profile-modal-note" data-fa="این ارتباط با تأیید دوطرفه شکل گرفته است." data-en="This connection was mutually confirmed.">این ارتباط با تأیید دوطرفه شکل گرفته است.</p>
+        </div>
+      </div>
+      <select id="connectionSelect" class="form-select hidden" aria-hidden="true"><option value="">ابتدا یک ارتباط بساز</option></select>
+      <div id="messageList" class="hidden"></div>
+    </section>  </main>
   <nav class="bottom-nav" aria-label="Main navigation">
     <button data-view="home" class="selected"><span>⌂</span><small data-fa="خانه" data-en="Home">خانه</small></button>
     <button data-view="world"><span>✧</span><small data-fa="جهان" data-en="World">جهان</small></button>

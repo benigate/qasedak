@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261205-10">
+  <link rel="stylesheet" href="style.css?v=20261205-11">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -116,10 +116,10 @@
             <span class="profile-menu-icon">◇</span><strong data-fa="نشان‌ها و افتخارات" data-en="Badges and achievements">نشان‌ها و افتخارات</strong>
             <small><span data-fa="نشان‌های دریافت‌شده:" data-en="Badges earned:">نشان‌های دریافت‌شده:</span> <b id="profileHubBadges">۰</b></small>
           </button>
-          <article class="profile-menu-card">
+          <button class="profile-menu-card" id="profilePrivacyShortcut" type="button">
             <span class="profile-menu-icon">⌑</span><strong data-fa="حریم خصوصی" data-en="Privacy">حریم خصوصی</strong>
-            <small data-fa="مدیریت اطلاعات قابل مشاهده؛ در مرحله بعد فعال می‌شود." data-en="Control what others can see; controls are coming in a later step.">مدیریت اطلاعات قابل مشاهده؛ در مرحله بعد فعال می‌شود.</small>
-          </article>
+            <small data-fa="انتخاب اطلاعاتی که دیگران از تو می‌بینند" data-en="Choose what others can see about you">انتخاب اطلاعاتی که دیگران از تو می‌بینند</small>
+          </button>
           <article class="profile-menu-card">
             <span class="profile-menu-icon">⚙</span><strong data-fa="تنظیمات حساب" data-en="Account settings">تنظیمات حساب</strong>
             <small data-fa="زبان، امنیت و خروج از حساب" data-en="Language, security and sign out">زبان، امنیت و خروج از حساب</small>
@@ -144,6 +144,14 @@
           </div>
           <p class="wallet-note" data-fa="این نشان‌ها یادگار رفتارها و تجربه‌های تو در جهان قاصدک‌اند." data-en="These badges celebrate your actions and experiences in Qasedak.">این نشان‌ها یادگار رفتارها و تجربه‌های تو در جهان قاصدک‌اند.</p>
           <div id="profileBadgeList" class="profile-badge-list"><p class="empty">هنوز نشانی نگرفته‌ای.</p></div>
+        </section>
+        <section id="profilePrivacyPanel" class="profile-privacy-panel hidden" aria-labelledby="profilePrivacyTitle">
+          <div class="profile-badges-heading"><h3 id="profilePrivacyTitle" data-fa="حریم خصوصی" data-en="Privacy">حریم خصوصی</h3><button id="profilePrivacyClose" class="text-button" type="button" data-fa="بستن" data-en="Close">بستن</button></div>
+          <label class="privacy-option" for="privacyShowBiography">
+            <span><strong data-fa="نمایش بیوگرافی" data-en="Show biography">نمایش بیوگرافی</strong><small data-fa="اگر خاموش باشد، بیوگرافی تو در برخوردها و ارتباط‌ها برای دیگران نمایش داده نمی‌شود." data-en="When off, other people won't see your biography in encounters or connections.">اگر خاموش باشد، بیوگرافی تو در برخوردها و ارتباط‌ها برای دیگران نمایش داده نمی‌شود.</small></span>
+            <input id="privacyShowBiography" type="checkbox" checked>
+          </label>
+          <button id="savePrivacyButton" class="primary" type="button" data-fa="ذخیره تنظیمات" data-en="Save settings">ذخیره تنظیمات</button><p id="privacyNotice" class="notice" role="status"></p>
         </section>
         <p id="profileHubNotice" class="notice" role="status"></p>
       </div>
@@ -222,6 +230,6 @@
     <button data-view="profile"><span>♙</span><small data-fa="پروفایل" data-en="Profile">پروفایل</small></button>
   </nav>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261205-18"></script>
+  <script src="app.js?v=20261205-19"></script>
 </body>
 </html>

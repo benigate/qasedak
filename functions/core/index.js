@@ -98,9 +98,9 @@ export default async ({ req, res, error }) => {
       return null;
     }
 
-    async function finishConnection(encounter, profileA, profileB, balancesAfter = null) {
-      const balanceA = balancesAfter?.a ?? Number(profileA.seedBalance || 0);
-      const balanceB = balancesAfter?.b ?? Number(profileB.seedBalance || 0);
+    async function finishConnection(encounter, walletA, walletB, balancesAfter = null) {
+      const balanceA = balancesAfter?.a ?? Number(walletA.seedBalance || 0);
+      const balanceB = balancesAfter?.b ?? Number(walletB.seedBalance || 0);
       if (balanceA < 1 || balanceB < 1) {
         await tables.updateRow({
           databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
@@ -213,8 +213,8 @@ export default async ({ req, res, error }) => {
       const encounterId = candidate ? ID.unique() : "";
       const expiry = addHours(now(), ENCOUNTER_HOURS);
       const ops = [
-        { kind: "update", databaseId: DATABASE_ID, tableId: USERS, rowId: profile.$id,
-          data: { seedBalance: Number(profile.seedBalance || 0) - 1 } },
+        { kind: "update", databaseId: DATABASE_ID, tableId: WALLETS, rowId: wallet.$id,
+          data: { seedBalance: Number(wallet.seedBalance || 0) - 1 } },
         { kind: "create", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: dandelionId,
           data: { senderId: user.$id, status: candidate ? "encounter" : "traveling", encounterId,
             hopCount: 0, lastUserId: "" } }
@@ -250,8 +250,8 @@ export default async ({ req, res, error }) => {
           { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionBId,
             data: { status: "traveling", encounterId: "" } }
         ];
-        if (charge) ops.push({ kind: "update", databaseId: DATABASE_ID, tableId: USERS, rowId: profile.$id,
-          data: { seedBalance: Number(profile.seedBalance) - 1 } });
+        if (charge) ops.push({ kind: "update", databaseId: DATABASE_ID, tableId: WALLETS, rowId: wallet.$id,
+          data: { seedBalance: Number(wallet.seedBalance) - 1 } });
         await runTransaction(ops);
         return json(res, { ok: true, declined: true, charged: charge, seedBalance: Number(wallet.seedBalance || 0) - charge });
       }
@@ -296,11 +296,11 @@ export default async ({ req, res, error }) => {
           data: { sacrificeStatus: "declined" } });
         return json(res, { ok: true, accepted: false });
       }
-      const donor = profile;
-      const receiver = await getProfile(encounter.sacrificeRequestedBy);
+      const donor = wallet;
+      const receiver = await getWallet(encounter.sacrificeRequestedBy);
       if (Number(donor.seedBalance || 0) < 2) return json(res, { error: "You need at least two dandelions: one to gift and one to confirm." }, 409);
-      const profileA = encounter.userAId === user.$id ? donor : receiver;
-      const profileB = encounter.userBId === donor.appwriteUserId ? donor : receiver;
+      const walletA = encounter.userAId === user.$id ? donor : receiver;
+      const walletB = encounter.userBId === user.$id ? donor : receiver;
       const donorNewBalance = Number(donor.seedBalance) - 2;
       const receiverNewBalance = Number(receiver.seedBalance || 0);
       const connectionId = ID.unique();

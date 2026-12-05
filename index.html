@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261205-8">
+  <link rel="stylesheet" href="style.css?v=20261205-9">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -108,10 +108,10 @@
             <span class="profile-menu-icon">✎</span><strong data-fa="ویرایش پروفایل" data-en="Edit profile">ویرایش پروفایل</strong>
             <small data-fa="نام، مشخصات و بیوگرافی" data-en="Name, details and biography">نام، مشخصات و بیوگرافی</small>
           </button>
-          <article class="profile-menu-card">
+          <button class="profile-menu-card" id="profileWalletShortcut" type="button">
             <span class="profile-menu-icon">✧</span><strong data-fa="کیف پول قاصدک" data-en="Dandelion wallet">کیف پول قاصدک</strong>
             <small><span data-fa="موجودی فعلی:" data-en="Current balance:">موجودی فعلی:</span> <b id="profileHubBalance">—</b></small>
-          </article>
+          </button>
           <article class="profile-menu-card">
             <span class="profile-menu-icon">◇</span><strong data-fa="نشان‌ها و افتخارات" data-en="Badges and achievements">نشان‌ها و افتخارات</strong>
             <small><span data-fa="نشان‌های دریافت‌شده:" data-en="Badges earned:">نشان‌های دریافت‌شده:</span> <b id="profileHubBadges">۰</b></small>
@@ -126,6 +126,17 @@
             <span class="profile-menu-actions"><button id="profileLanguageShortcut" type="button" data-fa="تغییر زبان" data-en="Change language">تغییر زبان</button><button id="profileLogoutShortcut" type="button" data-fa="خروج از حساب" data-en="Sign out">خروج از حساب</button></span>
           </article>
         </div>
+        <section id="walletPanel" class="wallet-panel hidden" aria-labelledby="walletPanelTitle">
+          <div class="wallet-panel-heading">
+            <h3 id="walletPanelTitle" data-fa="کیف پول قاصدک" data-en="Dandelion wallet">کیف پول قاصدک</h3>
+            <button id="walletCloseButton" class="text-button" type="button" data-fa="بستن" data-en="Close">بستن</button>
+          </div>
+          <div class="wallet-balance-grid">
+            <div><span data-fa="موجودی قابل استفاده" data-en="Available balance">موجودی قابل استفاده</span><strong id="walletAvailableBalance">—</strong></div>
+            <div><span data-fa="قاصدک‌های در مسیر" data-en="Dandelions in flight">قاصدک‌های در مسیر</span><strong id="walletTravelingBalance">—</strong></div>
+          </div>
+          <p class="wallet-note" data-fa="قاصدک، اعتبار داخلی جهان قاصدک است و رمزارز نیست. در نسخه فعلی، شارژ و کسب قاصدک هنوز فعال نشده؛ موجودی آغازین حساب‌های آزمایشی ۳ قاصدک است." data-en="Dandelions are in-app credits, not cryptocurrency. Top-ups and earning are not available yet; beta accounts start with 3 dandelions.">قاصدک، اعتبار داخلی جهان قاصدک است و رمزارز نیست. در نسخه فعلی، شارژ و کسب قاصدک هنوز فعال نشده؛ موجودی آغازین حساب‌های آزمایشی ۳ قاصدک است.</p>
+        </section>
         <p id="profileHubNotice" class="notice" role="status"></p>
       </div>
       <div id="profileGuestPanel" class="account-status hidden">

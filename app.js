@@ -1,6 +1,6 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
-  const { Client, Account, TablesDB, Functions, ID, Query, Permission, Role } = window.Appwrite;
+  const { Client, Account, TablesDB, Functions, Storage, ID, Query, Permission, Role } = window.Appwrite;
   const ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
   const PROJECT_ID = '6b12c6680001cabf3bda';
   const DATABASE_ID = '6b12c83a003a05ee947d';
@@ -11,6 +11,10 @@
   const account = new Account(client);
   const tables = new TablesDB(client);
   const functions = new Functions(client);
+  const storage = new Storage(client);
+  const MEDIA_BUCKET_ID = 'qasedak-media';
+  let mediaRecorder = null;
+  let voiceChunks = [];
   let currentUser = null;
   let currentProfile = null;
   let currentPrefs = {};
@@ -545,6 +549,92 @@
     finally { button.disabled = false; }
   }
 
+  function getMediaDuration(file) {
+    return new Promise((resolve, reject) => {
+      const media = document.createElement(file.type.startsWith('video/') ? 'video' : 'audio');
+      const url = URL.createObjectURL(file);
+      media.preload = 'metadata';
+      media.onloadedmetadata = () => { const duration = Number.isFinite(media.duration) ? Math.ceil(media.duration) : 0; URL.revokeObjectURL(url); resolve(duration); };
+      media.onerror = () => { URL.revokeObjectURL(url); reject(new Error(language === 'fa' ? 'خواندن مدت فایل ممکن نشد.' : 'Could not read media duration.')); };
+      media.src = url;
+    });
+  }
+
+  async function uploadChatMedia(file, mediaType, durationSeconds = 0) {
+    if (!activeConnectionId || !currentUser) throw new Error(language === 'fa' ? 'ابتدا یک گفت‌وگوی فعال را باز کن.' : 'Open an active conversation first.');
+    if (!file || file.size > 50000000) throw new Error(language === 'fa' ? 'حجم هر فایل باید حداکثر ۵۰ مگابایت باشد.' : 'Each file must be 50 MB or smaller.');
+    if (mediaType === 'video' && (!durationSeconds || durationSeconds > 60)) throw new Error(language === 'fa' ? 'مدت ویدئو باید حداکثر ۶۰ ثانیه باشد.' : 'Videos must be 60 seconds or shorter.');
+    const allowed = mediaType === 'photo' ? /^image\/(jpeg|png|webp)$/ :
+      mediaType === 'video' ? /^video\/(mp4|webm|quicktime)$/ : /^audio\/(mpeg|mp4|ogg|wav|webm|x-wav|aac)$/;
+    if (!allowed.test(file.type)) throw new Error(language === 'fa' ? 'قالب این فایل پشتیبانی نمی‌شود.' : 'This file format is not supported.');
+    const reservation = await callCore('reserveMediaUpload', { connectionId: activeConnectionId, mediaType, fileName: file.name, mimeType: file.type, fileSize: file.size, durationSeconds });
+    if (!reservation.reservationId || !reservation.recipientId) throw new Error(reservation.error || 'Could not reserve media quota.');
+    let uploaded = false;
+    try {
+      const permissions = [
+        Permission.read(Role.user(currentUser.$id)),
+        Permission.read(Role.user(reservation.recipientId)),
+        Permission.delete(Role.user(currentUser.$id))
+      ];
+      const progress = $('#mediaUploadProgress');
+      progress.classList.remove('hidden'); progress.value = 0;
+      await storage.createFile({ bucketId: MEDIA_BUCKET_ID, fileId: reservation.reservationId, file, permissions }, (event) => {
+        progress.value = event.progress || 0;
+      });
+      uploaded = true;
+      const result = await callCore('sendMediaMessage', { connectionId: activeConnectionId, reservationId: reservation.reservationId, durationSeconds });
+      if (!result.messageId) throw new Error(result.error || 'The server did not confirm the media message.');
+      setNotice('#chatNotice', language === 'fa' ? 'رسانه با موفقیت ارسال شد.' : 'Media sent successfully.');
+      await loadMessages();
+    } catch (error) {
+      try { await callCore('cancelMediaUpload', { reservationId: reservation.reservationId }); } catch {}
+      if (uploaded) { try { await storage.deleteFile({ bucketId: MEDIA_BUCKET_ID, fileId: reservation.reservationId }); } catch {} }
+      throw error;
+    } finally {
+      $('#mediaUploadProgress').classList.add('hidden'); $('#mediaUploadProgress').value = 0;
+    }
+  }
+
+  async function chooseChatFiles(event) {
+    const files = [...(event.target.files || [])]; event.target.value = '';
+    for (const file of files) {
+      try {
+        const type = file.type.startsWith('image/') ? 'photo' : file.type.startsWith('video/') ? 'video' : 'audio';
+        const duration = type === 'video' || type === 'audio' ? await getMediaDuration(file) : 0;
+        await uploadChatMedia(file, type, duration);
+      } catch (error) { setNotice('#chatNotice', explainError(error), true); break; }
+    }
+  }
+
+  async function toggleVoiceRecording() {
+    const button = $('#voiceRecordButton');
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop(); button.textContent = language === 'fa' ? 'در حال آماده‌سازی...' : 'Preparing...'; button.disabled = true; return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      setNotice('#chatNotice', language === 'fa' ? 'ضبط صدا در این مرورگر پشتیبانی نمی‌شود.' : 'Voice recording is not supported in this browser.', true); return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      voiceChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (event) => { if (event.data.size) voiceChunks.push(event.data); };
+      mediaRecorder.onerror = () => { stream.getTracks().forEach(track => track.stop()); button.disabled = false; };
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach(track => track.stop());
+        try {
+          const blob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const extension = blob.type.includes('ogg') ? 'ogg' : blob.type.includes('mp4') ? 'm4a' : 'webm';
+          const file = new File([blob], 'voice-' + Date.now() + '.' + extension, { type: blob.type });
+          await uploadChatMedia(file, 'voice', 0);
+        } catch (error) { setNotice('#chatNotice', explainError(error), true); }
+        finally { button.disabled = false; button.textContent = language === 'fa' ? '🎙 ضبط صدا' : '🎙 Record voice'; }
+      };
+      mediaRecorder.start();
+      button.textContent = language === 'fa' ? '■ توقف ضبط' : '■ Stop recording';
+    } catch (error) { setNotice('#chatNotice', language === 'fa' ? 'اجازهٔ دسترسی به میکروفون داده نشد.' : 'Microphone permission was not granted.', true); }
+  }
+
   function renderMessages(rows) {
     cachedMessages = Array.isArray(rows) ? rows : [];
     renderConversationList();
@@ -576,11 +666,25 @@
     visibleRows.forEach((message) => {
       const card = document.createElement('article');
       card.className = 'message-card ' + (message.senderId === currentUser.$id ? 'message-outgoing' : 'message-incoming');
-      const body = document.createElement('p');
-      body.textContent = message.body;
+      if (message.mediaFileId && message.mediaType) {
+        const url = storage.getFileView({ bucketId: MEDIA_BUCKET_ID, fileId: message.mediaFileId }).href;
+        const caption = document.createElement('p');
+        caption.textContent = message.mediaName || (language === 'fa' ? 'رسانهٔ پیوست‌شده' : 'Attached media');
+        if (message.mediaType === 'photo') {
+          const media = document.createElement('img'); media.src = url; media.alt = caption.textContent; media.loading = 'lazy'; media.className = 'chat-media-image'; card.append(media);
+        } else if (message.mediaType === 'video') {
+          const media = document.createElement('video'); media.src = url; media.controls = true; media.playsInline = true; media.preload = 'metadata'; media.className = 'chat-media-player'; card.append(media);
+        } else {
+          const media = document.createElement('audio'); media.src = url; media.controls = true; media.preload = 'metadata'; media.className = 'chat-media-audio'; card.append(media);
+        }
+        card.append(caption);
+      } else {
+        const body = document.createElement('p'); body.textContent = message.body || '';
+        card.append(body);
+      }
       const small = document.createElement('small');
       small.textContent = new Date(message.$createdAt).toLocaleString(language === 'fa' ? 'fa-IR' : 'en');
-      card.append(body, small);
+      card.append(small);
       list.append(card);
     });
   }
@@ -643,6 +747,9 @@
   $('#releaseButton').addEventListener('click', releaseDandelion);
   $('#diagnosticsButton').addEventListener('click', runDandelionDiagnostics);
   $('#chatSendButton').addEventListener('click', sendConnectedMessage);
+  $('#chatMediaButton').addEventListener('click', () => $('#chatMediaInput').click());
+  $('#chatMediaInput').addEventListener('change', chooseChatFiles);
+  $('#voiceRecordButton').addEventListener('click', toggleVoiceRecording);
   $('#chatProfileButton').addEventListener('click', openChatProfile);
   $('#closeChatProfileButton').addEventListener('click', () => $('#chatProfileModal').classList.add('hidden'));
   $('#chatProfileModal').addEventListener('click', (event) => { if (event.target === $('#chatProfileModal')) $('#chatProfileModal').classList.add('hidden'); });

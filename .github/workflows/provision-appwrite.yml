@@ -106,6 +106,10 @@ jobs:
               });
               console.log('Updated private media bucket: ' + bucketId);
             } catch (e) {
+              if (e.status === 401) {
+                console.log('Storage bucket setup skipped: APPWRITE_API_KEY needs the buckets.write scope. Database schema setup will continue.');
+                return;
+              }
               if (e.status !== 404) throw e;
               await request('/storage/buckets', 'POST', payload);
               console.log('Created private media bucket: ' + bucketId);

@@ -240,29 +240,62 @@
   }
 
   async function login() {
-    const email = $('#emailInput').value.trim().toLowerCase();
-    const password = $('#passwordInput').value;
+    const username = $('#loginUsernameInput').value.trim().toLowerCase();
+    const password = $('#loginPasswordInput').value;
+    if (!username || !password) {
+      setNotice('#authNotice', language === 'fa' ? 'نام کاربری و گذرواژه را وارد کن.' : 'Enter your username and password.', true);
+      return;
+    }
+    const button = $('#loginButton'); button.disabled = true;
+    try {
+      setNotice('#authNotice', language === 'fa' ? 'در حال ورود...' : 'Signing in...');
+      const execution = await functions.createExecution({
+        functionId: 'qasedak-username-login',
+        body: JSON.stringify({ username, password }),
+        async: false,
+        headers: { 'content-type': 'application/json' }
+      });
+      let result = {};
+      try { result = JSON.parse(execution.responseBody || '{}'); } catch {}
+      if (execution.statusCode < 200 || execution.statusCode >= 300 || !result.userId || !result.secret) {
+        throw new Error(result.error || (language === 'fa' ? 'نام کاربری یا گذرواژه درست نیست.' : 'Username or password is incorrect.'));
+      }
+      await account.createSession({ userId: result.userId, secret: result.secret });
+      await finishLogin();
+    } catch (error) {
+      setNotice('#authNotice', explainError(error), true);
+    } finally { button.disabled = false; }
+  }
+
+  async function loginWithEmail() {
+    const email = $('#emailLoginInput').value.trim().toLowerCase();
+    const password = $('#emailLoginPasswordInput').value;
     if (!email || !password) {
       setNotice('#authNotice', language === 'fa' ? 'ایمیل و گذرواژه را وارد کن.' : 'Enter your email and password.', true);
       return;
     }
+    const button = $('#emailLoginButton'); button.disabled = true;
     try {
       setNotice('#authNotice', language === 'fa' ? 'در حال ورود...' : 'Signing in...');
       await account.createEmailPasswordSession({ email, password });
-      currentUser = await account.get();
-      currentPrefs = await account.getPrefs();
-      currentProfile = await ensureProfile(currentUser);
-      updateAccountUI();
-      if (currentUser.emailVerification) {
-        setupRealtime();
-        await loadMessages();
-        await loadCoreState();
-        setNotice('#authNotice', language === 'fa' ? 'خوش برگشتی!' : 'Welcome back!');
-      } else {
-        setNotice('#authNotice', language === 'fa' ? 'ایمیلت هنوز تأیید نشده؛ از دکمهٔ ارسال دوبارهٔ ایمیل تأیید استفاده کن.' : 'Your email is not verified yet. Use Resend verification email.', true);
-      }
+      await finishLogin();
     } catch (error) {
       setNotice('#authNotice', explainError(error), true);
+    } finally { button.disabled = false; }
+  }
+
+  async function finishLogin() {
+    currentUser = await account.get();
+    currentPrefs = await account.getPrefs();
+    currentProfile = await ensureProfile(currentUser);
+    updateAccountUI();
+    if (currentUser.emailVerification) {
+      setupRealtime();
+      await loadMessages();
+      await loadCoreState();
+      setNotice('#authNotice', language === 'fa' ? 'خوش برگشتی!' : 'Welcome back!');
+    } else {
+      setNotice('#authNotice', language === 'fa' ? 'ایمیلت هنوز تأیید نشده؛ از دکمهٔ ارسال دوبارهٔ ایمیل تأیید استفاده کن.' : 'Your email is not verified yet. Use Resend verification email.', true);
     }
   }
 
@@ -501,6 +534,10 @@
   });
   $('#signupButton').addEventListener('click', signup);
   $('#loginButton').addEventListener('click', login);
+  $('#emailLoginButton').addEventListener('click', loginWithEmail);
+  $('#showEmailLoginButton').addEventListener('click', () => $('#emailLoginPanel').classList.toggle('hidden'));
+  $('#showSignupButton').addEventListener('click', () => { $('#loginPanel').classList.add('hidden'); $('#signupPanel').classList.remove('hidden'); });
+  $('#showLoginButton').addEventListener('click', () => { $('#signupPanel').classList.add('hidden'); $('#loginPanel').classList.remove('hidden'); });
   $('#logoutButton').addEventListener('click', logout);
   $('#verifyButton').addEventListener('click', resendVerification);
   $('#bioInput').addEventListener('input', updateBioCount);

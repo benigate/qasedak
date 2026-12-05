@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v9-cache';
+const CACHE = 'qasedak-v10-cache';
 const FILES = [
   './',
   './index.html',

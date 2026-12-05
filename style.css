@@ -73,3 +73,7 @@ body:has(#chatRoomView:not(.hidden)) .chat-compose textarea:focus{border:0;outli
 .delete-both-option{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;cursor:pointer}
 .delete-both-option input{accent-color:var(--gold);width:15px;height:15px;margin:0}
 .message-delete{border:0;background:transparent;color:#e0aaa0;font:inherit;font-size:12px;padding:3px 5px;cursor:pointer}
+
+/* Unread message count in the conversation list */
+.conversation-unread{flex:0 0 auto;min-width:23px;height:23px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:var(--gold);color:#17251f;font-size:11px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.conversation-item{gap:10px}

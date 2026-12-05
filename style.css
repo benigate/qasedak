@@ -367,3 +367,5 @@ button.profile-menu-card{cursor:pointer}
 .privacy-option input{width:20px;height:20px;accent-color:#b9a56c;flex:none}
 
 .profile-avatar-wrap{display:flex;flex:0 0 78px;flex-direction:column;align-items:center;gap:6px}.profile-avatar-image{width:100%;height:100%;object-fit:cover;border-radius:50%}.profile-avatar-button{padding:4px 8px;border:1px solid #d8c58b66;border-radius:20px;background:#1b2c25;color:var(--gold);font:inherit;font-size:10px;cursor:pointer}.profile-summary-avatar{overflow:hidden}
+
+.profile-avatar-image{cursor:zoom-in}.avatar-lightbox{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,7,13,.92);backdrop-filter:blur(8px)}.avatar-lightbox.hidden{display:none}.avatar-lightbox img{display:block;max-width:min(92vw,900px);max-height:86vh;width:auto;height:auto;object-fit:contain;border-radius:16px;box-shadow:0 20px 70px #000b}.avatar-lightbox-close{position:absolute;top:calc(env(safe-area-inset-top) + 18px);right:20px;width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#17251f;color:#fff;font-size:30px;line-height:1;cursor:pointer}

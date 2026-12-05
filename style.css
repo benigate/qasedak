@@ -60,3 +60,5 @@ body:has(#chatRoomView:not(.hidden)) .chat-compose{position:sticky;bottom:76px;p
 body:has(#chatRoomView:not(.hidden)) .chat-compose textarea{padding:8px 2px;border:0;border-radius:0;background:transparent;box-shadow:none}
 body:has(#chatRoomView:not(.hidden)) .chat-compose textarea:focus{border:0;outline:0}
 @media(max-width:480px){body:has(#chatRoomView:not(.hidden)) .chat-room{min-height:calc(100dvh - 145px)}body:has(#chatRoomView:not(.hidden)) #messagesView{padding-inline:13px}}
+
+.chat-media-actions{display:flex;align-items:center;gap:7px}.chat-tool{border:1px solid var(--line);border-radius:11px;background:#26372e;color:var(--gold);padding:7px 10px;font:inherit;font-size:12px;cursor:pointer}.media-upload-progress{display:block;width:100%;height:4px;margin-top:8px;accent-color:var(--gold)}.chat-media-image{display:block;max-width:min(100%,320px);max-height:360px;object-fit:contain;border-radius:12px}.chat-media-player{display:block;width:min(100%,340px);max-height:360px;border-radius:12px}.chat-media-audio{display:block;width:min(100%,300px);max-width:100%}

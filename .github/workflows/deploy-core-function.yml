@@ -1,0 +1,76 @@
+name: Deploy Qasedak dandelion core
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "functions/core/**"
+      - ".github/workflows/deploy-core-function.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure secure Appwrite core function
+        env:
+          APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
+          APPWRITE_PROJECT_ID: 6b12c6680001cabf3bda
+          APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$APPWRITE_API_KEY" || { echo "Missing APPWRITE_API_KEY secret"; exit 1; }
+          headers=(-H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" -H "X-Appwrite-Key: $APPWRITE_API_KEY")
+          payload=$(node -e '
+            process.stdout.write(JSON.stringify({
+              functionId:"qasedak-core",
+              name:"Qasedak Dandelion Core",
+              runtime:"node-22",
+              execute:["users"],
+              enabled:true,
+              logging:true,
+              entrypoint:"index.js",
+              commands:"npm install",
+              scopes:["rows.read","rows.write","users.read"],
+              timeout:60,
+              description:"Secure random dandelion matching, mutual approval, sacrifice gifts, wallets and connected messaging."
+            }));
+          ')
+          status=$(curl -sS -o /tmp/function.json -w "%{http_code}" -X POST "$APPWRITE_ENDPOINT/functions" "${headers[@]}" -H "Content-Type: application/json" --data "$payload")
+          if [ "$status" = "409" ]; then
+            status=$(curl -sS -o /tmp/function.json -w "%{http_code}" -X PUT "$APPWRITE_ENDPOINT/functions/qasedak-core" "${headers[@]}" -H "Content-Type: application/json" --data "$payload")
+          fi
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            cat /tmp/function.json
+            echo "Core function configuration failed (HTTP $status). Check functions.write scope on APPWRITE_API_KEY."
+            exit 1
+          fi
+          echo "Core function configured with restricted execution and scoped ephemeral key."
+
+      - name: Package and deploy core function
+        env:
+          APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
+          APPWRITE_PROJECT_ID: 6b12c6680001cabf3bda
+          APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+        run: |
+          set -euo pipefail
+          cd functions/core
+          npm install --package-lock-only
+          tar --exclude=code.tar.gz -czf code.tar.gz .
+          status=$(curl -sS -o /tmp/deployment.json -w "%{http_code}" -X POST "$APPWRITE_ENDPOINT/functions/qasedak-core/deployments" \
+            -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" \
+            -H "X-Appwrite-Key: $APPWRITE_API_KEY" \
+            -F "entrypoint=index.js" \
+            -F "activate=true" \
+            -F "code=@code.tar.gz;type=application/gzip")
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            cat /tmp/deployment.json
+            echo "Core function deployment failed (HTTP $status)."
+            exit 1
+          fi
+          cat /tmp/deployment.json

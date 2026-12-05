@@ -403,6 +403,8 @@ export default async ({ req, res, error }) => {
         if (prior.rows.some(item => ["pending", "awaiting_sacrifice", "connected"].includes(item.status))) continue;
         try {
           const otherPrefs = await getMatchingProfile(row.senderId);
+          const visibilityPrefs = await new Users(serverClient).getPrefs({ userId: row.senderId }).catch(() => ({ showInDiscovery: false }));
+          if (visibilityPrefs.showInDiscovery === false) continue;
           if (!isCompatible(currentAccountPrefs, otherPrefs)) continue;
           candidate = row;
           candidateUser = await getProfile(row.senderId);

@@ -162,7 +162,7 @@ jobs:
               ],
               wallets: [
                 { key: 'userId', type: 'string', size: 36, required: true },
-                { key: 'seedBalance', type: 'integer', required: true, default: 3 },
+                { key: 'seedBalance', type: 'integer', required: false, default: 3 },
                 { key: 'seedDebt', type: 'integer', required: false, default: 0 }
               ],
               dandelions: [

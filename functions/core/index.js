@@ -1,4 +1,4 @@
-import { Account, Client, ID, Query, TablesDB } from "node-appwrite";
+import { Account, Client, ID, Query, TablesDB, Users } from "node-appwrite";
 
 const DATABASE_ID = "6b12c83a003a05ee947d";
 const USERS = "users";
@@ -29,24 +29,59 @@ const isCompatible = (a, b) => {
 export default async ({ req, res, error }) => {
   const jwt = req.headers["x-appwrite-user-jwt"];
   const key = req.headers["x-appwrite-key"];
-  if (!jwt || !key) return json(res, { error: "Authentication required." }, 401);
+  const body = req.bodyJson || (req.bodyRaw ? JSON.parse(req.bodyRaw) : {});
+  const action = body.action;
+  if (!key) return json(res, { error: "Service is not configured." }, 503);
 
-  const identityClient = new Client()
-    .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
-    .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
-    .setJWT(jwt);
   const serverClient = new Client()
     .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
     .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
     .setKey(key);
-  const account = new Account(identityClient);
   const tables = new TablesDB(serverClient);
 
   try {
+    // Username login is the only public action. Verify the password before
+    // returning the private email needed by the browser SDK to create a session.
+    if (action === "usernameLogin") {
+      const username = String(body.username || "").trim().toLowerCase();
+      const password = String(body.password || "");
+      if (!/^[a-z0-9_]{3,30}$/.test(username) || password.length < 8) {
+        return json(res, { error: "نام کاربری یا گذرواژه درست نیست." }, 400);
+      }
+      const matches = await tables.listRows({
+        databaseId: DATABASE_ID, tableId: USERS,
+        queries: [Query.equal("username", [username]), Query.limit(2)], total: false
+      });
+      if (matches.rows.length !== 1 || !matches.rows[0].appwriteUserId) {
+        return json(res, { error: "نام کاربری یا گذرواژه درست نیست." }, 401);
+      }
+      const users = new Users(serverClient);
+      const appUser = await users.get({ userId: matches.rows[0].appwriteUserId });
+      const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT;
+      const response = await fetch(endpoint + "/account/sessions/email", {
+        method: "POST",
+        headers: { "X-Appwrite-Project": process.env.APPWRITE_FUNCTION_PROJECT_ID,
+          "Content-Type": "application/json" },
+        body: JSON.stringify({ email: appUser.email, password })
+      });
+      if (!response.ok) {
+        return json(res, { error: response.status === 429
+          ? "تلاش‌های ورود بیش از حد مجاز است؛ کمی بعد دوباره تلاش کن."
+          : "نام کاربری یا گذرواژه درست نیست." }, response.status === 429 ? 429 : 401);
+      }
+      const session = await response.json();
+      if (!session.$id || !session.userId) return json(res, { error: "پاسخ سرویس ورود کامل نبود." }, 502);
+      return json(res, { email: appUser.email });
+    }
+
+    if (!jwt) return json(res, { error: "Authentication required." }, 401);
+    const identityClient = new Client()
+      .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
+      .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
+      .setJWT(jwt);
+    const account = new Account(identityClient);
     const user = await account.get();
     if (!user.emailVerification) return json(res, { error: "Email verification required." }, 403);
-    const body = req.bodyJson || (req.bodyRaw ? JSON.parse(req.bodyRaw) : {});
-    const action = body.action;
     const profile = await getProfile(user.$id);
     const wallet = await getWallet(user.$id);
 

@@ -257,10 +257,12 @@
       });
       let result = {};
       try { result = JSON.parse(execution.responseBody || '{}'); } catch {}
-      if (execution.statusCode < 200 || execution.statusCode >= 300 || !result.userId || !result.secret) {
+      if (execution.statusCode < 200 || execution.statusCode >= 300 || !result.email) {
         throw new Error(result.error || (language === 'fa' ? 'نام کاربری یا گذرواژه درست نیست.' : 'Username or password is incorrect.'));
       }
-      await account.createSession({ userId: result.userId, secret: result.secret });
+      // Create the browser session through the client SDK. A server-created
+      // email/password session cannot be exchanged with createSession(token).
+      await account.createEmailPasswordSession({ email: result.email, password });
       await finishLogin();
     } catch (error) {
       setNotice('#loginNotice', explainError(error), true);

@@ -927,34 +927,37 @@
     avatarLightbox.classList.add('hidden');
     setAvatarZoom(1);
   };
-  $('#profileAvatarImage').addEventListener('click', (event) => {
+  const openAvatarLightbox = (event) => {
     event.preventDefault();
     event.stopPropagation();
-    if (!$('#profileAvatarImage').src || $('#profileAvatarImage').classList.contains('hidden')) return;
-    avatarLightboxImage.src = $('#profileAvatarImage').src;
+    const profileImage = $('#profileAvatarImage');
+    if (profileImage.classList.contains('hidden') || !profileImage.getAttribute('src')) return;
+    avatarLightboxImage.src = profileImage.currentSrc || profileImage.src;
     setAvatarZoom(1);
     avatarLightbox.classList.remove('hidden');
-  });
+  };
+  $('#profileAvatarImage').addEventListener('click', openAvatarLightbox);
+  $('.profile-summary-avatar').addEventListener('click', openAvatarLightbox);
   $('#avatarLightboxClose').addEventListener('click', closeAvatarLightbox);
   avatarLightbox.addEventListener('click', (event) => { if (event.target === avatarLightbox) closeAvatarLightbox(); });
   avatarLightboxImage.addEventListener('wheel', (event) => {
     event.preventDefault();
     setAvatarZoom(avatarZoom + (event.deltaY < 0 ? 0.2 : -0.2));
   }, { passive: false });
-  avatarLightboxImage.addEventListener('touchstart', (event) => {
+  avatarLightbox.addEventListener('touchstart', (event) => {
     if (event.touches.length === 2) {
       avatarPinchStart = Math.hypot(event.touches[0].clientX - event.touches[1].clientX, event.touches[0].clientY - event.touches[1].clientY);
       avatarPinchZoom = avatarZoom;
     }
   }, { passive: true });
-  avatarLightboxImage.addEventListener('touchmove', (event) => {
+  avatarLightbox.addEventListener('touchmove', (event) => {
     if (event.touches.length === 2 && avatarPinchStart) {
       event.preventDefault();
       const distance = Math.hypot(event.touches[0].clientX - event.touches[1].clientX, event.touches[0].clientY - event.touches[1].clientY);
       setAvatarZoom(avatarPinchZoom * distance / avatarPinchStart);
     }
   }, { passive: false });
-  avatarLightboxImage.addEventListener('touchend', (event) => { if (event.touches.length < 2) avatarPinchStart = 0; });
+  avatarLightbox.addEventListener('touchend', (event) => { if (event.touches.length < 2) avatarPinchStart = 0; });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeAvatarLightbox(); });
   $('#profileAvatarButton').addEventListener('click', () => {
     if (!currentUser || !currentUser.emailVerification) {

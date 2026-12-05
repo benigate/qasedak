@@ -96,9 +96,10 @@
     $('#authForms').classList.toggle('hidden', loggedIn);
     $('#logoutButton').classList.toggle('hidden', !loggedIn);
     $('#verifyButton').classList.toggle('hidden', !loggedIn || Boolean(currentUser.emailVerification));
-    $('#bioPanel').classList.toggle('hidden', !loggedIn || !currentProfile);
+    const hasBiography = Boolean(currentProfile?.biography?.trim());
+    $('#bioPanel').classList.toggle('hidden', !loggedIn || !currentProfile || hasBiography);
     $('#editProfileButton').classList.toggle('hidden', !loggedIn || !currentProfile);
-    $('#editBioButton').classList.toggle('hidden', !loggedIn || !currentProfile);
+    $('#editBioButton').classList.toggle('hidden', !loggedIn || !currentProfile || !hasBiography);
     if (loggedIn && currentProfile) {
       $('#accountStatus').textContent = !currentUser.emailVerification
         ? (language === 'fa' ? 'حساب ساخته شده؛ برای فعال شدن، ایمیل خود را تأیید کن. پیام‌رسان تا آن زمان غیرفعال است.' : 'Account created. Verify your email to activate it. Messaging is disabled until then.')

@@ -46,8 +46,10 @@ export default async ({ req, res, error }) => {
         ? "نام کاربری یا گذرواژه درست نیست."
         : "ورود انجام نشد؛ دوباره تلاش کن." }, response.status === 429 ? 429 : 401);
     }
-    if (!session.$id || !session.userId) {
-      return json(res, { error: "پاسخ سرویس ورود کامل نبود." }, 502);
+    // Appwrite may omit optional session fields in some API responses.
+    // A successful HTTP response is sufficient proof that the credentials were accepted.
+    if (!session || typeof session !== "object") {
+      return json(res, { error: "پاسخ سرویس ورود قابل خواندن نبود." }, 502);
     }
     // The server verifies the supplied password first. Return the email only
     // after successful authentication so the browser SDK can establish its

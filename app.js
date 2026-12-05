@@ -394,6 +394,8 @@
       const state = await callCore('state');
       $('#seedCount').textContent = String(state.seedBalance);
       if ($('#profileHubBalance')) $('#profileHubBalance').textContent = String(state.seedBalance);
+      if ($('#walletAvailableBalance')) $('#walletAvailableBalance').textContent = String(state.seedBalance);
+      if ($('#walletTravelingBalance')) $('#walletTravelingBalance').textContent = String(state.travelingCount || 0);
       $('#releaseBalance').textContent = language === 'fa'
         ? 'موجودی قاصدک: ' + state.seedBalance + ' · در مسیر: ' + state.travelingCount
         : 'Dandelions: ' + state.seedBalance + ' · In flight: ' + state.travelingCount;
@@ -859,7 +861,14 @@
     $('#profileInterest').value = currentPrefs.interestedGender || 'both';
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('#profileGuestLogin').addEventListener('click', () => show('account'));
+  $('#profileWalletShortcut').addEventListener('click', () => {
+    const panel = $('#walletPanel');
+    panel.classList.remove('hidden');
+    if (currentUser && currentUser.emailVerification) loadCoreState();
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#walletCloseButton').addEventListener('click', () => $('#walletPanel').classList.add('hidden'));
+    $('#profileGuestLogin').addEventListener('click', () => show('account'));
   $('#profileLanguageShortcut').addEventListener('click', () => $('#languageButton').click());
   $('#profileLogoutShortcut').addEventListener('click', logout);
   $('#languageButton').addEventListener('click', () => {

@@ -25,7 +25,7 @@ jobs:
           APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
           APPWRITE_PROJECT_ID: 6b12c6680001cabf3bda
           APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
-          DATABASE_ID: ${{ inputs.database_id || '6b12c8ec000b621a60a6' }}
+          DATABASE_ID: ${{ inputs.database_id || '6b12c83a003a05ee947d' }}
         run: |
           node <<'NODE'
           const base = process.env.APPWRITE_ENDPOINT;

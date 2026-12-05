@@ -1,4 +1,4 @@
-import { Account, Client, ID, Query, TablesDB, Users } from "node-appwrite";
+import { Account, Client, ID, Permission, Query, Storage, TablesDB, Users } from "node-appwrite";
 
 const DATABASE_ID = "6b12c83a003a05ee947d";
 const USERS = "users";
@@ -41,6 +41,7 @@ export default async ({ req, res, error }) => {
     .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
     .setKey(key);
   const tables = new TablesDB(serverClient);
+  const storage = new Storage(serverClient);
 
   try {
     // Username login is the only public action. Verify the password before
@@ -605,6 +606,16 @@ export default async ({ req, res, error }) => {
       const recipientId = connection.userAId === user.$id ? connection.userBId : connection.userAId;
       if (reservation.recipientId !== recipientId) return json(res, { error: "Media recipient mismatch." }, 403);
       const recipientProfile = await getProfile(recipientId);
+      // Grant the other participant access from the trusted server SDK.
+      await storage.updateFile({
+        bucketId: MEDIA_BUCKET,
+        fileId: reservation.fileId,
+        permissions: [
+          Permission.read(Permission.user(user.$id)),
+          Permission.read(Permission.user(recipientId)),
+          Permission.delete(Permission.user(user.$id))
+        ]
+      });
       const messageId = ID.unique();
       const label = "[" + reservation.mediaType + "]";
       await runTransaction([

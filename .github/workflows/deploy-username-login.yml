@@ -1,0 +1,75 @@
+name: Deploy Qasedak username login
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "functions/username-login/**"
+      - ".github/workflows/deploy-username-login.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure username login function
+        env:
+          APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
+          APPWRITE_PROJECT_ID: 6b12c6680001cabf3bda
+          APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$APPWRITE_API_KEY"
+          headers=(-H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" -H "X-Appwrite-Key: $APPWRITE_API_KEY")
+          payload=$(node -e 'process.stdout.write(JSON.stringify({
+            functionId:"qasedak-username-login",
+            name:"Qasedak Username Login",
+            runtime:"node-22",
+            execute:["any"],
+            enabled:true,
+            logging:true,
+            entrypoint:"index.js",
+            commands:"npm install",
+            scopes:["rows.read","users.read"],
+            timeout:30,
+            description:"Resolves a private username and proxies Appwrite email-password login without exposing the account email."
+          }))')
+          status=$(curl --connect-timeout 15 --max-time 60 -sS -o /tmp/function.json -w "%{http_code}" -X POST "$APPWRITE_ENDPOINT/functions" "${headers[@]}" -H "Content-Type: application/json" --data "$payload")
+          if [ "$status" = "409" ]; then
+            status=$(curl --connect-timeout 15 --max-time 60 -sS -o /tmp/function.json -w "%{http_code}" -X PUT "$APPWRITE_ENDPOINT/functions/qasedak-username-login" "${headers[@]}" -H "Content-Type: application/json" --data "$payload")
+          fi
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then cat /tmp/function.json; exit 1; fi
+      - name: Package and deploy
+        env:
+          APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
+          APPWRITE_PROJECT_ID: 6b12c6680001cabf3bda
+          APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+        run: |
+          set -euo pipefail
+          cd functions/username-login
+          tar -czf /tmp/qasedak-username-login.tar.gz --exclude=./node_modules .
+          status=$(curl --connect-timeout 15 --max-time 120 -sS -o /tmp/deployment.json -w "%{http_code}" -X POST "$APPWRITE_ENDPOINT/functions/qasedak-username-login/deployments" \
+            -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" -H "X-Appwrite-Key: $APPWRITE_API_KEY" \
+            -F "entrypoint=index.js" -F "activate=true" -F "code=@/tmp/qasedak-username-login.tar.gz;type=application/gzip")
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then cat /tmp/deployment.json; exit 1; fi
+          deployment_id=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("/tmp/deployment.json","utf8")).$id)')
+          for attempt in $(seq 1 24); do
+            code=$(curl --connect-timeout 5 --max-time 10 -sS -o /tmp/status.json -w "%{http_code}" "$APPWRITE_ENDPOINT/functions/qasedak-username-login/deployments/$deployment_id" -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" -H "X-Appwrite-Key: $APPWRITE_API_KEY")
+            if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then cat /tmp/status.json; exit 1; fi
+            state=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("/tmp/status.json","utf8")).status || "unknown")')
+            echo "Username login deployment: $state ($attempt/24)"
+            if [ "$state" = "ready" ] || [ "$state" = "active" ]; then
+              live=$(curl --connect-timeout 5 --max-time 10 -sS "$APPWRITE_ENDPOINT/functions/qasedak-username-login" -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" -H "X-Appwrite-Key: $APPWRITE_API_KEY")
+              active=$(node -e 'const x=JSON.parse(process.argv[1]); process.stdout.write(String(x.live === true && x.deploymentId === process.argv[2]))' "$live" "$deployment_id")
+              if [ "$active" = "true" ]; then echo "Username login function is live."; exit 0; fi
+            fi
+            if [ "$state" = "failed" ] || [ "$state" = "canceled" ]; then cat /tmp/status.json; exit 1; fi
+            sleep 5
+          done
+          cat /tmp/status.json
+          exit 1

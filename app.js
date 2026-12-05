@@ -951,6 +951,36 @@
   });
   $('#walletCloseButton').addEventListener('click', () => $('#walletPanel').classList.add('hidden'));
     $('#profileGuestLogin').addEventListener('click', () => show('account'));
+  $('#profilePasswordShortcut').addEventListener('click', () => {
+    if (!currentUser) return;
+    $('#currentPasswordInput').value = '';
+    $('#newPasswordInput').value = '';
+    $('#confirmPasswordInput').value = '';
+    setNotice('#passwordNotice', '');
+    $('#profileSecurityPanel').classList.remove('hidden');
+    $('#profileSecurityPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#profileSecurityClose').addEventListener('click', () => $('#profileSecurityPanel').classList.add('hidden'));
+  $('#savePasswordButton').addEventListener('click', async () => {
+    const button = $('#savePasswordButton');
+    const currentPassword = $('#currentPasswordInput').value;
+    const newPassword = $('#newPasswordInput').value;
+    const confirmPassword = $('#confirmPasswordInput').value;
+    if (!currentPassword || newPassword.length < 8 || newPassword !== confirmPassword) {
+      setNotice('#passwordNotice', language === 'fa' ? 'رمز فعلی را وارد کن؛ رمز جدید باید حداقل ۸ نویسه باشد و دو بار یکسان وارد شود.' : 'Enter your current password; the new password must be at least 8 characters and both entries must match.', true);
+      return;
+    }
+    button.disabled = true;
+    try {
+      await account.updatePassword(newPassword, currentPassword);
+      $('#currentPasswordInput').value = '';
+      $('#newPasswordInput').value = '';
+      $('#confirmPasswordInput').value = '';
+      setNotice('#passwordNotice', language === 'fa' ? 'رمز عبور با موفقیت تغییر کرد.' : 'Your password was changed successfully.');
+    } catch (error) {
+      setNotice('#passwordNotice', explainError(error), true);
+    } finally { button.disabled = false; }
+  });
   $('#profileLanguageShortcut').addEventListener('click', () => $('#languageButton').click());
   $('#profileLogoutShortcut').addEventListener('click', logout);
   $('#languageButton').addEventListener('click', () => {

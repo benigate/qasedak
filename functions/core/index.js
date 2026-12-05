@@ -538,7 +538,7 @@ export default async ({ req, res, error }) => {
       const connectionId = String(body.connectionId || "");
       const mediaType = String(body.mediaType || "");
       const fileName = String(body.fileName || "").slice(0, 255);
-      const mimeType = String(body.mimeType || "").slice(0, 100);
+      const mimeType = String(body.mimeType || "").split(";")[0].trim().toLowerCase().slice(0, 100);
       const fileSize = Number(body.fileSize || 0);
       const durationSeconds = Number(body.durationSeconds || 0);
       if (!Object.hasOwn(MEDIA_LIMITS, mediaType) || !connectionId || !fileName || !Number.isInteger(fileSize) || fileSize < 1 || fileSize > 50000000) {
@@ -558,7 +558,14 @@ export default async ({ req, res, error }) => {
       const today = new Date(); today.setUTCHours(0, 0, 0, 0);
       const usage = await tables.listRows({ databaseId: DATABASE_ID, tableId: MEDIA,
         queries: [Query.equal("ownerId", [user.$id]), Query.greaterThan("$createdAt", today.toISOString()), Query.limit(100)], total: false });
-      const used = usage.rows.filter(row => row.mediaType === mediaType && ["reserved", "sent"].includes(row.status));
+      const reservationExpiry = Date.now() - 30 * 60 * 1000;
+      for (const row of usage.rows) {
+        if (row.status === "reserved" && new Date(row.$createdAt).getTime() < reservationExpiry) {
+          await tables.updateRow({ databaseId: DATABASE_ID, tableId: MEDIA, rowId: row.$id, data: { status: "expired" } });
+        }
+      }
+      const used = usage.rows.filter(row => row.mediaType === mediaType && ["reserved", "sent"].includes(row.status)
+        && new Date(row.$createdAt).getTime() >= reservationExpiry);
       if (used.length >= MEDIA_LIMITS[mediaType]) {
         const labels = { photo: "photos", audio: "music/audio files", voice: "voice messages", video: "videos" };
         return json(res, { error: "Daily " + labels[mediaType] + " limit reached (" + MEDIA_LIMITS[mediaType] + ")." }, 429);

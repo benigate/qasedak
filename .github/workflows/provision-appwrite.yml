@@ -231,7 +231,11 @@ jobs:
             await ensureIndex('encounters', 'encounter_expiry_key', ['expiresAt']);
             await ensureIndex('connections', 'connection_user_a_key', ['userAId']);
             await ensureIndex('connections', 'connection_user_b_key', ['userBId']);
+            // Enforce one connection per encounter even if both likes arrive concurrently.
+            await ensureIndex('connections', 'connection_encounter_unique', ['encounterId'], 'unique');
             await ensureIndex('badges', 'badge_user_key', ['userId']);
+            // Prevent duplicate rewards if a sacrifice response is submitted twice.
+            await ensureIndex('badges', 'badge_encounter_unique', ['userId', 'badgeKey', 'encounterId'], 'unique');
             await ensureIndex('blocks', 'block_pair_unique', ['blockerId', 'blockedId'], 'unique');
             await ensurePlatform();
           console.log('Qasedak Appwrite schema and access permissions completed.');

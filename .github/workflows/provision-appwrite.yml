@@ -189,7 +189,26 @@ jobs:
                 { key: 'receiverUsername', type: 'string', size: 30 },
                 { key: 'body', type: 'mediumtext', required: true },
                 { key: 'messageLanguage', type: 'string', size: 10 },
-                { key: 'status', type: 'string', size: 20, required: false, default: 'in_transit' }
+                { key: 'status', type: 'string', size: 20, required: false, default: 'in_transit' },
+                { key: 'messageKind', type: 'string', size: 20 },
+                { key: 'mediaFileId', type: 'string', size: 36 },
+                { key: 'mediaType', type: 'string', size: 20 },
+                { key: 'mediaName', type: 'string', size: 255 },
+                { key: 'mediaSize', type: 'integer' },
+                { key: 'mediaMimeType', type: 'string', size: 100 },
+                { key: 'mediaDuration', type: 'integer' }
+              ],
+              media: [
+                { key: 'ownerId', type: 'string', size: 36, required: true },
+                { key: 'recipientId', type: 'string', size: 36, required: true },
+                { key: 'connectionId', type: 'string', size: 36, required: true },
+                { key: 'fileId', type: 'string', size: 36, required: true },
+                { key: 'mediaType', type: 'string', size: 20, required: true },
+                { key: 'mimeType', type: 'string', size: 100 },
+                { key: 'fileName', type: 'string', size: 255 },
+                { key: 'fileSize', type: 'integer', required: true },
+                { key: 'durationSeconds', type: 'integer' },
+                { key: 'status', type: 'string', size: 20, required: true }
               ],
               wallets: [
                 { key: 'userId', type: 'string', size: 36, required: true },

@@ -333,3 +333,15 @@ button.profile-menu-card{cursor:pointer}
 .profile-menu-actions button{border:1px solid var(--line);border-radius:9px;padding:5px 8px;background:#ffffff08;color:var(--gold);font:inherit;font-size:10px}
 [dir=ltr] .profile-summary-card{flex-direction:row}
 @media(min-width:600px){.profile-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.profile-menu-card{min-height:145px}}
+
+
+/* Functional wallet summary */
+.wallet-panel{margin-top:14px;padding:18px;border:1px solid #70d8c455;border-radius:18px;background:linear-gradient(135deg,#0c3035e8,#17172de8);box-shadow:0 12px 32px #0005}
+.wallet-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wallet-panel-heading h3{margin:0}
+.wallet-panel-heading .text-button{width:auto;margin:0;padding:7px 10px}
+.wallet-balance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.wallet-balance-grid>div{display:grid;gap:7px;padding:14px;border:1px solid #8cebd52b;border-radius:13px;background:#071b23a8}
+.wallet-balance-grid span{font-size:11px;color:var(--muted)}
+.wallet-balance-grid strong{font-size:25px;color:var(--gold);font-variant-numeric:tabular-nums}
+.wallet-note{margin:0;color:var(--muted);font-size:12px;line-height:1.9}

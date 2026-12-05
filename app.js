@@ -342,7 +342,7 @@
     const sessionJwt = await account.createJWT();
     const execution = await functions.createExecution({ functionId: 'qasedak-core',
       body: JSON.stringify({ action, ...values }), async: false,
-      headers: { 'x-appwrite-user-jwt': sessionJwt.jwt, 'content-type': 'application/json' } });
+      headers: { 'content-type': 'application/json' } });
     let payload = {};
     try { payload = JSON.parse(execution.responseBody || '{}'); } catch {}
     if (execution.statusCode < 200 || execution.statusCode >= 300 || payload.error) throw new Error(payload.error || ('Core service returned HTTP ' + execution.statusCode));

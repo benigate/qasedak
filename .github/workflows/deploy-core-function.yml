@@ -47,10 +47,10 @@ jobs:
           fi
           if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
             cat /tmp/function.json
-            echo "Core function configuration failed (HTTP $status). Ensure APPWRITE_API_KEY itself holds rows.read and rows.write, as well as functions.write."
+            echo "Core function configuration failed (HTTP $status)."
             exit 1
           fi
-          echo "Core function configured with restricted execution and scoped ephemeral key."
+          echo "Core function configured."
 
       - name: Package and deploy core function
         env:
@@ -70,7 +70,33 @@ jobs:
             -F "code=@/tmp/qasedak-core-code.tar.gz;type=application/gzip")
           if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
             cat /tmp/deployment.json
-            echo "Core function deployment failed (HTTP $status)."
+            echo "Core function deployment request failed (HTTP $status)."
             exit 1
           fi
-          cat /tmp/deployment.json
+          deployment_id=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("/tmp/deployment.json","utf8")).$id)')
+          echo "Appwrite deployment ID: $deployment_id"
+          for attempt in $(seq 1 90); do
+            code=$(curl -sS -o /tmp/deployment-status.json -w "%{http_code}" \
+              "$APPWRITE_ENDPOINT/functions/qasedak-core/deployments/$deployment_id" \
+              -H "X-Appwrite-Project: $APPWRITE_PROJECT_ID" \
+              -H "X-Appwrite-Key: $APPWRITE_API_KEY")
+            if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
+              cat /tmp/deployment-status.json
+              echo "Could not read Appwrite deployment status (HTTP $code)."
+              exit 1
+            fi
+            deployment_status=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("/tmp/deployment-status.json","utf8")).status || "unknown")')
+            echo "Appwrite deployment status: $deployment_status (check $attempt/90)"
+            if [ "$deployment_status" = "active" ]; then
+              echo "Qasedak core is active and ready."
+              exit 0
+            fi
+            if [ "$deployment_status" = "failed" ]; then
+              node -e 'const d=JSON.parse(require("fs").readFileSync("/tmp/deployment-status.json","utf8")); console.error(d.buildLogs || d);'
+              exit 1
+            fi
+            sleep 10
+          done
+          cat /tmp/deployment-status.json
+          echo "Timed out waiting for Appwrite deployment to become active."
+          exit 1

@@ -1,4 +1,4 @@
-import { Account, Client, ID, Permission, Query, Storage, TablesDB, Users } from "node-appwrite";
+import { Account, Client, ID, Permission, Query, Role, Storage, TablesDB, Users } from "node-appwrite";
 
 const DATABASE_ID = "6b12c83a003a05ee947d";
 const USERS = "users";
@@ -611,9 +611,9 @@ export default async ({ req, res, error }) => {
         bucketId: MEDIA_BUCKET,
         fileId: reservation.fileId,
         permissions: [
-          Permission.read(Permission.user(user.$id)),
-          Permission.read(Permission.user(recipientId)),
-          Permission.delete(Permission.user(user.$id))
+          Permission.read(Role.user(user.$id)),
+          Permission.read(Role.user(recipientId)),
+          Permission.delete(Role.user(user.$id))
         ]
       });
       const messageId = ID.unique();

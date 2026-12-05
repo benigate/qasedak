@@ -170,7 +170,7 @@
       await account.updatePrefs({ ...currentPrefs, age, gender, interestedGender, showBiography: currentPrefs.showBiography !== false });
       await tables.updateRow({ databaseId: DATABASE_ID, tableId: USERS_TABLE, rowId: currentProfile.$id, data: { displayName, username, biography } });
       currentUser = await account.get();
-      currentPrefs = { age, gender, interestedGender };
+      currentPrefs = { ...currentPrefs, age, gender, interestedGender, showBiography: currentPrefs.showBiography !== false };
       currentProfile = { ...currentProfile, displayName, username, biography };
       updateAccountUI();
       $('#profileEditPanel').classList.add('hidden');

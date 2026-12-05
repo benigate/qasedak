@@ -150,6 +150,10 @@
     const interestedGender = $('#profileInterest').value;
     const biography = $('#bioInput').value.trim();
     const biographyWords = countWords(biography);
+    if (biographyWords > 200) {
+      setNotice('#bioNotice', language === 'fa' ? 'بیوگرافی نباید بیشتر از ۲۰۰ کلمه باشد.' : 'Your biography must be 200 words or fewer.', true);
+      return;
+    }
     if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
       setNotice('#profileNotice', language === 'fa' ? 'نام، نام کاربری، سن و ترجیحات را درست وارد کن.' : 'Check your name, username, age and preferences.', true);
       return;

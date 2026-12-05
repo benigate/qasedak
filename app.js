@@ -363,6 +363,10 @@
       const message = language === 'fa'
         ? 'بررسی کامل شد؛ موجودی: ' + result.walletBalance
           + ' · قاصدک‌های خودت: ' + result.ownDandelions.length
+          + ' (' + Object.entries(result.ownDandelions.reduce((counts, item) => {
+              counts[item.status || 'نامشخص'] = (counts[item.status || 'نامشخص'] || 0) + 1;
+              return counts;
+            }, {})).map(([status, count]) => status + ': ' + count).join('، ') + ')'
           + ' · قاصدک‌های دیگران در صف: ' + result.travelingQueueCount
           + ' · گزینه‌های سازگار: ' + result.compatibleCandidates
           + ' · پروفایل ناقص: ' + result.candidatesMissingPreferences

@@ -914,6 +914,16 @@
   }));
   document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => show(button.dataset.go)));
   $('#accountButton').addEventListener('click', () => show('account'));
+  const avatarLightbox = $('#avatarLightbox');
+  const closeAvatarLightbox = () => avatarLightbox.classList.add('hidden');
+  $('#profileAvatarImage').addEventListener('click', () => {
+    if (!$('#profileAvatarImage').src || $('#profileAvatarImage').classList.contains('hidden')) return;
+    $('#avatarLightboxImage').src = $('#profileAvatarImage').src;
+    avatarLightbox.classList.remove('hidden');
+  });
+  $('#avatarLightboxClose').addEventListener('click', closeAvatarLightbox);
+  avatarLightbox.addEventListener('click', (event) => { if (event.target === avatarLightbox) closeAvatarLightbox(); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeAvatarLightbox(); });
   $('#profileAvatarButton').addEventListener('click', () => {
     if (!currentUser || !currentUser.emailVerification) {
       setNotice('#profileNotice', language === 'fa' ? 'برای تغییر عکس، ابتدا ایمیل حسابت را تأیید کن.' : 'Verify your email before changing your photo.', true);

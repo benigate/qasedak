@@ -903,6 +903,7 @@
   $('#profilePrivacyShortcut').addEventListener('click', () => {
     if (!currentUser || !currentProfile) return;
     $('#privacyShowBiography').checked = currentPrefs.showBiography !== false;
+    $('#privacyShowInDiscovery').checked = currentPrefs.showInDiscovery !== false;
     $('#privacyNotice').textContent = '';
     $('#profilePrivacyPanel').classList.remove('hidden');
     $('#profilePrivacyPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -911,7 +912,8 @@
   $('#savePrivacyButton').addEventListener('click', async () => {
     const button = $('#savePrivacyButton'); button.disabled = true;
     try {
-      const updatedPrefs = { ...currentPrefs, showBiography: $('#privacyShowBiography').checked };
+      const updatedPrefs = { ...currentPrefs, showBiography: $('#privacyShowBiography').checked,
+        showInDiscovery: $('#privacyShowInDiscovery').checked };
       await account.updatePrefs(updatedPrefs); currentPrefs = updatedPrefs;
       setNotice('#privacyNotice', language === 'fa' ? 'تنظیم حریم خصوصی ذخیره شد.' : 'Privacy settings saved.');
     } catch (error) { setNotice('#privacyNotice', explainError(error), true); }

@@ -669,7 +669,8 @@
       const card = document.createElement('article');
       card.className = 'message-card ' + (message.senderId === currentUser.$id ? 'message-outgoing' : 'message-incoming');
       if (message.mediaFileId && message.mediaType) {
-        const url = storage.getFileView({ bucketId: MEDIA_BUCKET_ID, fileId: message.mediaFileId }).href;
+        const fileView = storage.getFileView({ bucketId: MEDIA_BUCKET_ID, fileId: message.mediaFileId });
+        const url = fileView instanceof URL ? fileView.href : String(fileView);
         const caption = document.createElement('p');
         caption.textContent = message.mediaName || (language === 'fa' ? 'رسانهٔ پیوست‌شده' : 'Attached media');
         if (message.mediaType === 'photo') {

@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261205-9">
+  <link rel="stylesheet" href="style.css?v=20261205-10">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -112,10 +112,10 @@
             <span class="profile-menu-icon">✧</span><strong data-fa="کیف پول قاصدک" data-en="Dandelion wallet">کیف پول قاصدک</strong>
             <small><span data-fa="موجودی فعلی:" data-en="Current balance:">موجودی فعلی:</span> <b id="profileHubBalance">—</b></small>
           </button>
-          <article class="profile-menu-card">
+          <button class="profile-menu-card" id="profileBadgesShortcut" type="button">
             <span class="profile-menu-icon">◇</span><strong data-fa="نشان‌ها و افتخارات" data-en="Badges and achievements">نشان‌ها و افتخارات</strong>
             <small><span data-fa="نشان‌های دریافت‌شده:" data-en="Badges earned:">نشان‌های دریافت‌شده:</span> <b id="profileHubBadges">۰</b></small>
-          </article>
+          </button>
           <article class="profile-menu-card">
             <span class="profile-menu-icon">⌑</span><strong data-fa="حریم خصوصی" data-en="Privacy">حریم خصوصی</strong>
             <small data-fa="مدیریت اطلاعات قابل مشاهده؛ در مرحله بعد فعال می‌شود." data-en="Control what others can see; controls are coming in a later step.">مدیریت اطلاعات قابل مشاهده؛ در مرحله بعد فعال می‌شود.</small>
@@ -136,6 +136,14 @@
             <div><span data-fa="قاصدک‌های در مسیر" data-en="Dandelions in flight">قاصدک‌های در مسیر</span><strong id="walletTravelingBalance">—</strong></div>
           </div>
           <p class="wallet-note" data-fa="قاصدک، اعتبار داخلی جهان قاصدک است و رمزارز نیست. در نسخه فعلی، شارژ و کسب قاصدک هنوز فعال نشده؛ موجودی آغازین حساب‌های آزمایشی ۳ قاصدک است." data-en="Dandelions are in-app credits, not cryptocurrency. Top-ups and earning are not available yet; beta accounts start with 3 dandelions.">قاصدک، اعتبار داخلی جهان قاصدک است و رمزارز نیست. در نسخه فعلی، شارژ و کسب قاصدک هنوز فعال نشده؛ موجودی آغازین حساب‌های آزمایشی ۳ قاصدک است.</p>
+        </section>
+        <section id="profileBadgesPanel" class="profile-badges-panel hidden" aria-labelledby="profileBadgesTitle">
+          <div class="profile-badges-heading">
+            <h3 id="profileBadgesTitle" data-fa="نشان‌ها و افتخارات" data-en="Badges and achievements">نشان‌ها و افتخارات</h3>
+            <button id="profileBadgesClose" class="text-button" type="button" data-fa="بستن" data-en="Close">بستن</button>
+          </div>
+          <p class="wallet-note" data-fa="این نشان‌ها یادگار رفتارها و تجربه‌های تو در جهان قاصدک‌اند." data-en="These badges celebrate your actions and experiences in Qasedak.">این نشان‌ها یادگار رفتارها و تجربه‌های تو در جهان قاصدک‌اند.</p>
+          <div id="profileBadgeList" class="profile-badge-list"><p class="empty">هنوز نشانی نگرفته‌ای.</p></div>
         </section>
         <p id="profileHubNotice" class="notice" role="status"></p>
       </div>
@@ -214,6 +222,6 @@
     <button data-view="profile"><span>♙</span><small data-fa="پروفایل" data-en="Profile">پروفایل</small></button>
   </nav>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261205-17"></script>
+  <script src="app.js?v=20261205-18"></script>
 </body>
 </html>

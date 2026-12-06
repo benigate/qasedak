@@ -259,8 +259,9 @@
     const age = ageFromBirthDate(birthDate);
     const gender = $('#genderInput').value;
     const interestedGender = $('#interestInput').value;
-    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !email || password.length < 8 || !birthDate || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
-      setNotice('#authNotice', language === 'fa' ? 'همهٔ فیلدها را کامل کن؛ ثبت‌نام فقط برای افراد ۱۸ سال به بالا است.' : 'Complete all fields. Registration is for adults aged 18 or older only.', true);
+    const adultDeclaration = $('#adultDeclaration').checked;
+    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !email || password.length < 8 || !birthDate || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender || !adultDeclaration) {
+      setNotice('#authNotice', language === 'fa' ? 'همهٔ فیلدها را کامل کن و تأیید کن که ۱۸ سال یا بیشتر داری.' : 'Complete all fields and confirm that you are at least 18 years old.', true);
       return;
     }
     try {
@@ -273,7 +274,7 @@
       if (existing.rows.length) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
       const registration = await functions.createExecution({
         functionId: 'qasedak-core',
-        body: JSON.stringify({ action: 'register', displayName, username, email, password, birthDate, gender, interestedGender }),
+        body: JSON.stringify({ action: 'register', displayName, username, email, password, birthDate, gender, interestedGender, adultDeclaration }),
         async: false,
         headers: { 'content-type': 'application/json' }
       });

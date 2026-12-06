@@ -30,7 +30,7 @@
   let turnstileToken = '';
 
   function renderSignupTurnstile() {
-    if (!window.turnstile || turnstileWidgetId !== null || !$('#signupTurnstile')) return;
+    if (!window.turnstile || turnstileWidgetId !== null || !$('#signupTurnstile') || $('#signupPanel').classList.contains('hidden')) return;
     try {
       turnstileWidgetId = window.turnstile.render('#signupTurnstile', {
         sitekey: '0x4AAAAAAGirHZiPkVkD5Z4D',
@@ -1384,7 +1384,7 @@
   $('#loginButton').addEventListener('click', login);
   $('#emailLoginButton').addEventListener('click', loginWithEmail);
   $('#showEmailLoginButton').addEventListener('click', () => $('#emailLoginPanel').classList.toggle('hidden'));
-  $('#showSignupButton').addEventListener('click', () => { $('#loginPanel').classList.add('hidden'); $('#signupPanel').classList.remove('hidden'); });
+  $('#showSignupButton').addEventListener('click', () => { $('#loginPanel').classList.add('hidden'); $('#signupPanel').classList.remove('hidden'); renderSignupTurnstile(); });
   $('#showLoginButton').addEventListener('click', () => { $('#signupPanel').classList.add('hidden'); $('#loginPanel').classList.remove('hidden'); });
   $('#logoutButton').addEventListener('click', logout);
   $('#verifyButton').addEventListener('click', resendVerification);

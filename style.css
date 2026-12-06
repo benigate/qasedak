@@ -659,3 +659,6 @@ button.profile-menu-card{cursor:pointer}
 @media(prefers-reduced-motion:reduce){
  .legendary-wheel-card .wheel-wrap:before{animation:none}
 }
+
+/* Registration anti-bot honeypot: invisible to people, detectable by basic bots. */
+.honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}

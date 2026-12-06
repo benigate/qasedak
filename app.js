@@ -484,7 +484,7 @@
     const wheel = $(selector);
     const index = prizes.indexOf(prize);
     if (!wheel || index < 0) return;
-    const centerAngles = prizes.length === 8 ? [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5] : [60, 180, 300];
+    const centerAngles = prizes.length === 10 ? Array.from({length:10}, (_, i) => 18 + i * 36) : prizes.length === 8 ? [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5] : [60, 180, 300];
     const target = 360 * 6 + (360 - centerAngles[index]);
     wheel.style.transition = 'none';
     wheel.style.transform = 'rotate(0deg)';
@@ -502,9 +502,9 @@
       const prize = String(result.prize || '');
       const amount = Number(result.prizeAmount || prize.split(':')[1]) || 0;
       if (action === 'spinDailyWheel') animatePrizeWheel('#dailyPrizeWheel', prize, ['dandelions:1','dandelions:2','dandelions:3','avatar:meadow','background:petals','media_bonus:audio','media_bonus:photo','media_bonus:voice']);
-      if (action === 'spinBirthdayLegendaryWheel') animatePrizeWheel('#birthdayPrizeWheel', 'dandelions:' + amount, ['dandelions:5','dandelions:10','dandelions:20']);
-      const faRewards = { 'avatar:meadow':'آواتار معمولی «شکوفه» به کلکسیونت اضافه شد.', 'background:petals':'پس‌زمینهٔ معمولی «شکوفه‌ها» به کلکسیونت اضافه شد.', 'media_bonus:audio':'یک سهمیهٔ اضافهٔ ارسال موسیقی برای امروز گرفتی.', 'media_bonus:photo':'یک سهمیهٔ اضافهٔ ارسال عکس برای امروز گرفتی.', 'media_bonus:voice':'یک سهمیهٔ اضافهٔ ارسال وویس برای امروز گرفتی.' };
-      const enRewards = { 'avatar:meadow':'Standard Meadow avatar added to your collection.', 'background:petals':'Standard Petals background added to your collection.', 'media_bonus:audio':'You got one extra music upload for today.', 'media_bonus:photo':'You got one extra photo upload for today.', 'media_bonus:voice':'You got one extra voice message for today.' };
+      if (action === 'spinBirthdayLegendaryWheel') animatePrizeWheel('#birthdayPrizeWheel', prize, ['dandelions:5','dandelions:10','dandelions:20','avatar:celestial','background:nebula','media_credit:audio:10','media_credit:photo:10','media_credit:voice:10','media_credit:video:5']);
+      const faRewards = { 'avatar:meadow':'آواتار معمولی «شکوفه» به کلکسیونت اضافه شد.', 'background:petals':'پس‌زمینهٔ معمولی «شکوفه‌ها» به کلکسیونت اضافه شد.', 'media_bonus:audio':'یک سهمیهٔ اضافهٔ ارسال موسیقی برای امروز گرفتی.', 'media_bonus:photo':'یک سهمیهٔ اضافهٔ ارسال عکس برای امروز گرفتی.', 'media_bonus:voice':'یک سهمیهٔ اضافهٔ ارسال وویس برای امروز گرفتی.', 'avatar:celestial':'آواتار افسانه‌ای «تاج آسمانی» به کلکسیونت اضافه شد.', 'background:nebula':'پس‌زمینهٔ افسانه‌ای «سحابی سلطنتی» به کلکسیونت اضافه شد.', 'media_credit:audio:10':'۱۰ اعتبار ارسال موسیقی به کلکسیونت اضافه شد.', 'media_credit:photo:10':'۱۰ اعتبار ارسال عکس به کلکسیونت اضافه شد.', 'media_credit:voice:10':'۱۰ اعتبار ارسال وویس به کلکسیونت اضافه شد.', 'media_credit:video:5':'۵ اعتبار ارسال فیلم به کلکسیونت اضافه شد.' };
+      const enRewards = { 'avatar:meadow':'Standard Meadow avatar added to your collection.', 'background:petals':'Standard Petals background added to your collection.', 'media_bonus:audio':'You got one extra music upload for today.', 'media_bonus:photo':'You got one extra photo upload for today.', 'media_bonus:voice':'You got one extra voice message for today.', 'avatar:celestial':'Legendary Celestial Crown avatar added to your collection.', 'background:nebula':'Legendary Royal Nebula background added to your collection.', 'media_credit:audio:10':'10 music upload credits added to your collection.', 'media_credit:photo:10':'10 photo upload credits added to your collection.', 'media_credit:voice:10':'10 voice message credits added to your collection.', 'media_credit:video:5':'5 video upload credits added to your collection.' };
       const rewardText = prize.startsWith('dandelions:') ? (language === 'fa' ? amount + ' قاصدک' : amount + ' dandelions') : (language === 'fa' ? faRewards[prize] : enRewards[prize]);
       if (!result.alreadyUsed) window.setTimeout(playPrizeCelebration, 4900);
       const message = language === 'fa'

@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261206-17">
+  <link rel="stylesheet" href="style.css?v=20261206-18">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -146,14 +146,28 @@
         <section id="profileBackgroundPanel" class="profile-background-panel hidden" aria-labelledby="profileBackgroundTitle">
           <div class="profile-badges-heading"><h3 id="profileBackgroundTitle" data-fa="پس‌زمینه پروفایل" data-en="Profile background">پس‌زمینه پروفایل</h3><button id="profileBackgroundClose" class="text-button" type="button" data-fa="بستن" data-en="Close">بستن</button></div>
           <p class="wallet-note" data-fa="یک منظره برای پروفایلت انتخاب کن. انتخابت در پروفایل تو و نمایه‌ای که دوستانت می‌بینند نمایش داده می‌شود." data-en="Choose a scene for your profile. It appears on your profile and in the profile view your connections see.">یک منظره برای پروفایلت انتخاب کن. انتخابت در پروفایل تو و نمایه‌ای که دوستانت می‌بینند نمایش داده می‌شود.</p>
-          <div class="profile-background-grid">
-            <button type="button" class="profile-background-choice bg-aurora" data-profile-bg="aurora"><span data-fa="شفق خیال" data-en="Dream aurora">شفق خیال</span></button>
-            <button type="button" class="profile-background-choice bg-moon" data-profile-bg="moon"><span data-fa="ماه نقره‌ای" data-en="Silver moon">ماه نقره‌ای</span></button>
-            <button type="button" class="profile-background-choice bg-forest" data-profile-bg="forest"><span data-fa="جنگل رازها" data-en="Mystic forest">جنگل رازها</span></button>
-            <button type="button" class="profile-background-choice bg-nebula" data-profile-bg="nebula"><span data-fa="سحابی بنفش" data-en="Violet nebula">سحابی بنفش</span></button>
-            <button type="button" class="profile-background-choice bg-dawn" data-profile-bg="dawn"><span data-fa="سپیده‌دم" data-en="First light">سپیده‌دم</span></button>
-            <button type="button" class="profile-background-choice bg-ocean" data-profile-bg="ocean"><span data-fa="اقیانوس آرام" data-en="Quiet ocean">اقیانوس آرام</span></button>
-          </div>
+          <section class="profile-background-tier" aria-labelledby="backgroundBasicTitle">
+            <div class="profile-background-tier-heading"><div><h4 id="backgroundBasicTitle" data-fa="پس‌زمینه‌های معمولی" data-en="Standard backgrounds">پس‌زمینه‌های معمولی</h4><p data-fa="۶ طرح رایگان برای انتخاب حال‌وهوای پروفایلت" data-en="6 free scenes to personalize your profile">۶ طرح رایگان برای انتخاب حال‌وهوای پروفایلت</p></div><span class="background-tier-tag standard" data-fa="رایگان" data-en="Free">رایگان</span></div>
+            <div class="profile-background-grid">
+              <button type="button" class="profile-background-choice bg-aurora" data-profile-bg="aurora"><span data-fa="شفق خیال" data-en="Dream aurora">شفق خیال</span></button>
+              <button type="button" class="profile-background-choice bg-moon" data-profile-bg="moon"><span data-fa="ماه نقره‌ای" data-en="Silver moon">ماه نقره‌ای</span></button>
+              <button type="button" class="profile-background-choice bg-forest" data-profile-bg="forest"><span data-fa="جنگل رازها" data-en="Mystic forest">جنگل رازها</span></button>
+              <button type="button" class="profile-background-choice bg-nebula" data-profile-bg="nebula"><span data-fa="سحابی بنفش" data-en="Violet nebula">سحابی بنفش</span></button>
+              <button type="button" class="profile-background-choice bg-dawn" data-profile-bg="dawn"><span data-fa="سپیده‌دم" data-en="First light">سپیده‌دم</span></button>
+              <button type="button" class="profile-background-choice bg-ocean" data-profile-bg="ocean"><span data-fa="اقیانوس آرام" data-en="Quiet ocean">اقیانوس آرام</span></button>
+            </div>
+          </section>
+          <section class="profile-background-tier premium-tier" aria-labelledby="backgroundPremiumTitle">
+            <div class="profile-background-tier-heading"><div><h4 id="backgroundPremiumTitle" data-fa="پس‌زمینه‌های حرفه‌ای" data-en="Premium backgrounds">پس‌زمینه‌های حرفه‌ای</h4><p data-fa="مجموعه‌های ویژه با طراحی سینمایی؛ در مراحل بعدی قابل آزادسازی خواهند بود." data-en="Special cinematic collections; unlocks will arrive in a later release.">مجموعه‌های ویژه با طراحی سینمایی؛ در مراحل بعدی قابل آزادسازی خواهند بود.</p></div><span class="background-tier-tag premium" data-fa="ویژه" data-en="Premium">ویژه</span></div>
+            <div class="profile-background-grid premium-background-grid">
+              <div class="profile-background-choice premium-preview pro-gothic" aria-disabled="true"><span data-fa="کلیسای نور" data-en="Cathedral of Light">کلیسای نور</span><small data-fa="مجموعه معماری رازآلود" data-en="Mystic architecture">مجموعه معماری رازآلود</small><i data-fa="به‌زودی" data-en="Coming soon">به‌زودی</i></div>
+              <div class="profile-background-choice premium-preview pro-ancient" aria-disabled="true"><span data-fa="میراث باستان" data-en="Ancient Legacy">میراث باستان</span><small data-fa="تمدن‌های فراموش‌شده" data-en="Forgotten civilizations">تمدن‌های فراموش‌شده</small><i data-fa="به‌زودی" data-en="Coming soon">به‌زودی</i></div>
+              <div class="profile-background-choice premium-preview pro-landmark" aria-disabled="true"><span data-fa="ونیز در شب" data-en="Venice at Night">ونیز در شب</span><small data-fa="شهرهای افسانه‌ای" data-en="Legendary cities">شهرهای افسانه‌ای</small><i data-fa="به‌زودی" data-en="Coming soon">به‌زودی</i></div>
+              <div class="profile-background-choice premium-preview pro-cosmos" aria-disabled="true"><span data-fa="فراتر از کهکشان" data-en="Beyond the Galaxy">فراتر از کهکشان</span><small data-fa="جهان‌های ناشناخته" data-en="Unknown worlds">جهان‌های ناشناخته</small><i data-fa="به‌زودی" data-en="Coming soon">به‌زودی</i></div>
+              <div class="profile-background-choice premium-preview pro-heaven" aria-disabled="true"><span data-fa="باغ آسمانی" data-en="Celestial Garden">باغ آسمانی</span><small data-fa="سرزمین نور و آرامش" data-en="Realm of light and peace">سرزمین نور و آرامش</small><i data-fa="به‌زودی" data-en="Coming soon">به‌زودی</i></div>
+              <div class="profile-background-choice premium-preview pro-shadow" aria-disabled="true"><span data-fa="قلعه سایه‌ها" data-en="Castle of Shadows">قلعه سایه‌ها</span><small data-fa="قلمرو تاریکی" data-en="Realm of darkness">قلمرو تاریکی</small><i data-fa="به‌زودی" data-en="Coming soon">به‌زودی</i></div>
+            </div>
+          </section>
           <p id="profileBackgroundNotice" class="notice" role="status"></p>
         </section>
         <section id="profileBadgesPanel" class="profile-badges-panel hidden" aria-labelledby="profileBadgesTitle">
@@ -275,6 +289,6 @@
   </nav>
   <div id="avatarLightbox" class="avatar-lightbox hidden" role="dialog" aria-modal="true" aria-label="Profile photo"><button id="avatarLightboxClose" class="avatar-lightbox-close" type="button" aria-label="Close">×</button><img id="avatarLightboxImage" alt="Profile photo" draggable="false"><div class="avatar-lightbox-controls" role="group" aria-label="Photo zoom controls"><button id="avatarZoomOut" type="button" aria-label="Zoom out">−</button><button id="avatarZoomReset" type="button" aria-label="Reset zoom">۱×</button><button id="avatarZoomIn" type="button" aria-label="Zoom in">+</button></div></div>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261206-39"></script>
+  <script src="app.js?v=20261206-40"></script>
 </body>
 </html>

@@ -382,3 +382,37 @@ button.profile-menu-card{cursor:pointer}
 .avatar-lightbox-controls button:disabled{opacity:.4;cursor:default}
 .avatar-lightbox-controls #avatarZoomReset{min-width:58px;border-radius:24px;font-size:14px}
 @media(min-width:700px){.avatar-lightbox{padding-top:76px;padding-bottom:88px}.avatar-lightbox img{max-height:calc(100dvh - 170px)}}
+
+
+/* Personal profile backgrounds */
+.profile-background-panel{margin-top:14px;padding:18px;border:1px solid #70d8c455;border-radius:18px;background:linear-gradient(135deg,#0c3035ed,#17172ded);box-shadow:0 12px 32px #0005}
+.profile-background-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:16px}
+.profile-background-choice{position:relative;display:flex;align-items:flex-end;min-height:112px;padding:12px;overflow:hidden;border:1px solid #ffffff35;border-radius:15px;color:#fff;font:inherit;font-size:13px;font-weight:700;text-align:start;text-shadow:0 2px 9px #000d;box-shadow:inset 0 1px #ffffff30,0 8px 20px #0004;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.profile-background-choice::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#020712c9,transparent 75%)}
+.profile-background-choice span{position:relative;z-index:1}
+.profile-background-choice.selected{border:2px solid #f1d99e;box-shadow:0 0 0 2px #f1d99e35,0 0 24px #70e7d455}
+.profile-background-choice:active{transform:scale(.98)}
+.bg-aurora{background:radial-gradient(ellipse at 18% 20%,#31e7c7 0,transparent 42%),radial-gradient(ellipse at 82% 78%,#9a58ed 0,transparent 48%),linear-gradient(130deg,#06202b,#14132e 72%,#092c35)}
+.bg-moon{background:radial-gradient(circle at 76% 25%,#f4e5bb 0, #d5c9e6 7%,transparent 8%),radial-gradient(ellipse at 20% 85%,#536d9e 0,transparent 48%),linear-gradient(145deg,#091326,#25304c 56%,#101b31)}
+.bg-forest{background:radial-gradient(ellipse at 50% 5%,#8bcf9c 0,transparent 25%),radial-gradient(ellipse at 15% 100%,#1d8264 0,transparent 55%),linear-gradient(145deg,#071d20,#123d35 52%,#10251e)}
+.bg-nebula{background:radial-gradient(ellipse at 28% 22%,#e09bff 0,transparent 30%),radial-gradient(ellipse at 78% 70%,#6150dc 0,transparent 42%),linear-gradient(140deg,#160d2b,#301b50 58%,#10172d)}
+.bg-dawn{background:radial-gradient(ellipse at 70% 12%,#ffe3ad 0,transparent 30%),radial-gradient(ellipse at 15% 90%,#dc8b9b 0,transparent 48%),linear-gradient(145deg,#452b50,#9c6278 50%,#263d55)}
+.bg-ocean{background:radial-gradient(ellipse at 75% 15%,#9ceee0 0,transparent 28%),radial-gradient(ellipse at 15% 85%,#157ca0 0,transparent 50%),linear-gradient(145deg,#071e35,#07536a 55%,#102b4b)}
+.profile-summary-card{position:relative;isolation:isolate;overflow:hidden;min-height:132px;border-color:#a6eee05c}
+.profile-summary-card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.95}
+.profile-summary-card.bg-aurora::before{background:radial-gradient(ellipse at 18% 15%,#31e7c766,transparent 48%),radial-gradient(ellipse at 85% 85%,#9a58ed66,transparent 52%),linear-gradient(130deg,#06202bf2,#14132ef2)}
+.profile-summary-card.bg-moon::before{background:radial-gradient(circle at 82% 20%,#f4e5bb88 0 4%,transparent 5%),linear-gradient(145deg,#091326f2,#25304cf2 56%,#101b31f2)}
+.profile-summary-card.bg-forest::before{background:radial-gradient(ellipse at 50% 5%,#8bcf9c55,transparent 30%),linear-gradient(145deg,#071d20f2,#123d35f2 52%,#10251ef2)}
+.profile-summary-card.bg-nebula::before{background:radial-gradient(ellipse at 28% 22%,#e09bff77,transparent 36%),radial-gradient(ellipse at 78% 70%,#6150dc66,transparent 45%),linear-gradient(140deg,#160d2bf2,#301b50f2 58%,#10172df2)}
+.profile-summary-card.bg-dawn::before{background:radial-gradient(ellipse at 70% 12%,#ffe3ad66,transparent 35%),linear-gradient(145deg,#452b50f2,#9c6278f2 50%,#263d55f2)}
+.profile-summary-card.bg-ocean::before{background:radial-gradient(ellipse at 75% 15%,#9ceee066,transparent 34%),linear-gradient(145deg,#071e35f2,#07536af2 55%,#102b4bf2)}
+.public-profile-cover{position:relative;overflow:hidden;isolation:isolate;border:1px solid #ffffff35}
+.public-profile-cover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#02071255,transparent 70%)}
+.public-profile-cover.bg-aurora{background:radial-gradient(ellipse at 18% 20%,#3ee7c7aa,transparent 42%),radial-gradient(ellipse at 82% 78%,#a86aff99,transparent 45%),linear-gradient(130deg,#071e2a,#17132d)}
+.public-profile-cover.bg-moon{background:radial-gradient(circle at 78% 22%,#f4e5bb 0 5%,transparent 6%),radial-gradient(ellipse at 18% 85%,#536d9e99,transparent 48%),linear-gradient(145deg,#091326,#25304c 56%,#101b31)}
+.public-profile-cover.bg-forest{background:radial-gradient(ellipse at 50% 5%,#8bcf9c99,transparent 25%),radial-gradient(ellipse at 15% 100%,#1d826499,transparent 55%),linear-gradient(145deg,#071d20,#123d35 52%,#10251e)}
+.public-profile-cover.bg-nebula{background:radial-gradient(ellipse at 28% 22%,#e09bff99,transparent 30%),radial-gradient(ellipse at 78% 70%,#6150dc99,transparent 42%),linear-gradient(140deg,#160d2b,#301b50 58%,#10172d)}
+.public-profile-cover.bg-dawn{background:radial-gradient(ellipse at 70% 12%,#ffe3ad99,transparent 30%),radial-gradient(ellipse at 15% 90%,#dc8b9b99,transparent 48%),linear-gradient(145deg,#452b50,#9c6278 50%,#263d55)}
+.public-profile-cover.bg-ocean{background:radial-gradient(ellipse at 75% 15%,#9ceee099,transparent 28%),radial-gradient(ellipse at 15% 85%,#157ca099,transparent 50%),linear-gradient(145deg,#071e35,#07536a 55%,#102b4b)}
+@media(max-width:420px){.profile-background-choice{min-height:96px}}
+@media(prefers-reduced-motion:reduce){.profile-background-choice{transition:none}}

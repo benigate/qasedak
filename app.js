@@ -37,6 +37,7 @@
     document.querySelectorAll('.view').forEach((item) => item.classList.toggle('active', item.id === view + 'View'));
     document.querySelectorAll('.bottom-nav button').forEach((button) => button.classList.toggle('selected', button.dataset.view === view));
     if (view === 'messages' && currentUser && currentUser.emailVerification) { loadMessages(); loadCoreState(); }
+    if (view === 'wheel') loadWheelStatus();
     if (view === 'encounters' && currentUser && currentUser.emailVerification) loadCoreState();
   }
 
@@ -428,6 +429,52 @@
       await loadCoreState();
     } catch (e) { setNotice('#sendNotice', explainError(e), true); }
     finally { button.disabled = false; }
+  }
+
+  async function loadWheelStatus() {
+    const dailyButton = $('#dailyWheelSpinButton');
+    const birthdayButton = $('#birthdayWheelSpinButton');
+    if (!currentUser || !currentUser.emailVerification) {
+      $('#dailyWheelStatus').textContent = language === 'fa' ? 'برای چرخاندن، وارد حساب تأییدشده شو.' : 'Sign in with a verified account to spin.';
+      $('#birthdayWheelStatus').textContent = language === 'fa' ? 'هدیهٔ تولد به حساب تأییدشده نیاز دارد.' : 'Birthday gift requires a verified account.';
+      dailyButton.disabled = true; birthdayButton.disabled = true; return;
+    }
+    dailyButton.disabled = true; birthdayButton.disabled = true;
+    try {
+      const status = await callCore('wheelStatus');
+      $('#dailyWheelStatus').textContent = status.dailyAvailable
+        ? (language === 'fa' ? 'امروز آمادهٔ چرخش است.' : 'Ready for today.')
+        : (language === 'fa' ? 'سهمیهٔ امروز استفاده شده؛ بازنشانی بر اساس UTC.' : 'Today’s spin has been used; resets on UTC.');
+      $('#birthdayWheelStatus').textContent = !status.birthdayConfigured
+        ? (language === 'fa' ? 'تاریخ تولد در پروفایل ثبت نشده است.' : 'No birthday is saved on your profile.')
+        : !status.isBirthday
+          ? (language === 'fa' ? 'هدیه در روز تولدت فعال می‌شود.' : 'Available on your birthday.')
+          : status.birthdayAvailable
+            ? (language === 'fa' ? 'هدیهٔ تولدت آماده است!' : 'Your birthday gift is ready!')
+            : (language === 'fa' ? 'هدیهٔ امسال استفاده شده است.' : 'This year’s gift has been used.');
+      dailyButton.disabled = !status.dailyAvailable;
+      birthdayButton.disabled = !status.birthdayAvailable;
+    } catch (error) {
+      $('#dailyWheelStatus').textContent = explainError(error);
+      $('#birthdayWheelStatus').textContent = explainError(error);
+    }
+  }
+
+  async function spinQasedakWheel(action, buttonSelector) {
+    const button = $(buttonSelector);
+    button.disabled = true;
+    setNotice('#wheelNotice', language === 'fa' ? 'در حال ثبت چرخش...' : 'Recording your spin...');
+    try {
+      const result = await callCore(action);
+      const amount = result.prizeAmount || Number(String(result.prize || '').split(':')[1]) || 0;
+      const message = language === 'fa'
+        ? (result.alreadyUsed ? 'این فرصت قبلاً استفاده شده است. جایزهٔ ثبت‌شده: ' : 'تبریک! ') + amount + ' قاصدک' + (result.alreadyUsed ? '' : ' به موجودی‌ات اضافه شد.')
+        : (result.alreadyUsed ? 'This opportunity was already used. Recorded prize: ' : 'Congratulations! ') + amount + ' dandelions' + (result.alreadyUsed ? '' : ' added to your balance.');
+      setNotice('#wheelNotice', message);
+      await loadCoreState();
+    } catch (error) {
+      setNotice('#wheelNotice', explainError(error), true);
+    } finally { await loadWheelStatus(); }
   }
 
   async function loadCoreState() {
@@ -1270,6 +1317,8 @@
   $('#bioInput').addEventListener('input', updateBioCount);
   $('#saveProfileButton').addEventListener('click', saveProfile);
   $('#releaseButton').addEventListener('click', releaseDandelion);
+  $('#dailyWheelSpinButton').addEventListener('click', () => spinQasedakWheel('spinDailyWheel', '#dailyWheelSpinButton'));
+  $('#birthdayWheelSpinButton').addEventListener('click', () => spinQasedakWheel('spinBirthdayLegendaryWheel', '#birthdayWheelSpinButton'));
   $('#chatSendButton').addEventListener('click', sendConnectedMessage);
   $('#chatMediaButton').addEventListener('click', () => $('#chatMediaInput').click());
   $('#chatMediaInput').addEventListener('change', chooseChatFiles);

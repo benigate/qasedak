@@ -179,6 +179,7 @@ jobs:
             await ensureTable('blocks', 'Safety Blocks', []);
             // Private ownership ledger: browser clients never receive table permissions.
             await ensureTable('inventory', 'Private User Item Inventory', []);
+            await ensureTable('reward_claims', 'Private Reward Claims', []);
 
             const schema = {
               users: [
@@ -266,6 +267,13 @@ jobs:
                 { key: 'blockedId', type: 'string', size: 36, required: true },
                 { key: 'encounterId', type: 'string', size: 36 }
               ],
+              reward_claims: [
+                { key: 'userId', type: 'string', size: 36, required: true },
+                { key: 'rewardKey', type: 'string', size: 80, required: true },
+                { key: 'itemId', type: 'string', size: 64, required: true },
+                { key: 'source', type: 'string', size: 40, required: true },
+                { key: 'status', type: 'string', size: 20, required: true }
+              ],
               inventory: [
                 { key: 'userId', type: 'string', size: 36, required: true },
                 { key: 'itemId', type: 'string', size: 64, required: true },
@@ -302,6 +310,8 @@ jobs:
             // Prevent duplicate rewards if a sacrifice response is submitted twice.
             await ensureIndex('badges', 'badge_encounter_unique', ['userId', 'badgeKey', 'encounterId'], 'unique');
             await ensureIndex('blocks', 'block_pair_unique', ['blockerId', 'blockedId'], 'unique');
+            await ensureIndex('reward_claims', 'reward_claim_user_key', ['userId']);
+            await ensureIndex('reward_claims', 'reward_claim_once_unique', ['userId', 'rewardKey'], 'unique');
             await ensureIndex('inventory', 'inventory_user_key', ['userId']);
             // A user can own each catalog item only once, regardless of grant source.
             await ensureIndex('inventory', 'inventory_user_item_unique', ['userId', 'itemId'], 'unique');

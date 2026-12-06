@@ -1,4 +1,5 @@
 import { Account, Client, ID, Permission, Query, Role, Storage, TablesDB, Users } from "node-appwrite";
+import { randomInt } from "node:crypto";
 
 const DATABASE_ID = "6b12c83a003a05ee947d";
 const USERS = "users";
@@ -418,6 +419,64 @@ export default async ({ req, res, error }) => {
       const field = item.itemType === "avatar" ? "profileAvatarStyle" : "profileFrame";
       await account.updatePrefs({ prefs: { ...prefs, [field]: itemId } });
       return json(res, { ok: true, itemId, itemType: item.itemType });
+    }
+
+    if (action === "wheelStatus") {
+      const prefs = await account.getPrefs();
+      const today = now().toISOString().slice(0, 10);
+      const year = today.slice(0, 4);
+      const birthday = String(prefs.birthDate || "");
+      const isBirthday = /^\\d{4}-\\d{2}-\\d{2}$/.test(birthday) && birthday.slice(5) === today.slice(5);
+      const [daily, birthdayClaim] = await Promise.all([
+        tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+          queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", ["wheel:daily:" + today]), Query.limit(1)], total: false }),
+        tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+          queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", ["wheel:birthday:" + year]), Query.limit(1)], total: false })
+      ]);
+      return json(res, { dailyAvailable: daily.rows.length === 0,
+        birthdayAvailable: Boolean(isBirthday && birthdayClaim.rows.length === 0),
+        birthdayConfigured: Boolean(birthday), isBirthday,
+        seedBalance: Number(wallet.seedBalance || 0), dailyReset: "UTC" });
+    }
+
+    if (action === "spinDailyWheel" || action === "spinBirthdayLegendaryWheel") {
+      const prefs = await account.getPrefs();
+      const today = now().toISOString().slice(0, 10);
+      const year = today.slice(0, 4);
+      const birthday = String(prefs.birthDate || "");
+      const isBirthday = /^\\d{4}-\\d{2}-\\d{2}$/.test(birthday) && birthday.slice(5) === today.slice(5);
+      const isDaily = action === "spinDailyWheel";
+      if (!isDaily && !isBirthday) return json(res, { error: "The birthday Legendary spin is available on your verified birthday only." }, 403);
+      const rewardKey = isDaily ? "wheel:daily:" + today : "wheel:birthday:" + year;
+      const previous = await tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+        queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", [rewardKey]), Query.limit(1)], total: false });
+      if (previous.rows.length) {
+        const row = previous.rows[0];
+        return json(res, { ok: true, alreadyUsed: true, wheel: isDaily ? "daily" : "legendary",
+          prize: row.itemId, seedBalance: Number(wallet.seedBalance || 0) });
+      }
+      const prizeAmount = isDaily ? randomInt(1, 4) : [5, 10, 20][randomInt(0, 3)];
+      const newBalance = Number(wallet.seedBalance || 0) + prizeAmount;
+      const claimId = ID.unique();
+      try {
+        await runTransaction([
+          { kind: "update", databaseId: DATABASE_ID, tableId: WALLETS, rowId: wallet.$id, data: { seedBalance: newBalance } },
+          { kind: "create", databaseId: DATABASE_ID, tableId: REWARD_CLAIMS, rowId: claimId,
+            data: { userId: user.$id, rewardKey, itemId: "dandelions:" + prizeAmount,
+              source: isDaily ? "daily_wheel" : "birthday_legendary_wheel", status: "awarded" }, permissions: [] }
+        ]);
+      } catch (e) {
+        const existing = await tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+          queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", [rewardKey]), Query.limit(1)], total: false });
+        if (existing.rows.length) {
+          const freshWallet = await getWallet(user.$id);
+          return json(res, { ok: true, alreadyUsed: true, wheel: isDaily ? "daily" : "legendary",
+            prize: existing.rows[0].itemId, seedBalance: Number(freshWallet.seedBalance || 0) });
+        }
+        throw e;
+      }
+      return json(res, { ok: true, wheel: isDaily ? "daily" : "legendary",
+        prize: "dandelions:" + prizeAmount, prizeAmount, seedBalance: newBalance });
     }
 
     await expireEncounters();

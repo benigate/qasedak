@@ -159,7 +159,7 @@
     const status = $('#ambientMusicStatus');
     if (status) status.textContent = ambientMode === 'vocal'
       ? (language === 'fa' ? 'آهنگ‌های باکلام خودت به‌زودی اضافه می‌شن.' : 'Your vocal tracks will be added soon.')
-      : (language === 'fa' ? 'موسیقی مرموز بی‌کلام' : 'Mysterious instrumental ambience');
+      : (language === 'fa' ? 'Sensual Night · بی‌کلام ریتم‌دار' : 'Sensual Night · Rhythmic instrumental');
   }
   function selectAmbientMode(mode) {
     ambientMode = mode === 'vocal' ? 'vocal' : 'instrumental';
@@ -201,7 +201,7 @@
           return oscillator;
         });
 
-        const beatSeconds = 60 / 112;
+        const beatSeconds = 60 / 92;
         let beat = 0;
         const chords = [
           [110.00, 164.81, 220.00],
@@ -216,7 +216,7 @@
           osc.frequency.setValueAtTime(115, time);
           osc.frequency.exponentialRampToValueAtTime(43, time + 0.14);
           gain.gain.setValueAtTime(0.0001, time);
-          gain.gain.exponentialRampToValueAtTime(0.34, time + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.22, time + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.20);
           osc.connect(gain); gain.connect(ambientMaster);
           osc.start(time); osc.stop(time + 0.23);
@@ -243,8 +243,8 @@
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(frequency / 2, time);
           gain.gain.setValueAtTime(0.0001, time);
-          gain.gain.exponentialRampToValueAtTime(0.12, time + 0.018);
-          gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.30);
+          gain.gain.exponentialRampToValueAtTime(0.085, time + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.38);
           osc.connect(gain); gain.connect(ambientMaster);
           osc.start(time); osc.stop(time + 0.32);
         };
@@ -255,11 +255,12 @@
           if (beat % 4 === 0) {
             ambientVoices.forEach((voice, index) => voice.frequency.setTargetAtTime(chord[index], now, 0.35));
           }
-          playKick(now);
-          if (beat % 4 === 1 || beat % 4 === 3) playNoise(now, 0.16, 0.075, 1600);
-          playNoise(now, 0.035, 0.022, 6500);
-          playBass(now, chord[0]);
-          if (beat % 4 === 2) playNoise(now, 0.045, 0.035, 5000);
+          if (beat % 2 === 0) playKick(now);
+          // Soft, syncopated lounge percussion: warm backbeat, brushed shaker and gentle rim accents.
+          if (beat % 4 === 2) playNoise(now, 0.13, 0.042, 1800);
+          if (beat % 4 === 1 || beat % 4 === 3) playNoise(now, 0.045, 0.012, 7200);
+          if (beat % 4 === 0 || beat % 4 === 3) playBass(now, chord[0]);
+          if (beat % 4 === 2) playNoise(now, 0.055, 0.018, 4200);
           beat++;
         };
         tick();

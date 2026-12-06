@@ -32,6 +32,16 @@ const SACRIFICE_HOURS = 24;
 const json = (res, data, status = 200) => res.json(data, status);
 const pairKey = (a, b) => [a, b].sort().join(":");
 const now = () => new Date();
+const ageFromBirthDate = (value) => {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value || ""))) return null;
+  const [year, month, day] = String(value).split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  const today = new Date();
+  let age = today.getUTCFullYear() - year;
+  if (today.getUTCMonth() < month - 1 || (today.getUTCMonth() === month - 1 && today.getUTCDate() < day)) age--;
+  return age;
+};
 const addHours = (date, hours) => new Date(date.getTime() + hours * 3600000).toISOString();
 const isCompatible = (a, b) => {
   const ap = a || {};
@@ -88,6 +98,34 @@ export default async ({ req, res, error }) => {
       const session = await response.json();
       if (!session || typeof session !== "object") return json(res, { error: "پاسخ سرویس ورود قابل خواندن نبود." }, 502);
       return json(res, { email: appUser.email });
+    }
+
+    if (action === "register") {
+      const displayName = String(body.displayName || "").trim().slice(0, 80);
+      const username = String(body.username || "").trim().toLowerCase();
+      const email = String(body.email || "").trim().toLowerCase();
+      const password = String(body.password || "");
+      const birthDate = String(body.birthDate || "");
+      const age = ageFromBirthDate(birthDate);
+      const gender = String(body.gender || "");
+      const interestedGender = String(body.interestedGender || "");
+      if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+        || password.length < 8 || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
+        return json(res, { error: "ثبت‌نام فقط برای افراد ۱۸ سال به بالا و با اطلاعات معتبر امکان‌پذیر است." }, 400);
+      }
+      const existing = await tables.listRows({ databaseId: DATABASE_ID, tableId: USERS,
+        queries: [Query.equal("username", [username]), Query.limit(1)], total: false });
+      if (existing.rows.length) return json(res, { error: "این نام کاربری قبلاً گرفته شده است." }, 409);
+      const users = new Users(serverClient);
+      let created;
+      try {
+        created = await users.create({ userId: ID.unique(), email, password, name: displayName });
+        await users.updatePrefs({ userId: created.$id, prefs: { birthDate, age, gender, interestedGender, showBiography: true } });
+      } catch (e) {
+        if (created?.$id) { try { await users.delete({ userId: created.$id }); } catch {} }
+        throw e;
+      }
+      return json(res, { ok: true });
     }
 
     if (!jwt) return json(res, { error: "Authentication required." }, 401);

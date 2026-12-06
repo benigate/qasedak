@@ -83,7 +83,7 @@
         biography: ''
       },
       permissions: [
-        Permission.read(Role.users()),
+        Permission.read(Role.user(user.$id)),
         Permission.update(Role.user(user.$id)),
         Permission.delete(Role.user(user.$id))
       ]
@@ -207,10 +207,6 @@
     const button = $('#saveProfileButton');
     button.disabled = true;
     try {
-      if (username !== currentProfile.username) {
-        const duplicate = await tables.listRows({ databaseId: DATABASE_ID, tableId: USERS_TABLE, queries: [Query.equal('username', [username]), Query.limit(1)] });
-        if (duplicate.rows.some(row => row.$id !== currentProfile.$id)) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
-      }
       await account.updateName({ name: displayName });
       await account.updatePrefs({ ...currentPrefs, birthDate, age, gender, interestedGender, showBiography: currentPrefs.showBiography !== false });
       await tables.updateRow({ databaseId: DATABASE_ID, tableId: USERS_TABLE, rowId: currentProfile.$id, data: { displayName, username, biography } });
@@ -270,21 +266,15 @@
     const gender = $('#genderInput').value;
     const interestedGender = $('#interestInput').value;
     const adultDeclaration = $('#adultDeclaration').checked;
-    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !email || password.length < 8 || !birthDate || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender || !adultDeclaration) {
+    if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !email || password.length < 12 || !birthDate || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender || !adultDeclaration || $("#signupWebsite").value.trim()) {
       setNotice('#authNotice', language === 'fa' ? 'همهٔ فیلدها را کامل کن و تأیید کن که ۱۸ سال یا بیشتر داری.' : 'Complete all fields and confirm that you are at least 18 years old.', true);
       return;
     }
     try {
       setNotice('#authNotice', language === 'fa' ? 'در حال ساخت حساب...' : 'Creating account...');
-      const existing = await tables.listRows({
-        databaseId: DATABASE_ID,
-        tableId: USERS_TABLE,
-        queries: [Query.equal('username', [username]), Query.limit(1)]
-      });
-      if (existing.rows.length) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
       const registration = await functions.createExecution({
         functionId: 'qasedak-core',
-        body: JSON.stringify({ action: 'register', displayName, username, email, password, birthDate, gender, interestedGender, adultDeclaration }),
+        body: JSON.stringify({ action: 'register', displayName, username, email, password, birthDate, gender, interestedGender, adultDeclaration, website: $('#signupWebsite').value }),
         async: false,
         headers: { 'content-type': 'application/json' }
       });

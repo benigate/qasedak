@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v22-video-button';
+const CACHE = 'qasedak-v23-security-hardening';
 const FILES = [
   './',
   './index.html',

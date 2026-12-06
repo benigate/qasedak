@@ -1363,6 +1363,8 @@
   $('#birthdayWheelSpinButton').addEventListener('click', () => spinQasedakWheel('spinBirthdayLegendaryWheel', '#birthdayWheelSpinButton'));
   $('#chatSendButton').addEventListener('click', sendConnectedMessage);
   $('#chatMediaButton').addEventListener('click', () => $('#chatMediaInput').click());
+  $('#chatVideoButton').addEventListener('click', () => $('#chatVideoInput').click());
+  $('#chatVideoInput').addEventListener('change', chooseChatFiles);
   $('#chatMediaInput').addEventListener('change', chooseChatFiles);
   $('#chatMusicButton').addEventListener('click', () => $('#chatMusicInput').click());
   $('#chatMusicInput').addEventListener('change', chooseChatFiles);

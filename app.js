@@ -295,7 +295,6 @@
     else if (ambientMode === 'instrumental') startAmbientMusic();
     updateAmbientButton();
   }
-  $('#ambientMusicToggle')?.addEventListener('click', toggleAmbientMusic);
   $('#ambientModeInstrumental')?.addEventListener('click', () => selectAmbientMode('instrumental'));
   $('#ambientModeVocal')?.addEventListener('click', () => selectAmbientMode('vocal'));
   window.addEventListener('pointerdown', (event) => {

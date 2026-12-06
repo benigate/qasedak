@@ -25,17 +25,6 @@
   let knownConnections = [];
   let activeConnectionId = '';
   let cachedMessages = [];
-  let wheelRotation = 0;
-  const fortunes = [
-    'امروز به چیزی که آرامشت را می‌سازد فرصت بده.',
-    'یک شروع کوچک می‌تواند مسیر تازه‌ای باز کند.',
-    'رازهای خوب برای دل‌های صبور آشکار می‌شوند.',
-    'شجاعت همیشه بلند و پرصدا نیست؛ گاهی فقط ادامه دادن است.',
-    'امروز نشانه‌ای کوچک را جدی بگیر.',
-    'رویاها با قدم‌های کوچک به جهان نزدیک می‌شوند.',
-    'نور گاهی از همان جایی می‌آید که انتظارش را نداری.',
-    'برای یک اتفاق خوب، جا باز کن.'
-  ];
 
   function setNotice(selector, message, isError = false) {
     const element = $(selector);
@@ -421,34 +410,6 @@
     try { payload = JSON.parse(execution.responseBody || '{}'); } catch {}
     if (execution.statusCode < 200 || execution.statusCode >= 300 || payload.error) throw new Error(payload.error || ('Core service returned HTTP ' + execution.statusCode));
     return payload;
-  }
-
-  async function runDandelionDiagnostics() {
-    const button = $('#diagnosticsButton');
-    button.disabled = true;
-    setNotice('#diagnosticsNotice', language === 'fa' ? 'در حال بررسی صف و تنظیمات؛ هیچ بذری مصرف نمی‌شود...' : 'Checking the queue and preferences; no seeds will be used...');
-    try {
-      const result = await callCore('diagnostics');
-      const p = result.profile || {};
-      const message = language === 'fa'
-        ? 'بررسی کامل شد؛ موجودی: ' + result.walletBalance
-          + ' · قاصدک‌های خودت: ' + result.ownDandelions.length
-          + ' (' + Object.entries(result.ownDandelions.reduce((counts, item) => {
-              counts[item.status || 'نامشخص'] = (counts[item.status || 'نامشخص'] || 0) + 1;
-              return counts;
-            }, {})).map(([status, count]) => status + ': ' + count).join('، ') + ')'
-          + ' · قاصدک‌های دیگران در صف: ' + result.travelingQueueCount
-          + ' · گزینه‌های سازگار: ' + result.compatibleCandidates
-          + ' · پروفایل ناقص: ' + result.candidatesMissingPreferences
-          + ' · مسدود: ' + result.excludedByBlock
-          + ' · برخورد قبلی: ' + result.excludedByPreviousEncounter
-          + ' · ترجیح تو: ' + (p.gender || 'نامشخص') + ' / ' + (p.interestedGender || 'نامشخص')
-        : 'Done; balance: ' + result.walletBalance + ', your dandelions: ' + result.ownDandelions.length
-          + ', others in queue: ' + result.travelingQueueCount + ', compatible: ' + result.compatibleCandidates;
-      setNotice('#diagnosticsNotice', message);
-    } catch (e) {
-      setNotice('#diagnosticsNotice', explainError(e), true);
-    } finally { button.disabled = false; }
   }
 
   async function releaseDandelion() {
@@ -1309,7 +1270,6 @@
   $('#bioInput').addEventListener('input', updateBioCount);
   $('#saveProfileButton').addEventListener('click', saveProfile);
   $('#releaseButton').addEventListener('click', releaseDandelion);
-  $('#diagnosticsButton').addEventListener('click', runDandelionDiagnostics);
   $('#chatSendButton').addEventListener('click', sendConnectedMessage);
   $('#chatMediaButton').addEventListener('click', () => $('#chatMediaInput').click());
   $('#chatMediaInput').addEventListener('change', chooseChatFiles);
@@ -1328,13 +1288,7 @@
   });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') $('#chatProfileModal').classList.add('hidden'); });
   $('#chatInput').addEventListener('input', (event) => { $('#chatCharCount').textContent = event.target.value.length; });
-  $('#spinButton').addEventListener('click', () => {
-    const wheel = $('#fortuneWheel');
-    const index = Math.floor(Math.random() * fortunes.length);
-    wheelRotation += 1440 + (index * 45) + (Math.random() * 20 - 10);
-    wheel.style.transform = 'rotate(' + wheelRotation + 'deg)';
-    $('#wheelResult').textContent = language === 'fa' ? 'پیام امروزت: ' + fortunes[index] : 'Your message: ' + fortunes[index];
-  });
+
 
   applyLanguage();
   updateAccountUI();

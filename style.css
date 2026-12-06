@@ -673,3 +673,13 @@ button.profile-menu-card{cursor:pointer}
 .ambient-music-toggle{border-color:#bca36b88!important;color:#f0d9a2!important;background:linear-gradient(135deg,#182b2a,#241d32)!important;white-space:nowrap;font-size:11px;box-shadow:0 0 16px #bca36b18}
 .ambient-music-toggle[aria-pressed="false"]{opacity:.78}
 @media(max-width:420px){.ambient-music-toggle{padding:7px 9px;font-size:10px}}
+
+
+/* Two-mode background music selector */
+.ambient-music-controls{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;max-width:100%}
+.ambient-mode-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid #bca36b66;border-radius:999px;background:#101b20}
+.ambient-mode-button{border:1px solid transparent;border-radius:999px;padding:7px 10px;background:transparent;color:#c5c7bd;font:inherit;font-size:11px;white-space:nowrap;cursor:pointer}
+.ambient-mode-button[aria-pressed="true"]{border-color:#d6bd7b99;background:linear-gradient(135deg,#59482c,#263d37);color:#fff0c4;box-shadow:0 0 12px #c9a65a22}
+.ambient-music-status{flex-basis:100%;text-align:center;color:#aeb9ad;font-size:10px;line-height:1.5}
+.ambient-music-toggle{cursor:pointer}
+@media(max-width:560px){.top-actions{gap:7px}.ambient-music-controls{gap:5px}.ambient-mode-button{padding:6px 8px;font-size:10px}.ambient-music-toggle{padding:6px 8px!important}}

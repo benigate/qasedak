@@ -470,13 +470,26 @@
     }
   }
 
+  function animatePrizeWheel(selector, amount, prizes) {
+    const wheel = $(selector);
+    const index = prizes.indexOf(Number(amount));
+    if (!wheel || index < 0) return;
+    const centerAngles = [60, 180, 300];
+    const target = 360 * 6 + (360 - centerAngles[index]);
+    wheel.style.transition = 'none';
+    wheel.style.transform = 'rotate(0deg)';
+    void wheel.offsetWidth;
+    wheel.style.transition = 'transform 4.8s cubic-bezier(.12,.72,.08,1)';
+    wheel.style.transform = 'rotate(' + target + 'deg)';
+  }
+
   async function spinQasedakWheel(action, buttonSelector) {
     const button = $(buttonSelector);
     button.disabled = true;
     setNotice('#wheelNotice', language === 'fa' ? 'در حال ثبت چرخش...' : 'Recording your spin...');
     try {
       const result = await callCore(action);
-      const amount = result.prizeAmount || Number(String(result.prize || '').split(':')[1]) || 0;
+      const amount = result.prizeAmount || Number(String(result.prize || '').split(':')[1]) || 0;\n      if (action === 'spinDailyWheel') animatePrizeWheel('#dailyPrizeWheel', amount, [1, 2, 3]);\n      if (action === 'spinBirthdayLegendaryWheel') animatePrizeWheel('#birthdayPrizeWheel', amount, [5, 10, 20]);
       const message = language === 'fa'
         ? (result.alreadyUsed ? 'این فرصت قبلاً استفاده شده است. جایزهٔ ثبت‌شده: ' : 'تبریک! ') + amount + ' قاصدک' + (result.alreadyUsed ? '' : ' به موجودی‌ات اضافه شد.')
         : (result.alreadyUsed ? 'This opportunity was already used. Recorded prize: ' : 'Congratulations! ') + amount + ' dandelions' + (result.alreadyUsed ? '' : ' added to your balance.');

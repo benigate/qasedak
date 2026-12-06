@@ -714,3 +714,9 @@ button.profile-menu-card{cursor:pointer}
 #ambientMusicControls .ambient-mode-switch{display:flex!important;gap:4px!important}
 #ambientMusicControls .ambient-music-status{display:block!important;max-width:100%!important;text-align:right!important}
 @media(max-width:560px){#ambientMusicControls.ambient-music-controls{right:10px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;padding:8px!important}}
+
+
+/* Keep the floating music panel at the upper-right, safely inside the viewport. */
+#ambientMusicControls.ambient-music-controls{top:calc(env(safe-area-inset-top) + 74px)!important;right:max(10px,env(safe-area-inset-right))!important;bottom:auto!important;left:auto!important;max-width:calc(100vw - 20px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - 100px)!important;overflow-y:auto!important;}
+@media(max-width:560px){#ambientMusicControls.ambient-music-controls{top:calc(env(safe-area-inset-top) + 72px)!important;right:8px!important;max-width:calc(100vw - 16px)!important;padding:8px!important}}
+@media(max-height:480px){#ambientMusicControls.ambient-music-controls{top:calc(env(safe-area-inset-top) + 68px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - 78px)!important}}

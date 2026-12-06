@@ -493,3 +493,7 @@ button.profile-menu-card{cursor:pointer}
 .profile-background-choice:disabled{opacity:.45;filter:grayscale(.7);cursor:not-allowed}
 
 .profile-summary-avatar.frame-dawn{border:3px solid #d8c58b;box-shadow:0 0 0 2px #6f5b36,0 0 18px #d8c58b88}
+
+.collection-mission-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:13px;border:1px solid #d5b87555;border-radius:14px;background:linear-gradient(130deg,#6e542322,#20243a)}
+.collection-mission-card h3{margin:0 0 5px;font-size:13px;color:#f0d9a7}.collection-mission-card p{margin:0 0 8px;color:#b9c3bc;font-size:10px;line-height:1.7}.collection-mission-card .collection-equip-button{white-space:nowrap}
+@media(max-width:420px){.collection-mission-card{align-items:flex-start;flex-direction:column}}

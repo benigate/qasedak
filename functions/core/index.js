@@ -99,7 +99,8 @@ export default async ({ req, res, error }) => {
         new Users(serverClient).getPrefs({ userId }).catch(() => ({ showBiography: false }))
       ]);
       return { ...row, biography: prefs.showBiography === false ? "" : (row.biography || ""),
-        age: prefs.showAge === false ? null : (Number.isFinite(Number(prefs.age)) ? Number(prefs.age) : null) };
+        age: prefs.showAge === false ? null : (Number.isFinite(Number(prefs.age)) ? Number(prefs.age) : null),
+        profileBackground: ["aurora", "moon", "forest", "nebula", "dawn", "ocean"].includes(prefs.profileBackground) ? prefs.profileBackground : "aurora" };
     }
 
     async function getWallet(userId) {
@@ -360,7 +361,8 @@ export default async ({ req, res, error }) => {
         const otherId = connection.userAId === user.$id ? connection.userBId : connection.userAId;
         const p = await getVisibleProfile(otherId);
         return { connectionId: connection.$id, userId: otherId, username: p.username,
-          displayName: p.displayName, biography: p.biography || "", age: p.age ?? null };
+          displayName: p.displayName, biography: p.biography || "", age: p.age ?? null,
+          profileBackground: p.profileBackground || "aurora" };
       }));
       const pending = encounters.rows.filter(e => ["pending", "awaiting_sacrifice"].includes(e.status));
       const encounterProfiles = await Promise.all(pending.map(async e => {

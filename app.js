@@ -121,6 +121,10 @@
     if (loggedIn && currentProfile) {
       const avatarImage = $('#profileAvatarImage');
       const avatarFallback = $('#profileAvatarFallback');
+      const fallbackGlyphs = { 'avatar:starter': '✳' };
+      avatarFallback.textContent = fallbackGlyphs[currentPrefs.profileAvatarStyle] || '✳';
+      const summaryAvatar = document.querySelector('.profile-summary-avatar');
+      if (summaryAvatar) summaryAvatar.classList.toggle('frame-dawn', currentPrefs.profileFrame === 'frame:dawn');
       if (currentPrefs.avatarFileId) {
         avatarImage.src = storage.getFileView({ bucketId: MEDIA_BUCKET_ID, fileId: currentPrefs.avatarFileId }).toString();
         avatarImage.classList.remove('hidden');
@@ -1155,8 +1159,8 @@
       if (equip) equip.hidden = !isOwned;
     });
     note.textContent = language === 'fa'
-      ? 'شش پس‌زمینه پایه در موجودی امن تو ثبت شده‌اند؛ آواتارها و قاب‌های دیگر فعلاً پیش‌نمایش کاتالوگ‌اند.'
-      : 'Your six starter backgrounds are recorded in secure inventory; other avatars and frames remain catalog previews.';
+      ? 'شش پس‌زمینه، آواتار پایه و قاب سپیده‌دم در موجودی امن تو ثبت شده‌اند؛ طرح‌های ویژهٔ دیگر فعلاً پیش‌نمایش‌اند.'
+      : 'Six backgrounds, the starter avatar and Dawn frame are recorded in secure inventory; other premium designs remain previews.';
     return result;
   }
 
@@ -1172,15 +1176,23 @@
   document.querySelectorAll('[data-collection-equip]').forEach(button => {
     button.addEventListener('click', async () => {
       if (!currentUser || button.disabled) return;
-      const backgroundId = button.dataset.collectionEquip;
+      const itemId = button.dataset.inventoryItem || '';
       button.disabled = true;
       try {
-        const result = await callCore('equipBackground', { itemId: 'background:' + backgroundId });
-        currentPrefs = { ...currentPrefs, profileBackground: result.profileBackground };
-        applyProfileBackground(document.querySelector('.profile-summary-card'), result.profileBackground);
-        document.querySelectorAll('[data-profile-bg]').forEach(item =>
-          item.classList.toggle('selected', item.dataset.profileBg === result.profileBackground));
-        $('#collectionInventoryNotice').textContent = language === 'fa' ? 'پس‌زمینه از کلکسیون تجهیز شد.' : 'Background equipped from your collection.';
+        if (itemId.startsWith('background:')) {
+          const result = await callCore('equipBackground', { itemId });
+          currentPrefs = { ...currentPrefs, profileBackground: result.profileBackground };
+          applyProfileBackground(document.querySelector('.profile-summary-card'), result.profileBackground);
+          document.querySelectorAll('[data-profile-bg]').forEach(item =>
+            item.classList.toggle('selected', item.dataset.profileBg === result.profileBackground));
+          $('#collectionInventoryNotice').textContent = language === 'fa' ? 'پس‌زمینه از کلکسیون تجهیز شد.' : 'Background equipped from your collection.';
+        } else {
+          const result = await callCore('equipCosmetic', { itemId });
+          if (result.itemType === 'avatar') currentPrefs = { ...currentPrefs, profileAvatarStyle: itemId };
+          if (result.itemType === 'frame') currentPrefs = { ...currentPrefs, profileFrame: itemId };
+          updateAccountUI();
+          $('#collectionInventoryNotice').textContent = language === 'fa' ? 'آیتم از کلکسیون تجهیز شد.' : 'Collection item equipped.';
+        }
       } catch (error) {
         $('#collectionInventoryNotice').textContent = explainError(error);
       } finally { button.disabled = false; }

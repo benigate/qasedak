@@ -667,3 +667,9 @@ button.profile-menu-card{cursor:pointer}
 /* Cloudflare Turnstile registration challenge */
 .turnstile-widget{display:flex;justify-content:center;align-items:center;min-height:66px;margin:14px auto 4px;max-width:100%;overflow:hidden}
 .turnstile-note{text-align:center;margin:4px 0 12px;font-size:12px}
+
+
+/* Qasedak's original continuous ambient soundtrack control */
+.ambient-music-toggle{border-color:#bca36b88!important;color:#f0d9a2!important;background:linear-gradient(135deg,#182b2a,#241d32)!important;white-space:nowrap;font-size:11px;box-shadow:0 0 16px #bca36b18}
+.ambient-music-toggle[aria-pressed="false"]{opacity:.78}
+@media(max-width:420px){.ambient-music-toggle{padding:7px 9px;font-size:10px}}

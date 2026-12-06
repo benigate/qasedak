@@ -497,3 +497,22 @@ button.profile-menu-card{cursor:pointer}
 .collection-mission-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:13px;border:1px solid #d5b87555;border-radius:14px;background:linear-gradient(130deg,#6e542322,#20243a)}
 .collection-mission-card h3{margin:0 0 5px;font-size:13px;color:#f0d9a7}.collection-mission-card p{margin:0 0 8px;color:#b9c3bc;font-size:10px;line-height:1.7}.collection-mission-card .collection-equip-button{white-space:nowrap}
 @media(max-width:420px){.collection-mission-card{align-items:flex-start;flex-direction:column}}
+
+
+/* Real prize wheels */
+.wheel-card{margin:22px 0;padding:20px 16px;border:1px solid #b89a5b55;border-radius:22px;background:linear-gradient(155deg,#1d3028,#111d18 72%);text-align:center;box-shadow:0 14px 36px #0005}
+.wheel-card h3{margin:0 0 6px;color:var(--gold);font-size:19px}
+.wheel-card>p{margin:6px 0 12px;color:var(--muted)}
+.wheel-wrap{position:relative;width:min(82vw,340px);aspect-ratio:1;margin:24px auto 18px;padding:10px}
+.fortune-wheel{position:relative;width:100%;height:100%;overflow:hidden;border:9px solid #d5bd7d;border-radius:50%;background:conic-gradient(from -60deg,#315b48 0deg 120deg,#a17b3d 120deg 240deg,#263d55 240deg 360deg);box-shadow:0 0 0 4px #4d3e25,0 12px 30px #0009;transition:transform 4.8s cubic-bezier(.12,.72,.08,1);will-change:transform}
+.fortune-wheel span{position:absolute;left:50%;top:50%;width:43%;height:32px;margin-left:-21.5%;margin-top:-16px;display:grid;place-items:center;color:#fff7df;font-size:clamp(12px,3.2vw,16px);font-weight:800;text-shadow:0 2px 4px #000;transform-origin:50% 50%}
+.fortune-wheel span:nth-child(1){transform:translateY(-76px) rotate(0deg)}
+.fortune-wheel span:nth-child(2){transform:rotate(120deg) translateY(-76px) rotate(-120deg)}
+.fortune-wheel span:nth-child(3){transform:rotate(240deg) translateY(-76px) rotate(-240deg)}
+.legendary-wheel{background:conic-gradient(from -60deg,#594078 0deg 120deg,#9a633c 120deg 240deg,#315b68 240deg 360deg)}
+.wheel-pointer{position:absolute;z-index:4;top:-2px;left:50%;transform:translateX(-50%);color:#ffe49a;font-size:34px;line-height:1;text-shadow:0 3px 6px #000}
+.wheel-hub{position:absolute;z-index:3;left:50%;top:50%;width:54px;height:54px;display:grid;place-items:center;transform:translate(-50%,-50%);border:5px solid #e4cf98;border-radius:50%;background:radial-gradient(circle,#6e5932,#17251f 75%);color:#ffe8a7;font-size:22px;box-shadow:0 3px 12px #0009;pointer-events:none}
+.wheel-card small{display:block;min-height:24px;margin:8px 0;color:#e3ce9c}
+.wheel-card button{min-width:min(100%,260px)}
+.wheel-card button:disabled{opacity:.55}
+@media(max-width:420px){.wheel-wrap{width:min(86vw,310px)}.fortune-wheel span:nth-child(1){transform:translateY(-68px)}.fortune-wheel span:nth-child(2){transform:rotate(120deg) translateY(-68px) rotate(-120deg)}.fortune-wheel span:nth-child(3){transform:rotate(240deg) translateY(-68px) rotate(-240deg)}}

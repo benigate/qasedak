@@ -489,7 +489,8 @@
     setNotice('#wheelNotice', language === 'fa' ? 'در حال ثبت چرخش...' : 'Recording your spin...');
     try {
       const result = await callCore(action);
-      const amount = result.prizeAmount || Number(String(result.prize || '').split(':')[1]) || 0;\n      if (action === 'spinDailyWheel') animatePrizeWheel('#dailyPrizeWheel', amount, [1, 2, 3]);\n      if (action === 'spinBirthdayLegendaryWheel') animatePrizeWheel('#birthdayPrizeWheel', amount, [5, 10, 20]);
+      const amount = result.prizeAmount || Number(String(result.prize || '').split(':')[1]) || 0;
+      if (action === 'spinDailyWheel') animatePrizeWheel('#dailyPrizeWheel', amount, [1, 2, 3]);\n      if (action === 'spinBirthdayLegendaryWheel') animatePrizeWheel('#birthdayPrizeWheel', amount, [5, 10, 20]);
       const message = language === 'fa'
         ? (result.alreadyUsed ? 'این فرصت قبلاً استفاده شده است. جایزهٔ ثبت‌شده: ' : 'تبریک! ') + amount + ' قاصدک' + (result.alreadyUsed ? '' : ' به موجودی‌ات اضافه شد.')
         : (result.alreadyUsed ? 'This opportunity was already used. Recorded prize: ' : 'Congratulations! ') + amount + ' dandelions' + (result.alreadyUsed ? '' : ' added to your balance.');

@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v18-chat-profile-cache';
+const CACHE = 'qasedak-v19-session-avatar-fix';
 const FILES = [
   './',
   './index.html',

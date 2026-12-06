@@ -145,8 +145,8 @@
     const button = $('#ambientMusicToggle');
     if (button) {
       button.textContent = ambientMuted
-        ? (language === 'fa' ? '🔇 قطع صدا' : '🔇 Muted')
-        : (language === 'fa' ? '🔊 صدا روشن' : '🔊 Sound on');
+        ? (language === 'fa' ? '🔊 صدا' : '🔊 Sound')
+        : (language === 'fa' ? '🔇 میوت' : '🔇 Mute');
       button.setAttribute('aria-pressed', String(!ambientMuted));
       button.title = ambientMuted
         ? (language === 'fa' ? 'روشن کردن صدای موسیقی' : 'Turn music on')
@@ -156,10 +156,6 @@
     const vocal = $('#ambientModeVocal');
     if (instrumental) instrumental.setAttribute('aria-pressed', String(ambientMode === 'instrumental'));
     if (vocal) vocal.setAttribute('aria-pressed', String(ambientMode === 'vocal'));
-    const status = $('#ambientMusicStatus');
-    if (status) status.textContent = ambientMode === 'vocal'
-      ? (language === 'fa' ? 'آهنگ‌های باکلام خودت به‌زودی اضافه می‌شن.' : 'Your vocal tracks will be added soon.')
-      : (language === 'fa' ? 'Sensual Night · بی‌کلام ریتم‌دار' : 'Sensual Night · Rhythmic instrumental');
   }
   function selectAmbientMode(mode) {
     ambientMode = mode === 'vocal' ? 'vocal' : 'instrumental';

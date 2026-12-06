@@ -436,3 +436,29 @@ button.profile-menu-card{cursor:pointer}
 .pro-cosmos{background:radial-gradient(ellipse at 25% 28%,#e4a4ff99,transparent 25%),radial-gradient(ellipse at 78% 72%,#4b7edb99,transparent 35%),linear-gradient(145deg,#080d24,#24194c 58%,#071b2a)}
 .pro-heaven{background:radial-gradient(ellipse at 55% 8%,#fff0c899,transparent 25%),linear-gradient(145deg,#466e83,#b2a4a1 48%,#496b73)}
 .pro-shadow{background:radial-gradient(ellipse at 80% 10%,#b5484d77,transparent 28%),linear-gradient(145deg,#100f1a,#40232d 54%,#100e17)}
+
+
+/* Ronaldo vs Buffon collectible preview — artwork placeholder until final image is available */
+.pro-ronaldo{
+  background:
+    radial-gradient(circle at 78% 24%,#f4e3b2 0 3%,transparent 3.6%),
+    radial-gradient(ellipse at 75% 30%,#e8e1c455 0 12%,transparent 13%),
+    radial-gradient(ellipse at 24% 32%,#e9edf0aa 0 10%,transparent 11%),
+    linear-gradient(160deg,transparent 42%,#e7d8b333 43% 44%,transparent 45%),
+    repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 17px),
+    linear-gradient(135deg,#102b36 0%,#315f60 34%,#9a7849 62%,#151b2d 100%);
+}
+.pro-ronaldo::before{
+  content:"CR7  ×  G.B.";
+  position:absolute;
+  inset:18% 0 auto;
+  z-index:0;
+  color:#fff2cf;
+  font-family:Georgia,serif;
+  font-size:clamp(23px,7vw,34px);
+  font-weight:900;
+  letter-spacing:1px;
+  text-align:center;
+  text-shadow:0 3px 14px #000d,0 0 24px #f4d28a88;
+}
+.pro-ronaldo::after{content:"⚽";top:48%;inset-inline-end:12%;font-size:23px;text-shadow:0 0 16px #fff2c9}

@@ -25,6 +25,7 @@
   let knownConnections = [];
   let activeConnectionId = '';
   let cachedMessages = [];
+  let profileAccessMigrationAttempted = false;
 
   function setNotice(selector, message, isError = false) {
     const element = $(selector);
@@ -511,6 +512,10 @@
     if (!currentUser) { $('#releaseBalance').textContent = language === 'fa' ? 'برای دیدن موجودی وارد حساب شو.' : 'Sign in to see your balance.'; return; }
     if (!currentUser.emailVerification) { $('#releaseBalance').textContent = language === 'fa' ? 'برای دیدن موجودی، ایمیلت را تأیید کن.' : 'Verify your email to see your balance.'; return; }
     try {
+      if (!profileAccessMigrationAttempted) {
+        profileAccessMigrationAttempted = true;
+        try { await callCore('secureProfileRows'); } catch (migrationError) { console.warn('Profile access migration pending:', migrationError); }
+      }
       const state = await callCore('state');
       $('#seedCount').textContent = String(state.seedBalance);
       if ($('#profileHubBalance')) $('#profileHubBalance').textContent = String(state.seedBalance);

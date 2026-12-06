@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261206-30">
+  <link rel="stylesheet" href="style.css?v=20261206-31">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -278,10 +278,15 @@
         <p data-fa="هر روز یک بار رایگان؛ جایزه‌های معمولی و کاربردی" data-en="One free spin every day; useful standard rewards">هر روز یک بار رایگان؛ جایزه‌های معمولی و کاربردی</p>
         <div class="wheel-wrap">
           <div class="wheel-pointer" aria-hidden="true">▼</div>
-          <div id="dailyPrizeWheel" class="fortune-wheel" role="img" aria-label="گردونه روزانه با قاصدک، آواتار، پس‌زمینه و سهمیه رسانه">
-            <span>۱ قاصدک</span><span>۲ قاصدک</span><span>۳ قاصدک</span><span>آواتار</span><span>پس‌زمینه</span><span>موسیقی +۱</span><span>عکس +۱</span><span>وویس +۱</span>
+          <div id="dailyPrizeWheel" class="fortune-wheel daily-wheel-nine" role="img" aria-label="گردونه روزانه با قاصدک، آواتار، پس‌زمینه و سهمیه رسانه">
+            <span>۱ قاصدک</span><span>۲ قاصدک</span><span>۳ قاصدک</span><span>آواتار</span><span>پس‌زمینه</span><span>موزیک +۱</span><span>عکس +۱</span><span>وویس +۱</span><span>بدون جایزه</span>
           </div>
           <div class="wheel-hub" aria-hidden="true">✳</div>
+        </div>
+        <div class="wheel-prize-rows" aria-label="جایزه‌های گردونه روزانه">
+          <div data-fa="۱ قاصدک" data-en="1 dandelion">۱ قاصدک</div><div data-fa="۲ قاصدک" data-en="2 dandelions">۲ قاصدک</div><div data-fa="۳ قاصدک" data-en="3 dandelions">۳ قاصدک</div>
+          <div data-fa="آواتار معمولی" data-en="Standard avatar">آواتار معمولی</div><div data-fa="پس‌زمینه معمولی" data-en="Standard background">پس‌زمینه معمولی</div><div data-fa="۱ ارسال موسیقی اضافه" data-en="1 extra music upload">۱ ارسال موسیقی اضافه</div>
+          <div data-fa="۱ ارسال عکس اضافه" data-en="1 extra photo upload">۱ ارسال عکس اضافه</div><div data-fa="۱ ارسال وویس اضافه" data-en="1 extra voice upload">۱ ارسال وویس اضافه</div><div class="no-prize-row" data-fa="وای! چیزی برنده نشدی" data-en="Oops! No prize this time">وای! چیزی برنده نشدی</div>
         </div>
         <small id="dailyWheelStatus" data-fa="در حال بررسی..." data-en="Checking...">در حال بررسی...</small>
         <button id="dailyWheelSpinButton" class="primary" type="button" data-fa="چرخاندن گردونهٔ روزانه" data-en="Spin daily wheel" disabled>چرخاندن گردونهٔ روزانه</button>
@@ -292,9 +297,14 @@
         <div class="wheel-wrap">
           <div class="wheel-pointer" aria-hidden="true">▼</div>
           <div id="birthdayPrizeWheel" class="fortune-wheel legendary-wheel legendary-wheel-ten" role="img" aria-label="گردونه افسانه‌ای با قاصدک، آواتار، پس‌زمینه و اعتبار رسانه">
-            <span>۵ ✧</span><span>۱۰ ✧</span><span>۲۰ ✧</span><span>آواتار</span><span>پس‌زمینه</span><span>۱۰ موزیک</span><span>۱۰ عکس</span><span>۱۰ وویس</span><span>۵ فیلم</span>
+            <span>۵ قاصدک</span><span>۱۰ قاصدک</span><span>۲۰ قاصدک</span><span>آواتار</span><span>پس‌زمینه</span><span>۱۰ موزیک</span><span>۱۰ عکس</span><span>۱۰ وویس</span><span>۵ فیلم</span>
           </div>
           <div class="wheel-hub" aria-hidden="true">♛</div>
+        </div>
+        <div class="wheel-prize-rows legendary-prize-rows" aria-label="جایزه‌های گردونه افسانه‌ای">
+          <div data-fa="۵ قاصدک" data-en="5 dandelions">۵ قاصدک</div><div data-fa="۱۰ قاصدک" data-en="10 dandelions">۱۰ قاصدک</div><div data-fa="۲۰ قاصدک" data-en="20 dandelions">۲۰ قاصدک</div>
+          <div data-fa="آواتار افسانه‌ای" data-en="Legendary avatar">آواتار افسانه‌ای</div><div data-fa="پس‌زمینه افسانه‌ای" data-en="Legendary background">پس‌زمینه افسانه‌ای</div><div data-fa="۱۰ اعتبار موسیقی" data-en="10 music credits">۱۰ اعتبار موسیقی</div>
+          <div data-fa="۱۰ اعتبار عکس" data-en="10 photo credits">۱۰ اعتبار عکس</div><div data-fa="۱۰ اعتبار وویس" data-en="10 voice credits">۱۰ اعتبار وویس</div><div data-fa="۵ اعتبار فیلم" data-en="5 video credits">۵ اعتبار فیلم</div>
         </div>
         <p><strong data-fa="هدیهٔ تولد:" data-en="Birthday gift:">هدیهٔ تولد:</strong> <span data-fa="یک چرخش رایگان در روز تولد، مستقل از گردونهٔ روزانه." data-en="One free spin on your birthday, separate from the daily wheel.">یک چرخش رایگان در روز تولد، مستقل از گردونهٔ روزانه.</span></p>
         <small id="birthdayWheelStatus" data-fa="در حال بررسی..." data-en="Checking...">در حال بررسی...</small>
@@ -357,6 +367,6 @@
   </nav>
   <div id="avatarLightbox" class="avatar-lightbox hidden" role="dialog" aria-modal="true" aria-label="Profile photo"><button id="avatarLightboxClose" class="avatar-lightbox-close" type="button" aria-label="Close">×</button><img id="avatarLightboxImage" alt="Profile photo" draggable="false"><div class="avatar-lightbox-controls" role="group" aria-label="Photo zoom controls"><button id="avatarZoomOut" type="button" aria-label="Zoom out">−</button><button id="avatarZoomReset" type="button" aria-label="Reset zoom">۱×</button><button id="avatarZoomIn" type="button" aria-label="Zoom in">+</button></div></div>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261206-50"></script>
+  <script src="app.js?v=20261206-51"></script>
 </body>
 </html>

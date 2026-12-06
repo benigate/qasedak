@@ -12,13 +12,13 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; connect-src 'self' https://fra.cloud.appwrite.io wss://fra.cloud.appwrite.io https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data: blob: https://fra.cloud.appwrite.io; media-src 'self' blob: https://fra.cloud.appwrite.io; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261206-35">
+  <link rel="stylesheet" href="style.css?v=20261206-36">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="قاصدک">✳ <span>قاصدک</span></a>
-    <div class="top-actions"><button id="ambientMusicToggle" class="language ambient-music-toggle" type="button" aria-pressed="true">♫ موسیقی قاصدک</button><button id="accountButton" class="language" type="button">حساب کاربری</button><button id="languageButton" class="language" type="button" aria-label="Change language">فارسی / EN</button></div>
+    <div class="top-actions"><div class="ambient-music-controls" aria-label="Music settings"><div class="ambient-mode-switch"><button id="ambientModeInstrumental" class="ambient-mode-button" type="button" aria-pressed="true">🎼 بی‌کلام</button><button id="ambientModeVocal" class="ambient-mode-button" type="button" aria-pressed="false">🎤 باکلام</button></div><button id="ambientMusicToggle" class="language ambient-music-toggle" type="button" aria-pressed="true">🔊 صدا روشن</button><span id="ambientMusicStatus" class="ambient-music-status" aria-live="polite">موسیقی مرموز بی‌کلام</span></div><button id="accountButton" class="language" type="button">حساب کاربری</button><button id="languageButton" class="language" type="button" aria-label="Change language">فارسی / EN</button></div>
   </header>
   <main>
     <section id="homeView" class="view active">
@@ -373,7 +373,7 @@
   </nav>
   <div id="avatarLightbox" class="avatar-lightbox hidden" role="dialog" aria-modal="true" aria-label="Profile photo"><button id="avatarLightboxClose" class="avatar-lightbox-close" type="button" aria-label="Close">×</button><img id="avatarLightboxImage" alt="Profile photo" draggable="false"><div class="avatar-lightbox-controls" role="group" aria-label="Photo zoom controls"><button id="avatarZoomOut" type="button" aria-label="Zoom out">−</button><button id="avatarZoomReset" type="button" aria-label="Reset zoom">۱×</button><button id="avatarZoomIn" type="button" aria-label="Zoom in">+</button></div></div>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261206-56"></script>
+  <script src="app.js?v=20261206-57"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=qasedakTurnstileReady&amp;render=explicit" async defer></script>
 </body>
 </html>

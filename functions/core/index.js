@@ -407,22 +407,45 @@ export default async ({ req, res, error }) => {
       if (!connections.rows.length) return json(res, { error: "Complete your first connection before claiming this reward." }, 409);
       if (existing.rows.length) return json(res, { ok: true, alreadyClaimed: true, itemId: "frame:ancient" });
       const reward = COSMETIC_CATALOG["frame:ancient"];
-      try {
-        await runTransaction([
-          { kind: "create", databaseId: DATABASE_ID, tableId: REWARD_CLAIMS, rowId: ID.unique(),
-            data: { userId: user.$id, rewardKey: "mission:first_connection", itemId: "frame:ancient", source: "mission", status: "claimed" }, permissions: [] },
-          { kind: "create", databaseId: DATABASE_ID, tableId: INVENTORY, rowId: ID.unique(),
-            data: { userId: user.$id, itemId: "frame:ancient", itemType: reward.itemType,
-              itemName: reward.itemName, source: "mission:first_connection", status: "owned" }, permissions: [] }
-        ]);
-      } catch (e) {
-        if (e?.code !== 409) throw e;
-        const afterConflict = await tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
-          queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", ["mission:first_connection"]), Query.limit(1)], total: false });
-        if (!afterConflict.rows.length) throw e;
-        return json(res, { ok: true, alreadyClaimed: true, itemId: "frame:ancient" });
+      const claimQuery = [Query.equal("userId", [user.$id]),
+        Query.equal("rewardKey", ["mission:first_connection"]), Query.limit(1)];
+      let claimRows = await tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+        queries: claimQuery, total: false });
+      let alreadyClaimed = claimRows.rows.length > 0;
+      if (!alreadyClaimed) {
+        try {
+          await tables.createRow({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS, rowId: ID.unique(),
+            data: { userId: user.$id, rewardKey: "mission:first_connection", itemId: "frame:ancient",
+              source: "mission", status: "claimed" }, permissions: [] });
+        } catch (e) {
+          if (e?.code !== 409) throw e;
+          claimRows = await tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+            queries: claimQuery, total: false });
+          if (!claimRows.rows.length) throw e;
+          alreadyClaimed = true;
+        }
       }
-      return json(res, { ok: true, claimed: true, itemId: "frame:ancient", itemType: reward.itemType });
+
+      // Grant the item separately from the claim record. If the inventory write
+      // fails, a retry repairs the missing item without duplicating the claim.
+      const inventoryQuery = [Query.equal("userId", [user.$id]),
+        Query.equal("itemId", ["frame:ancient"]), Query.limit(1)];
+      let ownedRows = await tables.listRows({ databaseId: DATABASE_ID, tableId: INVENTORY,
+        queries: inventoryQuery, total: false });
+      if (!ownedRows.rows.some(row => row.status === "owned")) {
+        try {
+          await tables.createRow({ databaseId: DATABASE_ID, tableId: INVENTORY, rowId: ID.unique(),
+            data: { userId: user.$id, itemId: "frame:ancient", itemType: reward.itemType,
+              itemName: reward.itemName, source: "mission:first_connection", status: "owned" }, permissions: [] });
+        } catch (e) {
+          if (e?.code !== 409) throw e;
+          ownedRows = await tables.listRows({ databaseId: DATABASE_ID, tableId: INVENTORY,
+            queries: inventoryQuery, total: false });
+          if (!ownedRows.rows.some(row => row.status === "owned")) throw e;
+        }
+      }
+      return json(res, { ok: true, claimed: !alreadyClaimed, alreadyClaimed,
+        itemId: "frame:ancient", itemType: reward.itemType });
     }
 
     if (action === "inventory") {

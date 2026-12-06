@@ -271,9 +271,18 @@
         queries: [Query.equal('username', [username]), Query.limit(1)]
       });
       if (existing.rows.length) throw new Error(language === 'fa' ? 'این نام کاربری قبلاً گرفته شده است.' : 'That username is already taken.');
-      await account.create({ userId: ID.unique(), email, password, name: displayName });
+      const registration = await functions.createExecution({
+        functionId: 'qasedak-core',
+        body: JSON.stringify({ action: 'register', displayName, username, email, password, birthDate, gender, interestedGender }),
+        async: false,
+        headers: { 'content-type': 'application/json' }
+      });
+      let registrationResult = {};
+      try { registrationResult = JSON.parse(registration.responseBody || '{}'); } catch {}
+      if (registration.statusCode < 200 || registration.statusCode >= 300 || !registrationResult.ok) {
+        throw new Error(registrationResult.error || 'ثبت‌نام انجام نشد. اطلاعات را بررسی کن.');
+      }
       await account.createEmailPasswordSession({ email, password });
-      await account.updatePrefs({ birthDate, age, gender, interestedGender, showBiography: true });
       currentPrefs = { birthDate, age, gender, interestedGender };
       currentUser = await account.get();
       currentProfile = await ensureProfile(currentUser, displayName, username);

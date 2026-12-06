@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v29-sensual-night-groove';
+const CACHE = 'qasedak-v30-music-toggle-fix';
 const FILES = [
   './',
   './index.html',

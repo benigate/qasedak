@@ -14,6 +14,7 @@ const MESSAGES = "messages";
 const MEDIA = "media";
 const INVENTORY = "inventory";
 const REWARD_CLAIMS = "reward_claims";
+const ADULT_GATE_CUTOFF = "2026-12-06T10:31:03.836Z";
 const MEDIA_BUCKET = "qasedak-media";
 const MEDIA_LIMITS = { photo: 2, audio: 2, voice: 2, video: 1 };
 const COSMETIC_CATALOG = Object.freeze({
@@ -121,6 +122,9 @@ export default async ({ req, res, error }) => {
       try {
         created = await users.create({ userId: ID.unique(), email, password, name: displayName });
         await users.updatePrefs({ userId: created.$id, prefs: { birthDate, age, gender, interestedGender, showBiography: true } });
+        await tables.createRow({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS, rowId: ID.unique(),
+          data: { userId: created.$id, rewardKey: "account:adult_registration", itemId: "birthdate:" + birthDate,
+            source: "server_registration", status: "verified" }, permissions: [] });
       } catch (e) {
         if (created?.$id) { try { await users.delete({ userId: created.$id }); } catch {} }
         throw e;
@@ -136,6 +140,25 @@ export default async ({ req, res, error }) => {
     const account = new Account(identityClient);
     const user = await account.get();
     if (!user.emailVerification) return json(res, { error: "Email verification required." }, 403);
+    const accountPrefs = await account.getPrefs();
+    const eligibilityRows = await tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+      queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", ["account:adult_registration"]), Query.limit(1)], total: false });
+    let trustedBirthDate = eligibilityRows.rows[0]?.itemId?.startsWith("birthdate:")
+      ? eligibilityRows.rows[0].itemId.slice(10) : "";
+    if (!trustedBirthDate && new Date(user.$createdAt).getTime() < new Date(ADULT_GATE_CUTOFF).getTime()) {
+      trustedBirthDate = String(accountPrefs.birthDate || "");
+      const legacyAge = ageFromBirthDate(trustedBirthDate);
+      if (!Number.isInteger(legacyAge) || legacyAge < 18 || legacyAge > 120) {
+        return json(res, { error: "این حساب اطلاعات سنی معتبر برای استفاده از قاصدک ندارد." }, 403);
+      }
+      await tables.createRow({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS, rowId: ID.unique(),
+        data: { userId: user.$id, rewardKey: "account:adult_registration", itemId: "birthdate:" + trustedBirthDate,
+          source: "legacy_account_migration", status: "verified" }, permissions: [] });
+    }
+    const trustedAge = ageFromBirthDate(trustedBirthDate);
+    if (!Number.isInteger(trustedAge) || trustedAge < 18 || trustedAge > 120) {
+      return json(res, { error: "ثبت‌نام و استفاده از قاصدک فقط برای افراد ۱۸ سال به بالا مجاز است." }, 403);
+    }
     const profile = await getProfile(user.$id);
     const wallet = await getWallet(user.$id);
 
@@ -463,7 +486,7 @@ export default async ({ req, res, error }) => {
       const prefs = await account.getPrefs();
       const today = now().toISOString().slice(0, 10);
       const year = today.slice(0, 4);
-      const birthday = String(prefs.birthDate || "");
+      const birthday = trustedBirthDate;
       const age = ageFromBirthDate(birthday);
       const accountAgeDays = (now().getTime() - new Date(user.$createdAt).getTime()) / 86400000;
       const eligibleAdult = Number.isInteger(age) && age >= 18 && age <= 120;

@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261206-26">
+  <link rel="stylesheet" href="style.css?v=20261206-27">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -268,9 +268,35 @@
     <section id="wheelView" class="view">
       <p class="eyebrow" data-fa="فرصت‌های قاصدک" data-en="Qasedak opportunities">فرصت‌های قاصدک</p>
       <h2 data-fa="گردونه‌های قاصدک" data-en="Qasedak Wheels">گردونه‌های قاصدک</h2>
-      <p class="muted" data-fa="نتیجهٔ هر چرخش در سرور تعیین و جایزه مستقیم در موجودی ثبت می‌شود." data-en="Every result is selected on the server and credited directly to your balance.">نتیجهٔ هر چرخش در سرور تعیین و جایزه مستقیم در موجودی ثبت می‌شود.</p>
-      <div class="place"><span>✧</span><div><h3 data-fa="گردونهٔ روزانه" data-en="Daily wheel">گردونهٔ روزانه</h3><p data-fa="هر روز یک چرخش رایگان؛ جایزهٔ این نسخه ۱ تا ۳ قاصدک است." data-en="One free spin every day; this version awards 1 to 3 dandelions.">هر روز یک چرخش رایگان؛ جایزهٔ این نسخه ۱ تا ۳ قاصدک است.</p><small id="dailyWheelStatus" data-fa="در حال بررسی..." data-en="Checking...">در حال بررسی...</small><button id="dailyWheelSpinButton" class="primary" type="button" data-fa="چرخاندن گردونهٔ روزانه" data-en="Spin daily wheel" disabled>چرخاندن گردونهٔ روزانه</button></div></div>
-      <div class="place"><span>♛</span><div><h3 data-fa="گردونهٔ افسانه‌ای" data-en="Legendary wheel">گردونهٔ افسانه‌ای</h3><p data-fa="ویژهٔ جایزه‌های کمیاب. فعلاً فقط هدیهٔ تولد رایگان فعال است؛ پرداخت هنوز فعال نیست." data-en="For rare rewards. Only the free birthday gift is available for now; payments are not enabled.">ویژهٔ جایزه‌های کمیاب. فعلاً فقط هدیهٔ تولد رایگان فعال است؛ پرداخت هنوز فعال نیست.</p><p><strong data-fa="هدیهٔ تولد:" data-en="Birthday gift:">هدیهٔ تولد:</strong> <span data-fa="یک چرخش رایگان در روز تولد، مستقل از گردونهٔ روزانه." data-en="One free spin on your birthday, separate from the daily wheel.">یک چرخش رایگان در روز تولد، مستقل از گردونهٔ روزانه.</span></p><p data-fa="جایزهٔ نسخهٔ فعلی: ۵، ۱۰ یا ۲۰ قاصدک." data-en="Current rewards: 5, 10 or 20 dandelions.">جایزهٔ نسخهٔ فعلی: ۵، ۱۰ یا ۲۰ قاصدک.</p><small id="birthdayWheelStatus" data-fa="در حال بررسی..." data-en="Checking...">در حال بررسی...</small><button id="birthdayWheelSpinButton" class="secondary" type="button" data-fa="استفاده از هدیهٔ تولد" data-en="Use birthday gift" disabled>استفاده از هدیهٔ تولد</button><p class="muted" data-fa="فرصت اول هر ماه مستقل است؛ جزئیاتش به‌زودی مشخص می‌شود." data-en="The first-of-month opportunity is separate; details coming soon.">فرصت اول هر ماه مستقل است؛ جزئیاتش به‌زودی مشخص می‌شود.</p></div></div>
+      <p class="muted" data-fa="هر چرخش واقعاً می‌چرخد؛ نتیجه در سرور مشخص و جایزه مستقیم به موجودی اضافه می‌شود." data-en="Every wheel really spins; the server selects the result and credits your balance.">هر چرخش واقعاً می‌چرخد؛ نتیجه در سرور مشخص و جایزه مستقیم به موجودی اضافه می‌شود.</p>
+      <article class="wheel-card">
+        <h3 data-fa="گردونهٔ روزانه" data-en="Daily wheel">گردونهٔ روزانه</h3>
+        <p data-fa="هر روز یک بار رایگان" data-en="One free spin every day">هر روز یک بار رایگان</p>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer" aria-hidden="true">▼</div>
+          <div id="dailyPrizeWheel" class="fortune-wheel" role="img" aria-label="گردونه روزانه با جایزه‌های ۱، ۲ و ۳ قاصدک">
+            <span>۱ قاصدک</span><span>۲ قاصدک</span><span>۳ قاصدک</span>
+          </div>
+          <div class="wheel-hub" aria-hidden="true">✳</div>
+        </div>
+        <small id="dailyWheelStatus" data-fa="در حال بررسی..." data-en="Checking...">در حال بررسی...</small>
+        <button id="dailyWheelSpinButton" class="primary" type="button" data-fa="چرخاندن گردونهٔ روزانه" data-en="Spin daily wheel" disabled>چرخاندن گردونهٔ روزانه</button>
+      </article>
+      <article class="wheel-card legendary-wheel-card">
+        <h3 data-fa="گردونهٔ افسانه‌ای" data-en="Legendary wheel">گردونهٔ افسانه‌ای</h3>
+        <p data-fa="جایزه‌های کمیاب؛ فعلاً چرخش رایگان هدیهٔ تولد فعال است." data-en="Rare rewards; the free birthday spin is currently available.">جایزه‌های کمیاب؛ فعلاً چرخش رایگان هدیهٔ تولد فعال است.</p>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer" aria-hidden="true">▼</div>
+          <div id="birthdayPrizeWheel" class="fortune-wheel legendary-wheel" role="img" aria-label="گردونه افسانه‌ای با جایزه‌های ۵، ۱۰ و ۲۰ قاصدک">
+            <span>۵ قاصدک</span><span>۱۰ قاصدک</span><span>۲۰ قاصدک</span>
+          </div>
+          <div class="wheel-hub" aria-hidden="true">♛</div>
+        </div>
+        <p><strong data-fa="هدیهٔ تولد:" data-en="Birthday gift:">هدیهٔ تولد:</strong> <span data-fa="یک چرخش رایگان در روز تولد، مستقل از گردونهٔ روزانه." data-en="One free spin on your birthday, separate from the daily wheel.">یک چرخش رایگان در روز تولد، مستقل از گردونهٔ روزانه.</span></p>
+        <small id="birthdayWheelStatus" data-fa="در حال بررسی..." data-en="Checking...">در حال بررسی...</small>
+        <button id="birthdayWheelSpinButton" class="secondary" type="button" data-fa="استفاده از هدیهٔ تولد" data-en="Use birthday gift" disabled>استفاده از هدیهٔ تولد</button>
+        <p class="muted" data-fa="فرصت اول هر ماه مستقل است؛ جزئیاتش به‌زودی مشخص می‌شود. پرداخت پولی هنوز فعال نیست." data-en="The first-of-month opportunity is separate; details are coming soon. Paid spins are not enabled.">فرصت اول هر ماه مستقل است؛ جزئیاتش به‌زودی مشخص می‌شود. پرداخت پولی هنوز فعال نیست.</p>
+      </article>
       <p id="wheelNotice" class="notice" role="status" aria-live="polite"></p>
     </section>
     <section id="messagesView" class="view chat-view">

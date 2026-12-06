@@ -491,3 +491,5 @@ button.profile-menu-card{cursor:pointer}
 .collection-equip-button:disabled{opacity:.55;cursor:wait}
 .collection-equip-button[hidden]{display:none}
 .profile-background-choice:disabled{opacity:.45;filter:grayscale(.7);cursor:not-allowed}
+
+.profile-summary-avatar.frame-dawn{border:3px solid #d8c58b;box-shadow:0 0 0 2px #6f5b36,0 0 18px #d8c58b88}

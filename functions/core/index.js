@@ -1,5 +1,5 @@
 import { Account, Client, ID, Permission, Query, Role, Storage, TablesDB, Users } from "node-appwrite";
-import { createHash, randomInt } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
 
 const DATABASE_ID = "6b12c83a003a05ee947d";
 const USERS = "users";
@@ -124,6 +124,30 @@ export default async ({ req, res, error }) => {
         || password.length < 12 || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender || !adultDeclaration
         || String(body.website || "").trim()) {
         return json(res, { error: "ثبت‌نام فقط برای افراد ۱۸ سال به بالا و با اطلاعات معتبر امکان‌پذیر است." }, 400);
+      }
+      const turnstileSecret = String(process.env.TURNSTILE_SECRET_KEY || "");
+      const turnstileToken = String(body.turnstileToken || "");
+      if (!turnstileSecret) {
+        return json(res, { error: "سامانهٔ ضدربات هنوز در تنظیمات سرور فعال نشده است؛ لطفاً کمی بعد دوباره تلاش کن." }, 503);
+      }
+      if (!turnstileToken || turnstileToken.length > 2048) {
+        return json(res, { error: "تأیید ضدربات معتبر نیست؛ دوباره تلاش کن." }, 400);
+      }
+      let turnstileResult;
+      try {
+        const verifyResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+          method: "POST",
+          headers: { "content-type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ secret: turnstileSecret, response: turnstileToken, idempotency_key: randomUUID() })
+        });
+        if (!verifyResponse.ok) throw new Error("Turnstile verification service returned HTTP " + verifyResponse.status);
+        turnstileResult = await verifyResponse.json();
+      } catch (verifyError) {
+        error("Turnstile verification unavailable: " + (verifyError?.message || String(verifyError)));
+        return json(res, { error: "ارتباط با سامانهٔ تأیید ضدربات برقرار نشد؛ چند لحظهٔ دیگر دوباره تلاش کن." }, 503);
+      }
+      if (!turnstileResult?.success || turnstileResult.hostname !== "benigate.github.io" || turnstileResult.action !== "signup") {
+        return json(res, { error: "تأیید ضدربات ناموفق بود؛ لطفاً دوباره آزمون را انجام بده." }, 403);
       }
       const registrationNow = new Date();
       const emailHash = createHash("sha256").update(email).digest("hex");

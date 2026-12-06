@@ -136,23 +136,40 @@
   let ambientTimer = null;
   let ambientChordIndex = 0;
   let ambientMuted = localStorage.getItem('q_ambient_muted') === 'true';
+  let ambientMode = localStorage.getItem('q_ambient_mode') === 'vocal' ? 'vocal' : 'instrumental';
   const AMBIENT_CHORDS = [
     [110.00, 164.81, 220.00], [98.00, 146.83, 196.00],
     [130.81, 164.81, 196.00], [87.31, 130.81, 174.61]
   ];
   function updateAmbientButton() {
     const button = $('#ambientMusicToggle');
-    if (!button) return;
-    button.textContent = ambientMuted
-      ? (language === 'fa' ? '🔇 موسیقی: خاموش' : '🔇 Music: muted')
-      : (language === 'fa' ? '♫ موسیقی قاصدک' : '♫ Qasedak music');
-    button.setAttribute('aria-pressed', String(!ambientMuted));
-    button.title = ambientMuted
-      ? (language === 'fa' ? 'روشن کردن موسیقی پس‌زمینه' : 'Turn background music on')
-      : (language === 'fa' ? 'قطع صدای موسیقی' : 'Mute background music');
+    if (button) {
+      button.textContent = ambientMuted
+        ? (language === 'fa' ? '🔇 قطع صدا' : '🔇 Muted')
+        : (language === 'fa' ? '🔊 صدا روشن' : '🔊 Sound on');
+      button.setAttribute('aria-pressed', String(!ambientMuted));
+      button.title = ambientMuted
+        ? (language === 'fa' ? 'روشن کردن صدای موسیقی' : 'Turn music on')
+        : (language === 'fa' ? 'قطع صدای موسیقی' : 'Mute music');
+    }
+    const instrumental = $('#ambientModeInstrumental');
+    const vocal = $('#ambientModeVocal');
+    if (instrumental) instrumental.setAttribute('aria-pressed', String(ambientMode === 'instrumental'));
+    if (vocal) vocal.setAttribute('aria-pressed', String(ambientMode === 'vocal'));
+    const status = $('#ambientMusicStatus');
+    if (status) status.textContent = ambientMode === 'vocal'
+      ? (language === 'fa' ? 'آهنگ‌های باکلام خودت به‌زودی اضافه می‌شن.' : 'Your vocal tracks will be added soon.')
+      : (language === 'fa' ? 'موسیقی مرموز بی‌کلام' : 'Mysterious instrumental ambience');
+  }
+  function selectAmbientMode(mode) {
+    ambientMode = mode === 'vocal' ? 'vocal' : 'instrumental';
+    localStorage.setItem('q_ambient_mode', ambientMode);
+    if (ambientMode === 'vocal') stopAmbientMusic();
+    else if (!ambientMuted) startAmbientMusic();
+    updateAmbientButton();
   }
   function startAmbientMusic() {
-    if (ambientMuted) return;
+    if (ambientMuted || ambientMode !== 'instrumental') return;
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtor) return;
     try {
@@ -219,15 +236,19 @@
     ambientMuted = !ambientMuted;
     localStorage.setItem('q_ambient_muted', String(ambientMuted));
     if (ambientMuted) stopAmbientMusic();
-    else startAmbientMusic();
+    else if (ambientMode === 'instrumental') startAmbientMusic();
     updateAmbientButton();
   }
+  $('#ambientMusicToggle')?.addEventListener('click', toggleAmbientMusic);
+  $('#ambientModeInstrumental')?.addEventListener('click', () => selectAmbientMode('instrumental'));
+  $('#ambientModeVocal')?.addEventListener('click', () => selectAmbientMode('vocal'));
   window.addEventListener('pointerdown', (event) => {
-    if (!event.target.closest('#ambientMusicToggle')) startAmbientMusic();
+    if (!event.target.closest('.ambient-music-controls')) startAmbientMusic();
   }, { once: true });
   window.addEventListener('keydown', (event) => {
-    if (event.target?.id !== 'ambientMusicToggle') startAmbientMusic();
+    if (!event.target?.closest?.('.ambient-music-controls')) startAmbientMusic();
   }, { once: true });
+  updateAmbientButton();
 
   function normalizeProfileBackground(value) {
     return PROFILE_BACKGROUNDS.includes(value) ? value : 'aurora';

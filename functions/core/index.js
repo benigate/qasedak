@@ -110,8 +110,9 @@ export default async ({ req, res, error }) => {
       const age = ageFromBirthDate(birthDate);
       const gender = String(body.gender || "");
       const interestedGender = String(body.interestedGender || "");
+      const adultDeclaration = body.adultDeclaration === true;
       if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-        || password.length < 8 || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
+        || password.length < 8 || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender || !adultDeclaration) {
         return json(res, { error: "ثبت‌نام فقط برای افراد ۱۸ سال به بالا و با اطلاعات معتبر امکان‌پذیر است." }, 400);
       }
       const existing = await tables.listRows({ databaseId: DATABASE_ID, tableId: USERS,
@@ -124,7 +125,7 @@ export default async ({ req, res, error }) => {
         await users.updatePrefs({ userId: created.$id, prefs: { birthDate, age, gender, interestedGender, showBiography: true } });
         await tables.createRow({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS, rowId: ID.unique(),
           data: { userId: created.$id, rewardKey: "account:adult_registration", itemId: "birthdate:" + birthDate,
-            source: "server_registration", status: "verified" }, permissions: [] });
+            source: "server_adult_declaration", status: "declared" }, permissions: [] });
       } catch (e) {
         if (created?.$id) { try { await users.delete({ userId: created.$id }); } catch {} }
         throw e;

@@ -166,7 +166,7 @@ jobs:
               databaseId = match.$id;
             }
 
-            await ensureTable('users', 'Users', ['create("users")', 'read("users")', 'read("guests")']);
+            await ensureTable('users', 'Users', ['create("users")', 'read("users")']);
             await ensureTable('messages', 'Messages', []);
             await ensureTable('media', 'Private Chat Media Metadata', []);
             // Private system tables: no browser-level table permissions.
@@ -180,6 +180,7 @@ jobs:
             // Private ownership ledger: browser clients never receive table permissions.
             await ensureTable('inventory', 'Private User Item Inventory', []);
             await ensureTable('reward_claims', 'Private Reward Claims', []);
+            await ensureTable('security_events', 'Private Registration Security Events', []);
 
             const schema = {
               users: [
@@ -274,6 +275,10 @@ jobs:
                 { key: 'source', type: 'string', size: 40, required: true },
                 { key: 'status', type: 'string', size: 20, required: true }
               ],
+              security_events: [
+                { key: 'eventType', type: 'string', size: 32, required: true },
+                { key: 'subjectHash', type: 'string', size: 64, required: true }
+              ],
               inventory: [
                 { key: 'userId', type: 'string', size: 36, required: true },
                 { key: 'itemId', type: 'string', size: 64, required: true },
@@ -313,8 +318,28 @@ jobs:
             await ensureIndex('reward_claims', 'reward_claim_user_key', ['userId']);
             await ensureIndex('reward_claims', 'reward_claim_once_unique', ['userId', 'rewardKey'], 'unique');
             await ensureIndex('inventory', 'inventory_user_key', ['userId']);
+            await ensureIndex('security_events', 'security_subject_key', ['eventType', 'subjectHash']);
             // A user can own each catalog item only once, regardless of grant source.
             await ensureIndex('inventory', 'inventory_user_item_unique', ['userId', 'itemId'], 'unique');
+            // Tighten existing profile rows without changing profile or wallet data.
+            let userCursor = '';
+            while (true) {
+              const params = new URLSearchParams();
+              params.append('queries[]', 'limit(100)');
+              if (userCursor) params.append('queries[]', 'cursorAfter("' + userCursor + '")');
+              const page = await request('/tablesdb/' + encodeURIComponent(databaseId) + '/tables/users/rows?' + params.toString());
+              const rows = page.rows || [];
+              for (const row of rows) {
+                const ownerId = String(row.appwriteUserId || '');
+                if (!ownerId || row.$id !== ownerId) throw new Error('Cannot safely secure user row ' + row.$id + ': owner ID does not match row ID. No profile data was changed.');
+                await request('/tablesdb/' + encodeURIComponent(databaseId) + '/tables/users/rows/' + encodeURIComponent(row.$id), 'PUT', {
+                  permissions: ['read("user:' + ownerId + '")', 'update("user:' + ownerId + '")', 'delete("user:' + ownerId + '")']
+                });
+              }
+              if (rows.length < 100) break;
+              userCursor = rows[rows.length - 1].$id;
+            }
+            console.log('Existing user rows now have owner-only permissions; profile data and wallet rows were not modified.');
             await ensureMediaBucket();
             await ensurePlatform();
           console.log('Qasedak Appwrite schema and access permissions completed.');

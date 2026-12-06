@@ -177,6 +177,8 @@ jobs:
             await ensureTable('connections', 'Confirmed Connections', []);
             await ensureTable('badges', 'Earned Badges', []);
             await ensureTable('blocks', 'Safety Blocks', []);
+            // Private ownership ledger: browser clients never receive table permissions.
+            await ensureTable('inventory', 'Private User Item Inventory', []);
 
             const schema = {
               users: [
@@ -263,6 +265,14 @@ jobs:
                 { key: 'blockerId', type: 'string', size: 36, required: true },
                 { key: 'blockedId', type: 'string', size: 36, required: true },
                 { key: 'encounterId', type: 'string', size: 36 }
+              ],
+              inventory: [
+                { key: 'userId', type: 'string', size: 36, required: true },
+                { key: 'itemId', type: 'string', size: 64, required: true },
+                { key: 'itemType', type: 'string', size: 20, required: true },
+                { key: 'itemName', type: 'string', size: 100, required: true },
+                { key: 'source', type: 'string', size: 30, required: true },
+                { key: 'status', type: 'string', size: 20, required: true }
               ]
             };
 
@@ -292,6 +302,9 @@ jobs:
             // Prevent duplicate rewards if a sacrifice response is submitted twice.
             await ensureIndex('badges', 'badge_encounter_unique', ['userId', 'badgeKey', 'encounterId'], 'unique');
             await ensureIndex('blocks', 'block_pair_unique', ['blockerId', 'blockedId'], 'unique');
+            await ensureIndex('inventory', 'inventory_user_key', ['userId']);
+            // A user can own each catalog item only once, regardless of grant source.
+            await ensureIndex('inventory', 'inventory_user_item_unique', ['userId', 'itemId'], 'unique');
             await ensureMediaBucket();
             await ensurePlatform();
           console.log('Qasedak Appwrite schema and access permissions completed.');

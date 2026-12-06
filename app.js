@@ -19,6 +19,7 @@
   let currentUser = null;
   let currentProfile = null;
   let currentPrefs = {};
+  let sessionRestorePending = true;
   let language = localStorage.getItem('q_lang') || 'fa';
   let realtimeUnsubscribe = null;
   let knownConnections = [];
@@ -101,7 +102,7 @@
 
   function updateAccountUI() {
     const loggedIn = Boolean(currentUser);
-    $('#authForms').classList.toggle('hidden', loggedIn);
+    $('#authForms').classList.toggle('hidden', loggedIn || sessionRestorePending);
     $('#logoutButton').classList.toggle('hidden', !loggedIn);
     $('#verifyButton').classList.toggle('hidden', !loggedIn || Boolean(currentUser.emailVerification));
     const profileDashboard = document.querySelector('#profileView .profile-dashboard');
@@ -207,19 +208,38 @@
   }
 
   async function refreshSession() {
+    // Keep the sign-in form hidden until Appwrite has checked the persisted session.
+    let restoredUser;
     try {
-      currentUser = await account.get();
-      currentPrefs = await account.getPrefs();
-      currentProfile = await ensureProfile(currentUser);
-      updateAccountUI();
-      setupRealtime();
-      if (currentUser.emailVerification) { await loadMessages(); await loadCoreState(); }
+      restoredUser = await account.get();
     } catch {
       currentUser = null;
       currentProfile = null;
       currentPrefs = {};
+      sessionRestorePending = false;
       updateAccountUI();
+      return;
     }
+    currentUser = restoredUser;
+    try {
+      currentPrefs = await account.getPrefs();
+    } catch {
+      // A preferences read failure must not discard a valid authenticated session.
+      currentPrefs = restoredUser.prefs || {};
+    }
+    try {
+      currentProfile = await ensureProfile(restoredUser);
+    } catch (error) {
+      currentProfile = null;
+      sessionRestorePending = false;
+      updateAccountUI();
+      setNotice('#authNotice', explainError(error), true);
+      return;
+    }
+    sessionRestorePending = false;
+    updateAccountUI();
+    setupRealtime();
+    if (currentUser.emailVerification) { await loadMessages(); await loadCoreState(); }
   }
 
   async function signup() {
@@ -931,9 +951,7 @@
   document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => show(button.dataset.go)));
   $('#accountButton').addEventListener('click', () => show('account'));
   // Bind login immediately after the account navigation so unrelated UI setup cannot disable sign-in.
-  $('#loginPasswordInput').addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') { event.preventDefault(); login(); }
-  });
+  // Sign-in is triggered only by an explicit click on the sign-in button.
   const avatarLightbox = $('#avatarLightbox');
   const avatarLightboxImage = $('#avatarLightboxImage');
   const avatarZoomIn = $('#avatarZoomIn');
@@ -986,7 +1004,7 @@
   avatarLightboxImage.addEventListener('click', (event) => { event.preventDefault(); setAvatarZoom(avatarZoom > 1 ? 1 : 2); });
   avatarLightbox.addEventListener('pointerdown', (event) => {
     if (event.target.closest('button') || (event.pointerType === 'mouse' && event.button !== 0)) return;
-    avatarLightbox.setPointerCapture?.(event.pointerId);
+    event.target.setPointerCapture?.(event.pointerId);
     avatarPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (avatarPointers.size === 2) {
       const p = [...avatarPointers.values()];

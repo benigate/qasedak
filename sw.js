@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v34-compact-music-buttons';
+const CACHE = 'qasedak-v35-private-profile-reads';
 const FILES = [
   './',
   './index.html',

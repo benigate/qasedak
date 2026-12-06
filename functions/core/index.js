@@ -393,6 +393,8 @@ export default async ({ req, res, error }) => {
     }
 
     async function expireEncounters() {
+      // One bounded query is enough for expiry maintenance. The former second
+      // query repeated the same encounter scan just to find expired gift requests.
       const pending = await tables.listRows({
         databaseId: DATABASE_ID, tableId: ENCOUNTERS,
         queries: [
@@ -403,22 +405,14 @@ export default async ({ req, res, error }) => {
         ],
         total: false
       });
-      const expiredGifts = await tables.listRows({
-        databaseId: DATABASE_ID, tableId: ENCOUNTERS,
-        queries: [
-          Query.or([Query.equal("userAId", [user.$id]), Query.equal("userBId", [user.$id])]),
-          Query.equal("status", ["awaiting_sacrifice"]),
-          Query.equal("sacrificeStatus", ["pending"]),
-          Query.lessThan("sacrificeExpiresAt", now().toISOString()),
-          Query.limit(100)
-        ],
-        total: false
-      });
-      for (const gift of expiredGifts.rows) {
-        await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: gift.$id,
-          data: { sacrificeStatus: "expired" } });
-      }
       for (const encounter of pending.rows) {
+        if (encounter.status === "awaiting_sacrifice"
+          && encounter.sacrificeStatus === "pending"
+          && encounter.sacrificeExpiresAt
+          && new Date(encounter.sacrificeExpiresAt).getTime() < Date.now()) {
+          await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
+            data: { sacrificeStatus: "expired" } });
+        }
         await runTransaction([
           { kind: "update", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
             data: { status: "expired" } },
@@ -655,11 +649,16 @@ export default async ({ req, res, error }) => {
         prize, prizeAmount, seedBalance: newBalance });
     }
 
-    await expireEncounters();
+    // Expiry maintenance is needed only for encounter workflows. Skip it for
+    // inbox, profile, inventory and other unrelated requests to reduce DB load.
+    if (["state", "release", "block", "like", "decline", "requestSacrifice", "respondSacrifice"].includes(action)) {
+      await expireEncounters();
+    }
 
     if (action === "state") {
       const currentPrefs = await account.getPrefs();
-      await syncMatchingProfile(user.$id, currentPrefs);
+      // Matching preferences are synchronized on release/diagnostics; state reads
+      // should remain read-mostly and must not write the same row on every refresh.
       await reconcileQueuedDandelion(currentPrefs);
       const [encounters, connections, flying, badges] = await Promise.all([
         tables.listRows({ databaseId: DATABASE_ID, tableId: ENCOUNTERS,

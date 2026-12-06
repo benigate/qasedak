@@ -11,8 +11,13 @@ const WALLETS = "wallets";
 const MATCHING = "matching_profiles";
 const MESSAGES = "messages";
 const MEDIA = "media";
+const INVENTORY = "inventory";
 const MEDIA_BUCKET = "qasedak-media";
 const MEDIA_LIMITS = { photo: 2, audio: 2, voice: 2, video: 1 };
+const BACKGROUND_CATALOG = Object.freeze({
+  aurora: "Dream aurora", moon: "Silver moon", forest: "Mystic forest",
+  nebula: "Violet nebula", dawn: "First light", ocean: "Quiet ocean"
+});
 const STARTING_SEEDS = 3;
 const ENCOUNTER_HOURS = 48;
 const SACRIFICE_HOURS = 24;
@@ -157,6 +162,30 @@ export default async ({ req, res, error }) => {
         try { await tables.updateTransaction({ transactionId: tx.$id, rollback: true }); } catch {}
         throw e;
       }
+    }
+
+    async function listInventoryRows() {
+      return tables.listRows({ databaseId: DATABASE_ID, tableId: INVENTORY,
+        queries: [Query.equal("userId", [user.$id]), Query.orderAsc("$createdAt"), Query.limit(200)],
+        total: false });
+    }
+
+    async function ensureStarterBackgrounds() {
+      const current = await listInventoryRows();
+      const owned = new Set((current.rows || []).map(row => row.itemId));
+      for (const [backgroundId, itemName] of Object.entries(BACKGROUND_CATALOG)) {
+        const itemId = "background:" + backgroundId;
+        if (owned.has(itemId)) continue;
+        try {
+          await tables.createRow({ databaseId: DATABASE_ID, tableId: INVENTORY, rowId: ID.unique(),
+            data: { userId: user.$id, itemId, itemType: "background", itemName,
+              source: "starter_grant", status: "owned" }, permissions: [] });
+        } catch (e) {
+          // The unique (userId, itemId) index protects concurrent first visits.
+          if (e?.code !== 409) throw e;
+        }
+      }
+      return listInventoryRows();
     }
 
     async function getEncounter(encounterId) {
@@ -337,6 +366,29 @@ export default async ({ req, res, error }) => {
         excludedByBlock: blocked, excludedByPreviousEncounter: seenBefore,
         note: "Read-only diagnostic; it does not release a dandelion or deduct seeds."
       });
+    }
+
+    if (action === "inventory") {
+      const inventory = await ensureStarterBackgrounds();
+      const prefs = await account.getPrefs();
+      return json(res, { ok: true, items: (inventory.rows || []).map(row => ({
+        itemId: row.itemId, itemType: row.itemType, itemName: row.itemName,
+        source: row.source, status: row.status, acquiredAt: row.$createdAt
+      })), equippedBackground: BACKGROUND_CATALOG[prefs.profileBackground] ? prefs.profileBackground : "aurora" });
+    }
+
+    if (action === "equipBackground") {
+      const itemId = String(body.itemId || "");
+      const match = /^background:(aurora|moon|forest|nebula|dawn|ocean)$/.exec(itemId);
+      if (!match) return json(res, { error: "Unknown background item." }, 400);
+      const backgroundId = match[1];
+      const inventory = await ensureStarterBackgrounds();
+      const isOwned = (inventory.rows || []).some(row =>
+        row.itemId === itemId && row.itemType === "background" && row.status === "owned");
+      if (!isOwned) return json(res, { error: "This background is not in your inventory." }, 403);
+      const prefs = await account.getPrefs();
+      await account.updatePrefs({ prefs: { ...prefs, profileBackground: backgroundId } });
+      return json(res, { ok: true, profileBackground: backgroundId });
     }
 
     await expireEncounters();

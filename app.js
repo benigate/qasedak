@@ -1137,10 +1137,54 @@
     } catch (error) { setNotice('#privacyNotice', explainError(error), true); }
     finally { button.disabled = false; }
   });
-  $('#profileCollectionShortcut').addEventListener('click', () => {
+  async function refreshCollectionInventory() {
+    const note = $('#collectionInventoryNotice');
+    note.textContent = language === 'fa' ? 'در حال همگام‌سازی موجودی...' : 'Syncing your inventory...';
+    const result = await callCore('inventory');
+    const owned = new Set((result.items || []).filter(item => item.status === 'owned').map(item => item.itemId));
+    document.querySelectorAll('[data-inventory-item]').forEach(card => {
+      const isOwned = owned.has(card.dataset.inventoryItem);
+      const state = card.querySelector('.collection-item-state');
+      if (state) {
+        state.textContent = isOwned
+          ? (language === 'fa' ? 'در کلکسیون تو' : 'Owned')
+          : (language === 'fa' ? 'قفل‌شده' : 'Locked');
+        state.classList.toggle('locked', !isOwned);
+      }
+      const equip = card.querySelector('[data-collection-equip]');
+      if (equip) equip.hidden = !isOwned;
+    });
+    note.textContent = language === 'fa'
+      ? 'شش پس‌زمینه پایه در موجودی امن تو ثبت شده‌اند؛ آواتارها و قاب‌های دیگر فعلاً پیش‌نمایش کاتالوگ‌اند.'
+      : 'Your six starter backgrounds are recorded in secure inventory; other avatars and frames remain catalog previews.';
+    return result;
+  }
+
+  $('#profileCollectionShortcut').addEventListener('click', async () => {
     if (!currentUser || !currentProfile) return;
     $('#profileCollectionPanel').classList.remove('hidden');
     $('#profileCollectionPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    try { await refreshCollectionInventory(); }
+    catch (error) {
+      $('#collectionInventoryNotice').textContent = explainError(error);
+    }
+  });
+  document.querySelectorAll('[data-collection-equip]').forEach(button => {
+    button.addEventListener('click', async () => {
+      if (!currentUser || button.disabled) return;
+      const backgroundId = button.dataset.collectionEquip;
+      button.disabled = true;
+      try {
+        const result = await callCore('equipBackground', { itemId: 'background:' + backgroundId });
+        currentPrefs = { ...currentPrefs, profileBackground: result.profileBackground };
+        applyProfileBackground(document.querySelector('.profile-summary-card'), result.profileBackground);
+        document.querySelectorAll('[data-profile-bg]').forEach(item =>
+          item.classList.toggle('selected', item.dataset.profileBg === result.profileBackground));
+        $('#collectionInventoryNotice').textContent = language === 'fa' ? 'پس‌زمینه از کلکسیون تجهیز شد.' : 'Background equipped from your collection.';
+      } catch (error) {
+        $('#collectionInventoryNotice').textContent = explainError(error);
+      } finally { button.disabled = false; }
+    });
   });
   $('#profileCollectionClose').addEventListener('click', () => $('#profileCollectionPanel').classList.add('hidden'));
   document.querySelectorAll('[data-collection-filter]').forEach(tab => {
@@ -1152,14 +1196,25 @@
       });
     });
   });
-  $('#profileBackgroundShortcut').addEventListener('click', () => {
+  $('#profileBackgroundShortcut').addEventListener('click', async () => {
     if (!currentUser || !currentProfile) return;
-    $('#profileBackgroundNotice').textContent = '';
-    document.querySelectorAll('[data-profile-bg]').forEach(choice => {
-      choice.classList.toggle('selected', choice.dataset.profileBg === normalizeProfileBackground(currentPrefs.profileBackground));
-    });
+    $('#profileBackgroundNotice').textContent = language === 'fa' ? 'در حال بررسی مالکیت...' : 'Checking ownership...';
     $('#profileBackgroundPanel').classList.remove('hidden');
     $('#profileBackgroundPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    try {
+      const inventory = await callCore('inventory');
+      const owned = new Set((inventory.items || []).filter(item => item.status === 'owned').map(item => item.itemId));
+      document.querySelectorAll('[data-profile-bg]').forEach(choice => {
+        const isOwned = owned.has('background:' + choice.dataset.profileBg);
+        choice.disabled = !isOwned;
+        choice.classList.toggle('selected', choice.dataset.profileBg === inventory.equippedBackground);
+      });
+      $('#profileBackgroundNotice').textContent = language === 'fa'
+        ? 'فقط پس‌زمینه‌های موجود در کلکسیون قابل انتخاب‌اند.'
+        : 'Only backgrounds in your collection can be selected.';
+    } catch (error) {
+      $('#profileBackgroundNotice').textContent = explainError(error);
+    }
   });
   $('#profileBackgroundClose').addEventListener('click', () => $('#profileBackgroundPanel').classList.add('hidden'));
   document.querySelectorAll('[data-profile-bg]').forEach(choice => {
@@ -1169,9 +1224,8 @@
       if (!currentUser || !currentProfile || button.disabled) return;
       button.disabled = true;
       try {
-        const updatedPrefs = { ...currentPrefs, profileBackground: nextBackground };
-        await account.updatePrefs(updatedPrefs);
-        currentPrefs = updatedPrefs;
+        const result = await callCore('equipBackground', { itemId: 'background:' + nextBackground });
+        currentPrefs = { ...currentPrefs, profileBackground: result.profileBackground };
         applyProfileBackground(document.querySelector('.profile-summary-card'), nextBackground);
         document.querySelectorAll('[data-profile-bg]').forEach(item => item.classList.toggle('selected', item.dataset.profileBg === nextBackground));
         setNotice('#profileBackgroundNotice', language === 'fa' ? 'پس‌زمینه پروفایل ذخیره شد.' : 'Profile background saved.');

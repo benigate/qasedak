@@ -486,3 +486,8 @@ button.profile-menu-card{cursor:pointer}
 .collection-item-state{align-self:flex-start;padding:3px 8px;border-radius:999px;background:#397c6544;color:#a9ebd0;font-size:9px}
 .collection-item-state.locked{background:#77716a35;color:#d4c6a9}
 @media(min-width:560px){.collection-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.collection-equip-button{align-self:flex-start;border:1px solid #bca36b88;border-radius:999px;padding:5px 11px;background:#bca36b18;color:#f0d9a2;font-size:10px;cursor:pointer}
+.collection-equip-button:disabled{opacity:.55;cursor:wait}
+.collection-equip-button[hidden]{display:none}
+.profile-background-choice:disabled{opacity:.45;filter:grayscale(.7);cursor:not-allowed}

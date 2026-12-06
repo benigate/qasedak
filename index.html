@@ -9,8 +9,10 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://fra.cloud.appwrite.io wss://fra.cloud.appwrite.io; img-src 'self' data: blob: https://fra.cloud.appwrite.io; media-src 'self' blob: https://fra.cloud.appwrite.io; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261206-32">
+  <link rel="stylesheet" href="style.css?v=20261206-33">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -78,6 +80,7 @@
         </section>
         <section id="signupPanel" class="hidden">
           <h3 data-fa="ساخت حساب تازه" data-en="Create a new account">ساخت حساب تازه</h3>
+          <input id="signupWebsite" name="website" type="text" class="honeypot" autocomplete="off" tabindex="-1" aria-hidden="true">
           <label for="displayName" data-fa="نام نمایشی" data-en="Display name">نام نمایشی</label><input id="displayName" maxlength="80" autocomplete="name" placeholder="نامی که دیگران می‌بینند">
           <label for="username" data-fa="نام کاربری یکتا" data-en="Unique username">نام کاربری یکتا</label><input id="username" maxlength="30" autocomplete="username" placeholder="مثلاً dandelion_7">
           <label for="birthDateInput" data-fa="تاریخ تولد" data-en="Date of birth">تاریخ تولد</label><input id="birthDateInput" type="date" min="1900-01-01" required>
@@ -87,7 +90,7 @@
           <label for="genderInput" data-fa="جنسیت" data-en="Gender">جنسیت</label><select id="genderInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Woman</option><option value="man">مرد / Man</option></select>
           <label for="interestInput" data-fa="جنسیت موردعلاقه" data-en="Interested in">جنسیت موردعلاقه</label><select id="interestInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Women</option><option value="man">مرد / Men</option><option value="both">هر دو / Both</option></select>
           <label for="emailInput" data-fa="ایمیل (خصوصی؛ برای تأیید و بازیابی)" data-en="Email (private; verification and recovery)">ایمیل (خصوصی؛ برای تأیید و بازیابی)</label><input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com">
-          <label for="passwordInput" data-fa="گذرواژه (حداقل ۸ نویسه)" data-en="Password (at least 8 characters)">گذرواژه (حداقل ۸ نویسه)</label><input id="passwordInput" type="password" minlength="8" autocomplete="new-password" placeholder="••••••••">
+          <label for="passwordInput" data-fa="گذرواژه (حداقل ۱۲ نویسه)" data-en="Password (at least 12 characters)">گذرواژه (حداقل ۱۲ نویسه)</label><input id="passwordInput" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="••••••••">
           <button id="signupButton" class="primary" type="button" data-fa="ساخت حساب" data-en="Create account">ساخت حساب</button>
           <button id="showLoginButton" class="text-button" type="button" data-fa="قبلاً حساب ساخته‌ای؟ ورود" data-en="Already have an account? Sign in">قبلاً حساب ساخته‌ای؟ ورود</button>
         </section>
@@ -368,6 +371,6 @@
   </nav>
   <div id="avatarLightbox" class="avatar-lightbox hidden" role="dialog" aria-modal="true" aria-label="Profile photo"><button id="avatarLightboxClose" class="avatar-lightbox-close" type="button" aria-label="Close">×</button><img id="avatarLightboxImage" alt="Profile photo" draggable="false"><div class="avatar-lightbox-controls" role="group" aria-label="Photo zoom controls"><button id="avatarZoomOut" type="button" aria-label="Zoom out">−</button><button id="avatarZoomReset" type="button" aria-label="Reset zoom">۱×</button><button id="avatarZoomIn" type="button" aria-label="Zoom in">+</button></div></div>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261206-53"></script>
+  <script src="app.js?v=20261206-54"></script>
 </body>
 </html>

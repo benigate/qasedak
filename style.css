@@ -747,3 +747,22 @@ button.profile-menu-card{cursor:pointer}
  #ambientMusicControls.ambient-music-controls{top:calc(env(safe-area-inset-top) + 72px)!important;right:8px!important;gap:4px!important;max-width:calc(100vw - 16px)!important}
  #ambientMusicControls .ambient-mode-button,#ambientMusicControls #ambientMusicToggle{padding:6px 8px!important;font-size:11px!important}
 }
+
+/* Qasedak store */
+.store-view{padding-bottom:28px}
+.store-view>h2{margin-bottom:4px}
+.store-section-title{margin:28px 0 12px;color:var(--gold);font-size:17px}
+.store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.store-product{min-width:0;margin:12px 0;padding:16px;border:1px solid #9aabc044;border-radius:18px;background:linear-gradient(145deg,#17283aee,#171b2eee);box-shadow:0 12px 30px #02061055}
+.store-grid .store-product{margin:0}
+.store-product-top{display:flex;align-items:center;justify-content:space-between}
+.store-icon{display:inline-block;font-size:26px;color:var(--gold);margin-bottom:7px}
+.store-tag{padding:4px 9px;border:1px solid #d8c58b77;border-radius:30px;color:var(--gold);font-size:10px}
+.store-product h3{margin:4px 0 7px;font-size:15px;color:#f1e7cf}
+.store-product p{margin:6px 0 12px;color:var(--muted);font-size:12px;line-height:1.9}
+.store-prices{display:grid;gap:5px;margin:12px 0;color:#e8d7a8;font-size:12px;font-weight:700}
+.store-buy{margin-top:8px;font-size:12px}
+.store-buy:disabled{opacity:.65;cursor:default}
+.store-footnote{margin:20px 0;padding:12px;border:1px solid #d8c58b33;border-radius:12px;color:var(--muted);font-size:11px;line-height:1.9}
+.bottom-nav button[data-view="shop"]{color:#d8c58b}
+@media(max-width:420px){.store-grid{grid-template-columns:1fr}.store-product{padding:14px}.bottom-nav small{font-size:9px}}

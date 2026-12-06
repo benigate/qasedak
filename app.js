@@ -914,6 +914,10 @@
   }));
   document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => show(button.dataset.go)));
   $('#accountButton').addEventListener('click', () => show('account'));
+  // Bind login immediately after the account navigation so unrelated UI setup cannot disable sign-in.
+  $('#loginPasswordInput').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); login(); }
+  });
   const avatarLightbox = $('#avatarLightbox');
   const avatarLightboxImage = $('#avatarLightboxImage');
   const avatarZoomIn = $('#avatarZoomIn');

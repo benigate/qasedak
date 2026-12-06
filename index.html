@@ -12,7 +12,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; connect-src 'self' https://fra.cloud.appwrite.io wss://fra.cloud.appwrite.io https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data: blob: https://fra.cloud.appwrite.io; media-src 'self' blob: https://fra.cloud.appwrite.io; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261206-40">
+  <link rel="stylesheet" href="style.css?v=20261206-41">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -363,18 +363,64 @@
       </div>
       <select id="connectionSelect" class="form-select hidden" aria-hidden="true"><option value="">ابتدا یک ارتباط بساز</option></select>
       <div id="messageList" class="hidden"></div>
-    </section>  </main>
+    </section>    <section id="shopView" class="view store-view">
+      <p class="eyebrow" data-fa="بازار قاصدک" data-en="Qasedak marketplace">بازار قاصدک</p>
+      <h2 data-fa="فروشگاه قاصدک" data-en="Qasedak Store">فروشگاه قاصدک</h2>
+      <p class="muted" data-fa="قیمت‌ها به‌صورت اولیه ثبت شده‌اند. پرداخت با تومان، یورو و تتر در نظر گرفته شده است." data-en="These are the initial prices. Payments are planned in IRR toman, EUR and USDT.">قیمت‌ها به‌صورت اولیه ثبت شده‌اند. پرداخت با تومان، یورو و تتر در نظر گرفته شده است.</p>
+
+      <article class="store-product store-vip">
+        <div class="store-product-top"><span class="store-icon">👑</span><span class="store-tag" data-fa="دائمی" data-en="Lifetime">دائمی</span></div>
+        <h3 data-fa="عضویت VIP مادام‌العمر" data-en="Lifetime VIP membership">عضویت VIP مادام‌العمر</h3>
+        <p data-fa="یک بار پرداخت؛ دسترسی همیشگی به تمام امکانات عادی قاصدک و محدودیت‌های رسانه‌ای VIP. چرخ افسانه‌ای و آیتم‌های مصرفی جداگانه محاسبه می‌شوند." data-en="One payment for permanent access to regular Qasedak features and VIP media limits. Legendary wheel spins and consumable items remain separate.">یک بار پرداخت؛ دسترسی همیشگی به تمام امکانات عادی قاصدک و محدودیت‌های رسانه‌ای VIP. چرخ افسانه‌ای و آیتم‌های مصرفی جداگانه محاسبه می‌شوند.</p>
+        <div class="store-prices"><span>۴۹۹٬۰۰۰ تومان</span><span>€9.99</span><span>9.99 USDT</span></div>
+        <button class="secondary store-buy" type="button" disabled data-fa="خرید به‌زودی فعال می‌شود" data-en="Purchases coming soon">خرید به‌زودی فعال می‌شود</button>
+      </article>
+
+      <h3 class="store-section-title" data-fa="قاصدک‌ها" data-en="Dandelions">قاصدک‌ها</h3>
+      <div class="store-grid">
+        <article class="store-product"><span class="store-icon">✳</span><h3 data-fa="۱۰ قاصدک" data-en="10 dandelions">۱۰ قاصدک</h3><div class="store-prices"><span>۴۹٬۰۰۰ تومان</span><span>€0.99</span><span>0.99 USDT</span></div><button class="secondary store-buy" type="button" disabled data-fa="به‌زودی" data-en="Coming soon">به‌زودی</button></article>
+        <article class="store-product"><span class="store-icon">✳✳</span><h3 data-fa="۳۰ قاصدک" data-en="30 dandelions">۳۰ قاصدک</h3><div class="store-prices"><span>۱۱۹٬۰۰۰ تومان</span><span>€2.49</span><span>2.49 USDT</span></div><button class="secondary store-buy" type="button" disabled data-fa="به‌زودی" data-en="Coming soon">به‌زودی</button></article>
+        <article class="store-product"><span class="store-icon">✳✳✳</span><h3 data-fa="۷۵ قاصدک" data-en="75 dandelions">۷۵ قاصدک</h3><div class="store-prices"><span>۲۴۹٬۰۰۰ تومان</span><span>€4.99</span><span>4.99 USDT</span></div><button class="secondary store-buy" type="button" disabled data-fa="به‌زودی" data-en="Coming soon">به‌زودی</button></article>
+        <article class="store-product"><span class="store-icon">✺</span><h3 data-fa="۱۶۰ قاصدک" data-en="160 dandelions">۱۶۰ قاصدک</h3><div class="store-prices"><span>۴۴۹٬۰۰۰ تومان</span><span>€8.99</span><span>8.99 USDT</span></div><button class="secondary store-buy" type="button" disabled data-fa="به‌زودی" data-en="Coming soon">به‌زودی</button></article>
+      </div>
+
+      <h3 class="store-section-title" data-fa="چرخ افسانه‌ای" data-en="Legendary wheel">چرخ افسانه‌ای</h3>
+      <article class="store-product">
+        <span class="store-icon">🎡</span><h3 data-fa="یک بار چرخش افسانه‌ای" data-en="One legendary spin">یک بار چرخش افسانه‌ای</h3>
+        <p data-fa="هر بار استفاده هزینه جداگانه دارد و شامل VIP نیست." data-en="Each spin is charged separately and is not included with VIP.">هر بار استفاده هزینه جداگانه دارد و شامل VIP نیست.</p>
+        <div class="store-prices"><span>۴۹٬۰۰۰ تومان</span><span>€0.99</span><span>0.99 USDT</span></div>
+        <button class="secondary store-buy" type="button" disabled data-fa="به‌زودی" data-en="Coming soon">به‌زودی</button>
+      </article>
+
+      <h3 class="store-section-title" data-fa="آیتم‌های پروفایل" data-en="Profile items">آیتم‌های پروفایل</h3>
+      <div class="store-grid">
+        <article class="store-product"><span class="store-icon">🎭</span><h3 data-fa="آواتار ویژه" data-en="Premium avatar">آواتار ویژه</h3><div class="store-prices"><span>۳۹٬۰۰۰ تومان</span><span>€0.79</span><span>0.79 USDT</span></div><button class="secondary store-buy" type="button" disabled data-fa="به‌زودی" data-en="Coming soon">به‌زودی</button></article>
+        <article class="store-product"><span class="store-icon">🖼</span><h3 data-fa="پس‌زمینه ویژه" data-en="Premium background">پس‌زمینه ویژه</h3><div class="store-prices"><span>۵۹٬۰۰۰ تومان</span><span>€1.19</span><span>1.19 USDT</span></div><button class="secondary store-buy" type="button" disabled data-fa="به‌زودی" data-en="Coming soon">به‌زودی</button></article>
+        <article class="store-product"><span class="store-icon">◇</span><h3 data-fa="قاب ویژه" data-en="Premium frame">قاب ویژه</h3><div class="store-prices"><span>۲۹٬۰۰۰ تومان</span><span>€0.59</span><span>0.59 USDT</span></div><button class="secondary store-buy" type="button" disabled data-fa="به‌زودی" data-en="Coming soon">به‌زودی</button></article>
+      </div>
+
+      <h3 class="store-section-title" data-fa="اعتبار رسانه" data-en="Media credits">اعتبار رسانه</h3>
+      <article class="store-product">
+        <span class="store-icon">🎙</span><h3 data-fa="۱۰ اعتبار اضافه رسانه" data-en="10 extra media credits">۱۰ اعتبار اضافه رسانه</h3>
+        <p data-fa="برای ارسال عکس، موسیقی، پیام صوتی یا ویدئو؛ اعتبارها جدا از سهمیه روزانه هستند." data-en="For photos, music, voice messages or videos; credits are separate from daily limits.">برای ارسال عکس، موسیقی، پیام صوتی یا ویدئو؛ اعتبارها جدا از سهمیه روزانه هستند.</p>
+        <div class="store-prices"><span>۴۹٬۰۰۰ تومان</span><span>€0.99</span><span>0.99 USDT</span></div>
+        <button class="secondary store-buy" type="button" disabled data-fa="به‌زودی" data-en="Coming soon">به‌زودی</button>
+      </article>
+      <p class="store-footnote" data-fa="در حال حاضر این صفحه فهرست و قیمت‌ها را نمایش می‌دهد؛ تا اتصال درگاه‌های پرداخت و ثبت امن سفارش، هیچ مبلغی دریافت نمی‌شود." data-en="This page currently displays the catalog and prices only. No payment is taken until payment providers and secure order processing are connected.">در حال حاضر این صفحه فهرست و قیمت‌ها را نمایش می‌دهد؛ تا اتصال درگاه‌های پرداخت و ثبت امن سفارش، هیچ مبلغی دریافت نمی‌شود.</p>
+    </section>
+  </main>
   <nav class="bottom-nav" aria-label="Main navigation">
     <button data-view="home" class="selected"><span>⌂</span><small data-fa="خانه" data-en="Home">خانه</small></button>
     <button data-view="world"><span>✧</span><small data-fa="مزرعه" data-en="Farm">مزرعه</small></button>
     <button data-view="send"><span>✳</span><small data-fa="رها کردن" data-en="Release">رها کردن</small></button>
     <button data-view="messages"><span>☰</span><i id="messagesUnreadDot" class="messages-status-dot" aria-label="بدون پیام خوانده‌نشده"></i><small data-fa="پیام‌ها" data-en="Messages">پیام‌ها</small></button>
     <button data-view="encounters"><span>✧</span><small data-fa="آشنایی‌ها" data-en="Connections">آشنایی‌ها</small></button>
+    <button data-view="shop"><span>🛍</span><small data-fa="فروشگاه" data-en="Store">فروشگاه</small></button>
     <button data-view="profile"><span>♙</span><small data-fa="پروفایل" data-en="Profile">پروفایل</small></button>
   </nav>
   <div id="avatarLightbox" class="avatar-lightbox hidden" role="dialog" aria-modal="true" aria-label="Profile photo"><button id="avatarLightboxClose" class="avatar-lightbox-close" type="button" aria-label="Close">×</button><img id="avatarLightboxImage" alt="Profile photo" draggable="false"><div class="avatar-lightbox-controls" role="group" aria-label="Photo zoom controls"><button id="avatarZoomOut" type="button" aria-label="Zoom out">−</button><button id="avatarZoomReset" type="button" aria-label="Reset zoom">۱×</button><button id="avatarZoomIn" type="button" aria-label="Zoom in">+</button></div></div>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261206-57"></script>
+  <script src="app.js?v=20261206-58"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=qasedakTurnstileReady&amp;render=explicit" async defer></script>
 </body>
 </html>

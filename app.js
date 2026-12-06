@@ -121,7 +121,7 @@
     if (loggedIn && currentProfile) {
       const avatarImage = $('#profileAvatarImage');
       const avatarFallback = $('#profileAvatarFallback');
-      const fallbackGlyphs = { 'avatar:starter': '✳' };
+      const fallbackGlyphs = { 'avatar:starter': '✺' };
       avatarFallback.textContent = fallbackGlyphs[currentPrefs.profileAvatarStyle] || '✳';
       const summaryAvatar = document.querySelector('.profile-summary-avatar');
       if (summaryAvatar) summaryAvatar.classList.toggle('frame-dawn', currentPrefs.profileFrame === 'frame:dawn');

@@ -91,12 +91,11 @@
   }
 
   async function ensureProfile(user, displayName = user.name || 'Qasedak user', username = '') {
-    const found = await tables.listRows({
-      databaseId: DATABASE_ID,
-      tableId: USERS_TABLE,
-      queries: [Query.equal('appwriteUserId', [user.$id]), Query.limit(1)]
-    });
-    if (found.rows.length) return found.rows[0];
+    try {
+      return await tables.getRow({ databaseId: DATABASE_ID, tableId: USERS_TABLE, rowId: user.$id });
+    } catch (error) {
+      if (error?.code !== 404) throw error;
+    }
     const safeUsername = username || ('user_' + user.$id.slice(0, 8)).toLowerCase();
     return tables.createRow({
       databaseId: DATABASE_ID,

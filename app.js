@@ -982,7 +982,8 @@
     event.preventDefault();
     setAvatarZoom(avatarZoom + (event.deltaY < 0 ? 0.2 : -0.2));
   }, { passive: false });
-  avatarLightboxImage.addEventListener('dblclick', (event) => { event.preventDefault(); setAvatarZoom(avatarZoom > 1 ? 1 : 2); });
+  // A single tap/click on the enlarged photo toggles a useful 2x zoom on touch devices too.
+  avatarLightboxImage.addEventListener('click', (event) => { event.preventDefault(); setAvatarZoom(avatarZoom > 1 ? 1 : 2); });
   avatarLightbox.addEventListener('pointerdown', (event) => {
     if (event.target.closest('button') || (event.pointerType === 'mouse' && event.button !== 0)) return;
     avatarLightbox.setPointerCapture?.(event.pointerId);

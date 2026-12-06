@@ -12,11 +12,13 @@ const MATCHING = "matching_profiles";
 const MESSAGES = "messages";
 const MEDIA = "media";
 const INVENTORY = "inventory";
+const REWARD_CLAIMS = "reward_claims";
 const MEDIA_BUCKET = "qasedak-media";
 const MEDIA_LIMITS = { photo: 2, audio: 2, voice: 2, video: 1 };
 const COSMETIC_CATALOG = Object.freeze({
   "avatar:starter": { itemType: "avatar", itemName: "First Dandelion" },
-  "frame:dawn": { itemType: "frame", itemName: "Dawn Ring" }
+  "frame:dawn": { itemType: "frame", itemName: "Dawn Ring" },
+  "frame:ancient": { itemType: "frame", itemName: "Ancient Crest" }
 });
 const BACKGROUND_CATALOG = Object.freeze({
   aurora: "Dream aurora", moon: "Silver moon", forest: "Mystic forest",
@@ -378,6 +380,49 @@ export default async ({ req, res, error }) => {
         excludedByBlock: blocked, excludedByPreviousEncounter: seenBefore,
         note: "Read-only diagnostic; it does not release a dandelion or deduct seeds."
       });
+    }
+
+    if (action === "missionStatus") {
+      const [connections, claims] = await Promise.all([
+        tables.listRows({ databaseId: DATABASE_ID, tableId: CONNECTIONS,
+          queries: [Query.or([Query.equal("userAId", [user.$id]), Query.equal("userBId", [user.$id])]),
+            Query.equal("status", ["active"]), Query.limit(1)], total: false }),
+        tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+          queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", ["mission:first_connection"]), Query.limit(1)], total: false })
+      ]);
+      return json(res, { ok: true, missions: [{ key: "first_connection",
+        completed: connections.rows.length > 0, claimed: claims.rows.length > 0,
+        rewardItemId: "frame:ancient", rewardName: "Ancient Crest" }] });
+    }
+
+    if (action === "claimMissionReward") {
+      if (String(body.missionKey || "") !== "first_connection") return json(res, { error: "Unknown mission." }, 400);
+      const [connections, existing] = await Promise.all([
+        tables.listRows({ databaseId: DATABASE_ID, tableId: CONNECTIONS,
+          queries: [Query.or([Query.equal("userAId", [user.$id]), Query.equal("userBId", [user.$id])]),
+            Query.equal("status", ["active"]), Query.limit(1)], total: false }),
+        tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+          queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", ["mission:first_connection"]), Query.limit(1)], total: false })
+      ]);
+      if (!connections.rows.length) return json(res, { error: "Complete your first connection before claiming this reward." }, 409);
+      if (existing.rows.length) return json(res, { ok: true, alreadyClaimed: true, itemId: "frame:ancient" });
+      const reward = COSMETIC_CATALOG["frame:ancient"];
+      try {
+        await runTransaction([
+          { kind: "create", databaseId: DATABASE_ID, tableId: REWARD_CLAIMS, rowId: ID.unique(),
+            data: { userId: user.$id, rewardKey: "mission:first_connection", itemId: "frame:ancient", source: "mission", status: "claimed" }, permissions: [] },
+          { kind: "create", databaseId: DATABASE_ID, tableId: INVENTORY, rowId: ID.unique(),
+            data: { userId: user.$id, itemId: "frame:ancient", itemType: reward.itemType,
+              itemName: reward.itemName, source: "mission:first_connection", status: "owned" }, permissions: [] }
+        ]);
+      } catch (e) {
+        if (e?.code !== 409) throw e;
+        const afterConflict = await tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+          queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", ["mission:first_connection"]), Query.limit(1)], total: false });
+        if (!afterConflict.rows.length) throw e;
+        return json(res, { ok: true, alreadyClaimed: true, itemId: "frame:ancient" });
+      }
+      return json(res, { ok: true, claimed: true, itemId: "frame:ancient", itemType: reward.itemType });
     }
 
     if (action === "inventory") {

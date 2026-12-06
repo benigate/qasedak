@@ -128,6 +128,107 @@
       const bass=ctx.createOscillator(),bg=ctx.createGain();bass.type='sine';bass.frequency.setValueAtTime(120,now);bass.frequency.exponentialRampToValueAtTime(38,now+.45);bg.gain.setValueAtTime(.5,now);bg.gain.exponentialRampToValueAtTime(.0001,now+.48);bass.connect(bg);bg.connect(master);bass.start();bass.stop(now+.5);window.setTimeout(()=>ctx.close().catch(()=>{}),2500);
     } catch(_){}
   }
+
+  // Original, endlessly evolving ambient score for Qasedak (Web Audio; no third-party track files).
+  let ambientContext = null;
+  let ambientMaster = null;
+  let ambientVoices = [];
+  let ambientTimer = null;
+  let ambientChordIndex = 0;
+  let ambientMuted = localStorage.getItem('q_ambient_muted') === 'true';
+  const AMBIENT_CHORDS = [
+    [110.00, 164.81, 220.00], [98.00, 146.83, 196.00],
+    [130.81, 164.81, 196.00], [87.31, 130.81, 174.61]
+  ];
+  function updateAmbientButton() {
+    const button = $('#ambientMusicToggle');
+    if (!button) return;
+    button.textContent = ambientMuted
+      ? (language === 'fa' ? '🔇 موسیقی: خاموش' : '🔇 Music: muted')
+      : (language === 'fa' ? '♫ موسیقی قاصدک' : '♫ Qasedak music');
+    button.setAttribute('aria-pressed', String(!ambientMuted));
+    button.title = ambientMuted
+      ? (language === 'fa' ? 'روشن کردن موسیقی پس‌زمینه' : 'Turn background music on')
+      : (language === 'fa' ? 'قطع صدای موسیقی' : 'Mute background music');
+  }
+  function startAmbientMusic() {
+    if (ambientMuted) return;
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    try {
+      if (!ambientContext) {
+        ambientContext = new AudioCtor();
+        ambientMaster = ambientContext.createGain();
+        const filter = ambientContext.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 850;
+        filter.Q.value = 0.45;
+        ambientMaster.gain.value = 0.0001;
+        ambientMaster.connect(filter);
+        filter.connect(ambientContext.destination);
+        ambientVoices = [0,1,2].map((index) => {
+          const oscillator = ambientContext.createOscillator();
+          const gain = ambientContext.createGain();
+          oscillator.type = index === 1 ? 'triangle' : 'sine';
+          gain.gain.value = index === 0 ? 0.23 : 0.13;
+          oscillator.connect(gain);
+          gain.connect(ambientMaster);
+          oscillator.start();
+          return oscillator;
+        });
+        const playChord = () => {
+          if (!ambientContext || ambientMuted) return;
+          const now = ambientContext.currentTime;
+          const chord = AMBIENT_CHORDS[ambientChordIndex % AMBIENT_CHORDS.length];
+          ambientVoices.forEach((voice, index) => voice.frequency.setTargetAtTime(chord[index], now, 2.8));
+          ambientChordIndex++;
+          // A very soft, original bell-like accent every other chord.
+          if (ambientChordIndex % 2 === 0) {
+            const bell = ambientContext.createOscillator();
+            const bellGain = ambientContext.createGain();
+            bell.type = 'sine';
+            bell.frequency.value = [440, 523.25, 392, 493.88][ambientChordIndex % 4];
+            bellGain.gain.setValueAtTime(0.0001, now);
+            bellGain.gain.exponentialRampToValueAtTime(0.018, now + 1.8);
+            bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 7);
+            bell.connect(bellGain);
+            bellGain.connect(ambientMaster);
+            bell.start(now);
+            bell.stop(now + 7.1);
+          }
+        };
+        playChord();
+        ambientTimer = window.setInterval(playChord, 12000);
+      }
+      if (ambientContext.state === 'suspended') ambientContext.resume();
+      const now = ambientContext.currentTime;
+      ambientMaster.gain.cancelScheduledValues(now);
+      ambientMaster.gain.setTargetAtTime(0.42, now, 1.8);
+      updateAmbientButton();
+    } catch (error) {
+      console.warn('Ambient music could not start:', error);
+    }
+  }
+  function stopAmbientMusic() {
+    if (!ambientContext || !ambientMaster) return;
+    const now = ambientContext.currentTime;
+    ambientMaster.gain.cancelScheduledValues(now);
+    ambientMaster.gain.setTargetAtTime(0.0001, now, 0.12);
+  }
+  function toggleAmbientMusic() {
+    ambientMuted = !ambientMuted;
+    localStorage.setItem('q_ambient_muted', String(ambientMuted));
+    if (ambientMuted) stopAmbientMusic();
+    else startAmbientMusic();
+    updateAmbientButton();
+  }
+  window.addEventListener('pointerdown', (event) => {
+    if (!event.target.closest('#ambientMusicToggle')) startAmbientMusic();
+  }, { once: true });
+  window.addEventListener('keydown', (event) => {
+    if (event.target?.id !== 'ambientMusicToggle') startAmbientMusic();
+  }, { once: true });
+
   function normalizeProfileBackground(value) {
     return PROFILE_BACKGROUNDS.includes(value) ? value : 'aurora';
   }
@@ -1392,6 +1493,8 @@
   $('#saveProfileButton').addEventListener('click', saveProfile);
   $('#releaseButton').addEventListener('click', releaseDandelion);
   $('#wheelSoundToggle').addEventListener('click', () => { wheelSoundEnabled=!wheelSoundEnabled; localStorage.setItem('q_wheel_sound',wheelSoundEnabled?'on':'off'); updateWheelSoundToggle(); });
+  $('#ambientMusicToggle').addEventListener('click', toggleAmbientMusic);
+  updateAmbientButton();
   updateWheelSoundToggle();
   $('#dailyWheelSpinButton').addEventListener('click', () => spinQasedakWheel('spinDailyWheel', '#dailyWheelSpinButton'));
   $('#birthdayWheelSpinButton').addEventListener('click', () => spinQasedakWheel('spinBirthdayLegendaryWheel', '#birthdayWheelSpinButton'));

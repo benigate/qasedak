@@ -426,7 +426,7 @@ export default async ({ req, res, error }) => {
       const today = now().toISOString().slice(0, 10);
       const year = today.slice(0, 4);
       const birthday = String(prefs.birthDate || "");
-      const isBirthday = /^\\d{4}-\\d{2}-\\d{2}$/.test(birthday) && birthday.slice(5) === today.slice(5);
+      const isBirthday = /^\d{4}-\d{2}-\d{2}$/.test(birthday) && birthday.slice(5) === today.slice(5);
       const [daily, birthdayClaim] = await Promise.all([
         tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
           queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", ["wheel:daily:" + today]), Query.limit(1)], total: false }),
@@ -444,7 +444,7 @@ export default async ({ req, res, error }) => {
       const today = now().toISOString().slice(0, 10);
       const year = today.slice(0, 4);
       const birthday = String(prefs.birthDate || "");
-      const isBirthday = /^\\d{4}-\\d{2}-\\d{2}$/.test(birthday) && birthday.slice(5) === today.slice(5);
+      const isBirthday = /^\d{4}-\d{2}-\d{2}$/.test(birthday) && birthday.slice(5) === today.slice(5);
       const isDaily = action === "spinDailyWheel";
       if (!isDaily && !isBirthday) return json(res, { error: "The birthday Legendary spin is available on your verified birthday only." }, 403);
       const rewardKey = isDaily ? "wheel:daily:" + today : "wheel:birthday:" + year;

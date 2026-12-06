@@ -14,6 +14,7 @@ const MESSAGES = "messages";
 const MEDIA = "media";
 const INVENTORY = "inventory";
 const REWARD_CLAIMS = "reward_claims";
+const SECURITY_EVENTS = "security_events";
 const ADULT_GATE_CUTOFF = "2026-12-06T10:31:03.836Z";
 const MEDIA_BUCKET = "qasedak-media";
 const MEDIA_LIMITS = { photo: 2, audio: 2, voice: 2, video: 1 };
@@ -120,9 +121,21 @@ export default async ({ req, res, error }) => {
       const interestedGender = String(body.interestedGender || "");
       const adultDeclaration = body.adultDeclaration === true;
       if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-        || password.length < 8 || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender || !adultDeclaration) {
+        || password.length < 12 || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender || !adultDeclaration
+        || String(body.website || "").trim()) {
         return json(res, { error: "ثبت‌نام فقط برای افراد ۱۸ سال به بالا و با اطلاعات معتبر امکان‌پذیر است." }, 400);
       }
+      const registrationNow = new Date();
+      const emailHash = createHash("sha256").update(email).digest("hex");
+      const forwardedIp = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "").split(",")[0].trim();
+      const rateSubjects = [{ eventType: "register_email", subjectHash: emailHash, maximum: 3, since: new Date(registrationNow.getTime() - 60 * 60 * 1000) }];
+      if (forwardedIp) rateSubjects.push({ eventType: "register_ip", subjectHash: createHash("sha256").update(forwardedIp).digest("hex"), maximum: 10, since: new Date(registrationNow.getTime() - 60 * 60 * 1000) });
+      for (const subject of rateSubjects) {
+        const recent = await tables.listRows({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
+          queries: [Query.equal("eventType", [subject.eventType]), Query.equal("subjectHash", [subject.subjectHash]), Query.greaterThan("$createdAt", subject.since.toISOString()), Query.limit(subject.maximum)], total: false });
+        if (recent.rows.length >= subject.maximum) return json(res, { error: "تعداد درخواست‌های ثبت‌نام بیش از حد مجاز است؛ یک ساعت دیگر دوباره تلاش کن." }, 429);
+      }
+      await Promise.all(rateSubjects.map(subject => tables.createRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS, rowId: ID.unique(), data: { eventType: subject.eventType, subjectHash: subject.subjectHash }, permissions: [] })));
       const existing = await tables.listRows({ databaseId: DATABASE_ID, tableId: USERS,
         queries: [Query.equal("username", [username]), Query.limit(1)], total: false });
       if (existing.rows.length) return json(res, { error: "این نام کاربری قبلاً گرفته شده است." }, 409);

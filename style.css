@@ -533,3 +533,23 @@ button.profile-menu-card{cursor:pointer}
 .legendary-wheel-ten span:nth-child(8){transform:rotate(298deg) translate(18px,-8px)}
 .legendary-wheel-ten span:nth-child(9){transform:rotate(338deg) translate(18px,-8px)}
 .vip-media-note{margin:14px auto;padding:12px 14px;max-width:680px;border:1px solid #d5b66a55;border-radius:14px;background:linear-gradient(120deg,#30233f,#172c34);color:#e9d8b0;font-size:12px;line-height:1.9;text-align:center}
+
+
+/* Clear, upright prize labels and readable prize rows for both wheels */
+.daily-wheel-nine,.legendary-wheel-ten{position:relative}
+.daily-wheel-nine{background:conic-gradient(from -20deg,#315943 0deg 40deg,#80623b 40deg 80deg,#294b60 80deg 120deg,#665080 120deg 160deg,#8b5a3d 160deg 200deg,#285d55 200deg 240deg,#62502f 240deg 280deg,#3b5270 280deg 320deg,#594047 320deg 360deg)!important}
+.daily-wheel-nine span,.legendary-wheel-ten span{position:absolute;left:50%;top:50%;width:28%;margin-left:-14%;height:auto;min-height:25px;display:flex;align-items:center;justify-content:center;padding:3px 2px;border-radius:7px;background:#10151dcc;border:1px solid #fff4;color:#fff;text-align:center;font-size:clamp(9px,2.4vw,12px);font-weight:800;line-height:1.2;white-space:normal;text-shadow:0 1px 2px #000;transform-origin:center}
+.daily-wheel-nine span:nth-child(1),.legendary-wheel-ten span:nth-child(1){transform:rotate(20deg) translateY(-102px) rotate(-20deg)}
+.daily-wheel-nine span:nth-child(2),.legendary-wheel-ten span:nth-child(2){transform:rotate(60deg) translateY(-102px) rotate(-60deg)}
+.daily-wheel-nine span:nth-child(3),.legendary-wheel-ten span:nth-child(3){transform:rotate(100deg) translateY(-102px) rotate(-100deg)}
+.daily-wheel-nine span:nth-child(4),.legendary-wheel-ten span:nth-child(4){transform:rotate(140deg) translateY(-102px) rotate(-140deg)}
+.daily-wheel-nine span:nth-child(5),.legendary-wheel-ten span:nth-child(5){transform:rotate(180deg) translateY(-102px) rotate(-180deg)}
+.daily-wheel-nine span:nth-child(6),.legendary-wheel-ten span:nth-child(6){transform:rotate(220deg) translateY(-102px) rotate(-220deg)}
+.daily-wheel-nine span:nth-child(7),.legendary-wheel-ten span:nth-child(7){transform:rotate(260deg) translateY(-102px) rotate(-260deg)}
+.daily-wheel-nine span:nth-child(8),.legendary-wheel-ten span:nth-child(8){transform:rotate(300deg) translateY(-102px) rotate(-300deg)}
+.daily-wheel-nine span:nth-child(9),.legendary-wheel-ten span:nth-child(9){transform:rotate(340deg) translateY(-102px) rotate(-340deg)}
+.wheel-prize-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px auto 16px;max-width:560px}
+.wheel-prize-rows>div{padding:9px 10px;border:1px solid #c9b27655;border-radius:10px;background:#17231f;color:#f5e8c6;text-align:center;font-size:12px;font-weight:700;line-height:1.55}
+.legendary-prize-rows>div{background:linear-gradient(120deg,#2c2140,#172d37);border-color:#d7b76b66;color:#ffe8b0}
+.wheel-prize-rows>.no-prize-row{background:#38252a;border-color:#b96b6b88;color:#ffd2d2}
+@media(max-width:420px){.daily-wheel-nine span,.legendary-wheel-ten span{width:30%;margin-left:-15%;font-size:9px;padding:2px 1px}.daily-wheel-nine span:nth-child(n),.legendary-wheel-ten span:nth-child(n){transform-origin:center}.daily-wheel-nine span:nth-child(1),.legendary-wheel-ten span:nth-child(1){transform:rotate(20deg) translateY(-86px) rotate(-20deg)}.daily-wheel-nine span:nth-child(2),.legendary-wheel-ten span:nth-child(2){transform:rotate(60deg) translateY(-86px) rotate(-60deg)}.daily-wheel-nine span:nth-child(3),.legendary-wheel-ten span:nth-child(3){transform:rotate(100deg) translateY(-86px) rotate(-100deg)}.daily-wheel-nine span:nth-child(4),.legendary-wheel-ten span:nth-child(4){transform:rotate(140deg) translateY(-86px) rotate(-140deg)}.daily-wheel-nine span:nth-child(5),.legendary-wheel-ten span:nth-child(5){transform:rotate(180deg) translateY(-86px) rotate(-180deg)}.daily-wheel-nine span:nth-child(6),.legendary-wheel-ten span:nth-child(6){transform:rotate(220deg) translateY(-86px) rotate(-220deg)}.daily-wheel-nine span:nth-child(7),.legendary-wheel-ten span:nth-child(7){transform:rotate(260deg) translateY(-86px) rotate(-260deg)}.daily-wheel-nine span:nth-child(8),.legendary-wheel-ten span:nth-child(8){transform:rotate(300deg) translateY(-86px) rotate(-300deg)}.daily-wheel-nine span:nth-child(9),.legendary-wheel-ten span:nth-child(9){transform:rotate(340deg) translateY(-86px) rotate(-340deg)}.wheel-prize-rows>div{font-size:11px;padding:8px 6px}}

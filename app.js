@@ -282,6 +282,13 @@
     ambientMaster.gain.setTargetAtTime(0.0001, now, 0.12);
   }
   function toggleAmbientMusic() {
+    // The first tap on the visible "sound on" control must start playback,
+    // not accidentally mute a soundtrack that has not started yet.
+    if (!ambientMuted && !ambientContext) {
+      if (ambientMode === 'instrumental') startAmbientMusic();
+      updateAmbientButton();
+      return;
+    }
     ambientMuted = !ambientMuted;
     localStorage.setItem('q_ambient_muted', String(ambientMuted));
     if (ambientMuted) stopAmbientMusic();

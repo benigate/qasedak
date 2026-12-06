@@ -662,3 +662,8 @@ button.profile-menu-card{cursor:pointer}
 
 /* Registration anti-bot honeypot: invisible to people, detectable by basic bots. */
 .honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+
+
+/* Cloudflare Turnstile registration challenge */
+.turnstile-widget{display:flex;justify-content:center;align-items:center;min-height:66px;margin:14px auto 4px;max-width:100%;overflow:hidden}
+.turnstile-note{text-align:center;margin:4px 0 12px;font-size:12px}

@@ -91,6 +91,16 @@
   }
 
   const PROFILE_BACKGROUNDS = ['aurora', 'moon', 'forest', 'nebula', 'dawn', 'ocean', 'petals'];
+  let wheelSoundEnabled = localStorage.getItem('q_wheel_sound') !== 'off';
+  function updateWheelSoundToggle() { const b=$('#wheelSoundToggle'); if(!b)return; b.setAttribute('aria-pressed',String(wheelSoundEnabled)); b.textContent=language==='fa'?(wheelSoundEnabled?'🔊 صدای جشن: روشن':'🔇 صدای جشن: خاموش'):(wheelSoundEnabled?'🔊 Celebration sound: on':'🔇 Celebration sound: off'); }
+  function playPrizeCelebration() {
+    if(!wheelSoundEnabled)return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    try { const ctx=new AC(), now=ctx.currentTime, master=ctx.createGain(); master.gain.setValueAtTime(.0001,now); master.gain.exponentialRampToValueAtTime(.2,now+.05); master.gain.exponentialRampToValueAtTime(.0001,now+2.1); master.connect(ctx.destination);
+      [523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.13);g.gain.exponentialRampToValueAtTime(.4,now+i*.13+.04);g.gain.exponentialRampToValueAtTime(.0001,now+i*.13+.42);o.connect(g);g.connect(master);o.start(now+i*.13);o.stop(now+i*.13+.45);});
+      const len=Math.floor(ctx.sampleRate*.48),buf=ctx.createBuffer(1,len,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),boom=ctx.createGain();noise.buffer=buf;filter.type='lowpass';filter.frequency.setValueAtTime(1700,now);filter.frequency.exponentialRampToValueAtTime(130,now+.45);boom.gain.setValueAtTime(.65,now);boom.gain.exponentialRampToValueAtTime(.0001,now+.5);noise.connect(filter);filter.connect(boom);boom.connect(master);noise.start();noise.stop(now+.5);
+      const bass=ctx.createOscillator(),bg=ctx.createGain();bass.type='sine';bass.frequency.setValueAtTime(120,now);bass.frequency.exponentialRampToValueAtTime(38,now+.45);bg.gain.setValueAtTime(.5,now);bg.gain.exponentialRampToValueAtTime(.0001,now+.48);bass.connect(bg);bg.connect(master);bass.start();bass.stop(now+.5);window.setTimeout(()=>ctx.close().catch(()=>{}),2500);
+    } catch(_){}
+  }
   function normalizeProfileBackground(value) {
     return PROFILE_BACKGROUNDS.includes(value) ? value : 'aurora';
   }
@@ -496,6 +506,7 @@
       const faRewards = { 'avatar:meadow':'آواتار معمولی «شکوفه» به کلکسیونت اضافه شد.', 'background:petals':'پس‌زمینهٔ معمولی «شکوفه‌ها» به کلکسیونت اضافه شد.', 'media_bonus:audio':'یک سهمیهٔ اضافهٔ ارسال موسیقی برای امروز گرفتی.', 'media_bonus:photo':'یک سهمیهٔ اضافهٔ ارسال عکس برای امروز گرفتی.', 'media_bonus:voice':'یک سهمیهٔ اضافهٔ ارسال وویس برای امروز گرفتی.' };
       const enRewards = { 'avatar:meadow':'Standard Meadow avatar added to your collection.', 'background:petals':'Standard Petals background added to your collection.', 'media_bonus:audio':'You got one extra music upload for today.', 'media_bonus:photo':'You got one extra photo upload for today.', 'media_bonus:voice':'You got one extra voice message for today.' };
       const rewardText = prize.startsWith('dandelions:') ? (language === 'fa' ? amount + ' قاصدک' : amount + ' dandelions') : (language === 'fa' ? faRewards[prize] : enRewards[prize]);
+      if (!result.alreadyUsed) window.setTimeout(playPrizeCelebration, 4900);
       const message = language === 'fa'
         ? (result.alreadyUsed ? 'این فرصت قبلاً استفاده شده است. جایزهٔ ثبت‌شده: ' : 'تبریک! ') + (rewardText || prize) + (prize.startsWith('dandelions:') && !result.alreadyUsed ? ' به موجودی‌ات اضافه شد.' : '')
         : (result.alreadyUsed ? 'This opportunity was already used. Recorded prize: ' : 'Congratulations! ') + (rewardText || prize) + (prize.startsWith('dandelions:') && !result.alreadyUsed ? ' added to your balance.' : '');
@@ -1346,6 +1357,8 @@
   $('#bioInput').addEventListener('input', updateBioCount);
   $('#saveProfileButton').addEventListener('click', saveProfile);
   $('#releaseButton').addEventListener('click', releaseDandelion);
+  $('#wheelSoundToggle').addEventListener('click', () => { wheelSoundEnabled=!wheelSoundEnabled; localStorage.setItem('q_wheel_sound',wheelSoundEnabled?'on':'off'); updateWheelSoundToggle(); });
+  updateWheelSoundToggle();
   $('#dailyWheelSpinButton').addEventListener('click', () => spinQasedakWheel('spinDailyWheel', '#dailyWheelSpinButton'));
   $('#birthdayWheelSpinButton').addEventListener('click', () => spinQasedakWheel('spinBirthdayLegendaryWheel', '#birthdayWheelSpinButton'));
   $('#chatSendButton').addEventListener('click', sendConnectedMessage);

@@ -82,6 +82,8 @@
           <label for="username" data-fa="نام کاربری یکتا" data-en="Unique username">نام کاربری یکتا</label><input id="username" maxlength="30" autocomplete="username" placeholder="مثلاً dandelion_7">
           <label for="birthDateInput" data-fa="تاریخ تولد" data-en="Date of birth">تاریخ تولد</label><input id="birthDateInput" type="date" min="1900-01-01" required>
           <p class="muted" data-fa="توجه: تاریخ تولد پس از ثبت، به‌هیچ‌وجه قابل تغییر نیست؛ زیرا مبنای محاسبه سن و تخصیص هدیه تولد شماست." data-en="Important: Your date of birth cannot be changed after submission; it determines your age and birthday gifts.">توجه: تاریخ تولد پس از ثبت، به‌هیچ‌وجه قابل تغییر نیست؛ زیرا مبنای محاسبه سن و تخصیص هدیه تولد شماست.</p>
+          <label class="adult-declaration"><input id="adultDeclaration" type="checkbox" required><span data-fa="تأیید می‌کنم ۱۸ سال یا بیشتر دارم و تاریخ تولدم درست است." data-en="I confirm that I am 18 or older and my date of birth is accurate.">تأیید می‌کنم ۱۸ سال یا بیشتر دارم و تاریخ تولدم درست است.</span></label>
+          <p class="muted" data-fa="این تأیید بر اساس اظهار خودت است و احراز هویت رسمی سن محسوب نمی‌شود." data-en="This is a self-declaration, not formal identity-based age verification.">این تأیید بر اساس اظهار خودت است و احراز هویت رسمی سن محسوب نمی‌شود.</p>
           <label for="genderInput" data-fa="جنسیت" data-en="Gender">جنسیت</label><select id="genderInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Woman</option><option value="man">مرد / Man</option></select>
           <label for="interestInput" data-fa="جنسیت موردعلاقه" data-en="Interested in">جنسیت موردعلاقه</label><select id="interestInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Women</option><option value="man">مرد / Men</option><option value="both">هر دو / Both</option></select>
           <label for="emailInput" data-fa="ایمیل (خصوصی؛ برای تأیید و بازیابی)" data-en="Email (private; verification and recovery)">ایمیل (خصوصی؛ برای تأیید و بازیابی)</label><input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com">
@@ -323,6 +325,6 @@
   </nav>
   <div id="avatarLightbox" class="avatar-lightbox hidden" role="dialog" aria-modal="true" aria-label="Profile photo"><button id="avatarLightboxClose" class="avatar-lightbox-close" type="button" aria-label="Close">×</button><img id="avatarLightboxImage" alt="Profile photo" draggable="false"><div class="avatar-lightbox-controls" role="group" aria-label="Photo zoom controls"><button id="avatarZoomOut" type="button" aria-label="Zoom out">−</button><button id="avatarZoomReset" type="button" aria-label="Reset zoom">۱×</button><button id="avatarZoomIn" type="button" aria-label="Zoom in">+</button></div></div>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261206-48"></script>
+  <script src="app.js?v=20261206-49"></script>
 </body>
 </html>

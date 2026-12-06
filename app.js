@@ -26,6 +26,32 @@
   let activeConnectionId = '';
   let cachedMessages = [];
   let profileAccessMigrationAttempted = false;
+  let turnstileWidgetId = null;
+  let turnstileToken = '';
+
+  function renderSignupTurnstile() {
+    if (!window.turnstile || turnstileWidgetId !== null || !$('#signupTurnstile')) return;
+    try {
+      turnstileWidgetId = window.turnstile.render('#signupTurnstile', {
+        sitekey: '0x4AAAAAAGirHZiPkVkD5Z4D',
+        action: 'signup',
+        theme: 'dark',
+        language: language === 'fa' ? 'fa' : 'en',
+        callback: (token) => {
+          turnstileToken = token;
+          setNotice('#authNotice', language === 'fa' ? 'تأیید ضدربات انجام شد؛ حالا می‌توانی حساب بسازی.' : 'Bot check passed. You can create your account.');
+        },
+        'expired-callback': () => { turnstileToken = ''; },
+        'error-callback': () => {
+          turnstileToken = '';
+          setNotice('#authNotice', language === 'fa' ? 'تأیید ضدربات بارگذاری نشد؛ صفحه را تازه‌سازی کن.' : 'Bot verification could not load. Refresh the page.', true);
+        }
+      });
+    } catch (_) {
+      setNotice('#authNotice', language === 'fa' ? 'بارگذاری آزمون ضدربات ممکن نشد؛ صفحه را تازه‌سازی کن.' : 'Could not load bot verification. Refresh the page.', true);
+    }
+  }
+  window.qasedakTurnstileReady = renderSignupTurnstile;
 
   function setNotice(selector, message, isError = false) {
     const element = $(selector);
@@ -271,11 +297,18 @@
       setNotice('#authNotice', language === 'fa' ? 'همهٔ فیلدها را کامل کن و تأیید کن که ۱۸ سال یا بیشتر داری.' : 'Complete all fields and confirm that you are at least 18 years old.', true);
       return;
     }
+    if (!turnstileToken) {
+      setNotice('#authNotice', language === 'fa' ? 'لطفاً ابتدا تأیید کن که ربات نیستی.' : 'Please complete the bot verification first.', true);
+      return;
+    }
+    const signupButton = $('#signupButton');
+    const verifiedTurnstileToken = turnstileToken;
+    signupButton.disabled = true;
     try {
       setNotice('#authNotice', language === 'fa' ? 'در حال ساخت حساب...' : 'Creating account...');
       const registration = await functions.createExecution({
         functionId: 'qasedak-core',
-        body: JSON.stringify({ action: 'register', displayName, username, email, password, birthDate, gender, interestedGender, adultDeclaration, website: $('#signupWebsite').value }),
+        body: JSON.stringify({ action: 'register', displayName, username, email, password, birthDate, gender, interestedGender, adultDeclaration, website: $('#signupWebsite').value, turnstileToken: verifiedTurnstileToken }),
         async: false,
         headers: { 'content-type': 'application/json' }
       });
@@ -294,6 +327,12 @@
       setNotice('#authNotice', language === 'fa' ? 'حساب ساخته شد. لینک تأیید به ایمیلت فرستاده شد؛ صندوق ورودی و هرزنامه را بررسی کن.' : 'Account created. A verification link was sent to your email; check your inbox and spam folder.');
     } catch (error) {
       setNotice('#authNotice', explainError(error), true);
+    } finally {
+      signupButton.disabled = false;
+      turnstileToken = '';
+      if (window.turnstile && turnstileWidgetId !== null) {
+        try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+      }
     }
   }
 
@@ -1379,6 +1418,7 @@
 
 
   applyLanguage();
+  renderSignupTurnstile();
   updateAccountUI();
   processVerificationLink();
   refreshSession();

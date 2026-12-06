@@ -176,51 +176,99 @@
       if (!ambientContext) {
         ambientContext = new AudioCtor();
         ambientMaster = ambientContext.createGain();
-        const filter = ambientContext.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 850;
-        filter.Q.value = 0.45;
+        const limiter = ambientContext.createDynamicsCompressor();
+        limiter.threshold.value = -18;
+        limiter.knee.value = 12;
+        limiter.ratio.value = 4;
+        limiter.attack.value = 0.003;
+        limiter.release.value = 0.22;
         ambientMaster.gain.value = 0.0001;
-        ambientMaster.connect(filter);
-        filter.connect(ambientContext.destination);
+        ambientMaster.connect(limiter);
+        limiter.connect(ambientContext.destination);
+
+        const padFilter = ambientContext.createBiquadFilter();
+        padFilter.type = 'lowpass';
+        padFilter.frequency.value = 1500;
+        const padGain = ambientContext.createGain();
+        padGain.gain.value = 0.075;
+        padFilter.connect(padGain);
+        padGain.connect(ambientMaster);
         ambientVoices = [0,1,2].map((index) => {
           const oscillator = ambientContext.createOscillator();
-          const gain = ambientContext.createGain();
           oscillator.type = index === 1 ? 'triangle' : 'sine';
-          gain.gain.value = index === 0 ? 0.23 : 0.13;
-          oscillator.connect(gain);
-          gain.connect(ambientMaster);
+          oscillator.connect(padFilter);
           oscillator.start();
           return oscillator;
         });
-        const playChord = () => {
-          if (!ambientContext || ambientMuted) return;
-          const now = ambientContext.currentTime;
-          const chord = AMBIENT_CHORDS[ambientChordIndex % AMBIENT_CHORDS.length];
-          ambientVoices.forEach((voice, index) => voice.frequency.setTargetAtTime(chord[index], now, 2.8));
-          ambientChordIndex++;
-          // A very soft, original bell-like accent every other chord.
-          if (ambientChordIndex % 2 === 0) {
-            const bell = ambientContext.createOscillator();
-            const bellGain = ambientContext.createGain();
-            bell.type = 'sine';
-            bell.frequency.value = [440, 523.25, 392, 493.88][ambientChordIndex % 4];
-            bellGain.gain.setValueAtTime(0.0001, now);
-            bellGain.gain.exponentialRampToValueAtTime(0.018, now + 1.8);
-            bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 7);
-            bell.connect(bellGain);
-            bellGain.connect(ambientMaster);
-            bell.start(now);
-            bell.stop(now + 7.1);
-          }
+
+        const beatSeconds = 60 / 112;
+        let beat = 0;
+        const chords = [
+          [110.00, 164.81, 220.00],
+          [98.00, 146.83, 196.00],
+          [130.81, 164.81, 196.00],
+          [87.31, 130.81, 174.61]
+        ];
+        const playKick = (time) => {
+          const osc = ambientContext.createOscillator();
+          const gain = ambientContext.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(115, time);
+          osc.frequency.exponentialRampToValueAtTime(43, time + 0.14);
+          gain.gain.setValueAtTime(0.0001, time);
+          gain.gain.exponentialRampToValueAtTime(0.34, time + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.20);
+          osc.connect(gain); gain.connect(ambientMaster);
+          osc.start(time); osc.stop(time + 0.23);
         };
-        playChord();
-        ambientTimer = window.setInterval(playChord, 12000);
+        const playNoise = (time, duration, level, highpass) => {
+          const length = Math.floor(ambientContext.sampleRate * duration);
+          const buffer = ambientContext.createBuffer(1, length, ambientContext.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+          const source = ambientContext.createBufferSource();
+          const filter = ambientContext.createBiquadFilter();
+          const gain = ambientContext.createGain();
+          source.buffer = buffer;
+          filter.type = 'highpass';
+          filter.frequency.value = highpass;
+          gain.gain.setValueAtTime(level, time);
+          gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+          source.connect(filter); filter.connect(gain); gain.connect(ambientMaster);
+          source.start(time); source.stop(time + duration);
+        };
+        const playBass = (time, frequency) => {
+          const osc = ambientContext.createOscillator();
+          const gain = ambientContext.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(frequency / 2, time);
+          gain.gain.setValueAtTime(0.0001, time);
+          gain.gain.exponentialRampToValueAtTime(0.12, time + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.30);
+          osc.connect(gain); gain.connect(ambientMaster);
+          osc.start(time); osc.stop(time + 0.32);
+        };
+        const tick = () => {
+          if (!ambientContext || ambientMuted || ambientMode !== 'instrumental') return;
+          const now = ambientContext.currentTime + 0.015;
+          const chord = chords[Math.floor(beat / 4) % chords.length];
+          if (beat % 4 === 0) {
+            ambientVoices.forEach((voice, index) => voice.frequency.setTargetAtTime(chord[index], now, 0.35));
+          }
+          playKick(now);
+          if (beat % 4 === 1 || beat % 4 === 3) playNoise(now, 0.16, 0.075, 1600);
+          playNoise(now, 0.035, 0.022, 6500);
+          playBass(now, chord[0]);
+          if (beat % 4 === 2) playNoise(now, 0.045, 0.035, 5000);
+          beat++;
+        };
+        tick();
+        ambientTimer = window.setInterval(tick, beatSeconds * 1000);
       }
       if (ambientContext.state === 'suspended') ambientContext.resume();
       const now = ambientContext.currentTime;
       ambientMaster.gain.cancelScheduledValues(now);
-      ambientMaster.gain.setTargetAtTime(0.42, now, 1.8);
+      ambientMaster.gain.setTargetAtTime(0.34, now, 1.1);
       updateAmbientButton();
     } catch (error) {
       console.warn('Ambient music could not start:', error);

@@ -416,3 +416,23 @@ button.profile-menu-card{cursor:pointer}
 .public-profile-cover.bg-ocean{background:radial-gradient(ellipse at 75% 15%,#9ceee099,transparent 28%),radial-gradient(ellipse at 15% 85%,#157ca099,transparent 50%),linear-gradient(145deg,#071e35,#07536a 55%,#102b4b)}
 @media(max-width:420px){.profile-background-choice{min-height:96px}}
 @media(prefers-reduced-motion:reduce){.profile-background-choice{transition:none}}
+
+
+.profile-background-tier{margin-top:20px}
+.profile-background-tier-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.profile-background-tier-heading h4{margin:0 0 5px;color:#f1eadb;font-size:14px}
+.profile-background-tier-heading p{margin:0;color:#aab8b6;font-size:11px;line-height:1.7}
+.background-tier-tag{flex:none;padding:5px 10px;border-radius:999px;font-size:10px;font-weight:800}
+.background-tier-tag.standard{color:#a7f1dc;background:#2c887344;border:1px solid #8ce2c855}
+.background-tier-tag.premium{color:#f5d99e;background:#a7793033;border:1px solid #e8c77a77}
+.premium-tier{margin-top:24px;padding-top:18px;border-top:1px solid #ffffff18}
+.premium-preview{cursor:default;filter:saturate(.88)}
+.premium-preview::after{content:"✦";position:absolute;top:9px;inset-inline-end:11px;color:#f6dca5;font-size:15px;text-shadow:0 0 12px #f4d28a}
+.premium-preview small{position:relative;z-index:1;display:block;margin-inline-start:7px;color:#eee0c2;font-size:9px;font-weight:500}
+.premium-preview i{position:absolute;z-index:2;top:9px;inset-inline-start:10px;padding:4px 7px;border-radius:8px;background:#090c18b8;color:#f3d89e;font-size:9px;font-style:normal}
+.pro-gothic{background:radial-gradient(ellipse at 50% 12%,#f2d89a99,transparent 23%),linear-gradient(90deg,transparent 42%,#c9a76b55 43% 46%,transparent 47%),linear-gradient(145deg,#10172a,#392d46 52%,#111923)}
+.pro-ancient{background:radial-gradient(ellipse at 50% 20%,#e7b66b88,transparent 28%),linear-gradient(145deg,#1d211c,#70502f 52%,#241a18)}
+.pro-landmark{background:radial-gradient(ellipse at 72% 18%,#f2c98a88,transparent 24%),linear-gradient(145deg,#132b42,#78516a 55%,#172b3b)}
+.pro-cosmos{background:radial-gradient(ellipse at 25% 28%,#e4a4ff99,transparent 25%),radial-gradient(ellipse at 78% 72%,#4b7edb99,transparent 35%),linear-gradient(145deg,#080d24,#24194c 58%,#071b2a)}
+.pro-heaven{background:radial-gradient(ellipse at 55% 8%,#fff0c899,transparent 25%),linear-gradient(145deg,#466e83,#b2a4a1 48%,#496b73)}
+.pro-shadow{background:radial-gradient(ellipse at 80% 10%,#b5484d77,transparent 28%),linear-gradient(145deg,#100f1a,#40232d 54%,#100e17)}

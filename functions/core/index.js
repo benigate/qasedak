@@ -504,10 +504,9 @@ export default async ({ req, res, error }) => {
     }
 
     if (action === "spinDailyWheel" || action === "spinBirthdayLegendaryWheel") {
-      const prefs = await account.getPrefs();
       const today = now().toISOString().slice(0, 10);
       const year = today.slice(0, 4);
-      const birthday = String(prefs.birthDate || "");
+      const birthday = trustedBirthDate;
       const age = ageFromBirthDate(birthday);
       const accountAgeDays = (now().getTime() - new Date(user.$createdAt).getTime()) / 86400000;
       const eligibleAdult = Number.isInteger(age) && age >= 18 && age <= 120;

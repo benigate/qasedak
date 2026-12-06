@@ -916,49 +916,90 @@
   $('#accountButton').addEventListener('click', () => show('account'));
   const avatarLightbox = $('#avatarLightbox');
   const avatarLightboxImage = $('#avatarLightboxImage');
-  let avatarZoom = 1;
-  let avatarPinchStart = 0;
-  let avatarPinchZoom = 1;
+  const avatarZoomIn = $('#avatarZoomIn');
+  const avatarZoomOut = $('#avatarZoomOut');
+  const avatarZoomReset = $('#avatarZoomReset');
+  let avatarZoom = 1, avatarPanX = 0, avatarPanY = 0;
+  const avatarPointers = new Map();
+  let avatarPinchStart = 0, avatarPinchZoom = 1, avatarPanStart = null;
+
   const setAvatarZoom = (value) => {
-    avatarZoom = Math.min(4, Math.max(1, value));
-    avatarLightboxImage.style.transform = 'scale(' + avatarZoom + ')';
+    avatarZoom = Math.min(4, Math.max(1, Number(value) || 1));
+    if (avatarZoom === 1) avatarPanX = avatarPanY = 0;
+    avatarLightboxImage.style.transform = 'translate3d(' + avatarPanX + 'px,' + avatarPanY + 'px,0) scale(' + avatarZoom + ')';
+    avatarLightboxImage.classList.toggle('is-zoomed', avatarZoom > 1);
+    avatarZoomReset.textContent = avatarZoom.toFixed(1).replace(/\\.0$/, '') + '×';
+    avatarZoomOut.disabled = avatarZoom <= 1;
+    avatarZoomIn.disabled = avatarZoom >= 4;
   };
+  const resetAvatarPointers = () => { avatarPointers.clear(); avatarPinchStart = 0; avatarPanStart = null; };
   const closeAvatarLightbox = () => {
     avatarLightbox.classList.add('hidden');
+    resetAvatarPointers();
     setAvatarZoom(1);
+    avatarLightboxImage.removeAttribute('src');
   };
   const openAvatarLightbox = (event) => {
     event.preventDefault();
     event.stopPropagation();
-    const profileImage = $('#profileAvatarImage');
-    if (profileImage.classList.contains('hidden') || !profileImage.getAttribute('src')) return;
-    avatarLightboxImage.src = profileImage.currentSrc || profileImage.src;
+    const image = $('#profileAvatarImage');
+    if (image.classList.contains('hidden') || !image.getAttribute('src')) return;
+    avatarLightboxImage.src = image.currentSrc || image.src;
+    resetAvatarPointers();
     setAvatarZoom(1);
     avatarLightbox.classList.remove('hidden');
+    avatarZoomReset.focus?.();
   };
   $('#profileAvatarImage').addEventListener('click', openAvatarLightbox);
   $('.profile-summary-avatar').addEventListener('click', openAvatarLightbox);
   $('#avatarLightboxClose').addEventListener('click', closeAvatarLightbox);
+  avatarZoomIn.addEventListener('click', () => setAvatarZoom(avatarZoom + 0.5));
+  avatarZoomOut.addEventListener('click', () => setAvatarZoom(avatarZoom - 0.5));
+  avatarZoomReset.addEventListener('click', () => setAvatarZoom(1));
   avatarLightbox.addEventListener('click', (event) => { if (event.target === avatarLightbox) closeAvatarLightbox(); });
-  avatarLightboxImage.addEventListener('wheel', (event) => {
+  avatarLightbox.addEventListener('wheel', (event) => {
+    if (avatarLightbox.classList.contains('hidden')) return;
     event.preventDefault();
     setAvatarZoom(avatarZoom + (event.deltaY < 0 ? 0.2 : -0.2));
   }, { passive: false });
-  avatarLightbox.addEventListener('touchstart', (event) => {
-    if (event.touches.length === 2) {
-      avatarPinchStart = Math.hypot(event.touches[0].clientX - event.touches[1].clientX, event.touches[0].clientY - event.touches[1].clientY);
+  avatarLightboxImage.addEventListener('dblclick', (event) => { event.preventDefault(); setAvatarZoom(avatarZoom > 1 ? 1 : 2); });
+  avatarLightbox.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('button') || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    avatarLightbox.setPointerCapture?.(event.pointerId);
+    avatarPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (avatarPointers.size === 2) {
+      const p = [...avatarPointers.values()];
+      avatarPinchStart = Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
       avatarPinchZoom = avatarZoom;
+      avatarPanStart = null;
+    } else if (avatarPointers.size === 1 && avatarZoom > 1) {
+      avatarPanStart = { x:event.clientX,y:event.clientY,px:avatarPanX,py:avatarPanY };
     }
-  }, { passive: true });
-  avatarLightbox.addEventListener('touchmove', (event) => {
-    if (event.touches.length === 2 && avatarPinchStart) {
-      event.preventDefault();
-      const distance = Math.hypot(event.touches[0].clientX - event.touches[1].clientX, event.touches[0].clientY - event.touches[1].clientY);
-      setAvatarZoom(avatarPinchZoom * distance / avatarPinchStart);
+  });
+  avatarLightbox.addEventListener('pointermove', (event) => {
+    if (!avatarPointers.has(event.pointerId)) return;
+    avatarPointers.set(event.pointerId, { x:event.clientX,y:event.clientY });
+    if (avatarPointers.size >= 2 && avatarPinchStart) {
+      const p=[...avatarPointers.values()];
+      const distance=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      setAvatarZoom(avatarPinchZoom*distance/avatarPinchStart);
+    } else if (avatarPointers.size === 1 && avatarPanStart && avatarZoom > 1) {
+      avatarPanX=avatarPanStart.px+event.clientX-avatarPanStart.x;
+      avatarPanY=avatarPanStart.py+event.clientY-avatarPanStart.y;
+      setAvatarZoom(avatarZoom);
     }
-  }, { passive: false });
-  avatarLightbox.addEventListener('touchend', (event) => { if (event.touches.length < 2) avatarPinchStart = 0; });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeAvatarLightbox(); });
+  });
+  const finishAvatarPointer = (event) => {
+    avatarPointers.delete(event.pointerId);
+    if (avatarPointers.size < 2) avatarPinchStart=0;
+    if (avatarPointers.size === 1 && avatarZoom > 1) {
+      const p=[...avatarPointers.values()][0];
+      avatarPanStart={x:p.x,y:p.y,px:avatarPanX,py:avatarPanY};
+    } else avatarPanStart=null;
+  };
+  avatarLightbox.addEventListener('pointerup',finishAvatarPointer);
+  avatarLightbox.addEventListener('pointercancel',finishAvatarPointer);
+  document.addEventListener('keydown',(event)=>{if(event.key==='Escape'&&!avatarLightbox.classList.contains('hidden'))closeAvatarLightbox();});
   $('#profileAvatarButton').addEventListener('click', () => {
     if (!currentUser || !currentUser.emailVerification) {
       setNotice('#profileNotice', language === 'fa' ? 'برای تغییر عکس، ابتدا ایمیل حسابت را تأیید کن.' : 'Verify your email before changing your photo.', true);

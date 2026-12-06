@@ -484,7 +484,7 @@
     const wheel = $(selector);
     const index = prizes.indexOf(prize);
     if (!wheel || index < 0) return;
-    const centerAngles = prizes.length === 10 ? Array.from({length:10}, (_, i) => 18 + i * 36) : prizes.length === 8 ? [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5] : [60, 180, 300];
+    const centerAngles = prizes.length === 9 ? Array.from({length:9}, (_, i) => 20 + i * 40) : prizes.length === 8 ? [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5] : [60, 180, 300];
     const target = 360 * 6 + (360 - centerAngles[index]);
     wheel.style.transition = 'none';
     wheel.style.transform = 'rotate(0deg)';

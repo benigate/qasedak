@@ -393,37 +393,51 @@ export default async ({ req, res, error }) => {
     }
 
     async function expireEncounters() {
-      // One bounded query is enough for expiry maintenance. The former second
-      // query repeated the same encounter scan just to find expired gift requests.
+      // Combine encounter and gift expiry into one bounded query while preserving
+      // their independent deadlines.
+      const currentTime = now().toISOString();
       const pending = await tables.listRows({
         databaseId: DATABASE_ID, tableId: ENCOUNTERS,
         queries: [
           Query.or([Query.equal("userAId", [user.$id]), Query.equal("userBId", [user.$id])]),
-          Query.equal("status", ["pending", "awaiting_sacrifice"]),
-          Query.lessThan("expiresAt", now().toISOString()),
+          Query.or([
+            Query.and([
+              Query.equal("status", ["pending", "awaiting_sacrifice"]),
+              Query.lessThan("expiresAt", currentTime)
+            ]),
+            Query.and([
+              Query.equal("status", ["awaiting_sacrifice"]),
+              Query.equal("sacrificeStatus", ["pending"]),
+              Query.lessThan("sacrificeExpiresAt", currentTime)
+            ])
+          ]),
           Query.limit(100)
         ],
         total: false
       });
       for (const encounter of pending.rows) {
-        if (encounter.status === "awaiting_sacrifice"
+        const encounterExpired = encounter.expiresAt
+          && new Date(encounter.expiresAt).getTime() < Date.now();
+        const giftExpired = encounter.status === "awaiting_sacrifice"
           && encounter.sacrificeStatus === "pending"
           && encounter.sacrificeExpiresAt
-          && new Date(encounter.sacrificeExpiresAt).getTime() < Date.now()) {
+          && new Date(encounter.sacrificeExpiresAt).getTime() < Date.now();
+        if (giftExpired) {
           await tables.updateRow({ databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
             data: { sacrificeStatus: "expired" } });
         }
-        await runTransaction([
-          { kind: "update", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
-            data: { status: "expired" } },
-          { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionAId,
-            data: { status: "traveling", encounterId: "" } },
-          { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionBId,
-            data: { status: "traveling", encounterId: "" } }
-        ]);
+        if (encounterExpired) {
+          await runTransaction([
+            { kind: "update", databaseId: DATABASE_ID, tableId: ENCOUNTERS, rowId: encounter.$id,
+              data: { status: "expired" } },
+            { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionAId,
+              data: { status: "traveling", encounterId: "" } },
+            { kind: "update", databaseId: DATABASE_ID, tableId: DANDELIONS, rowId: encounter.dandelionBId,
+              data: { status: "traveling", encounterId: "" } }
+          ]);
+        }
       }
     }
-
     async function reconcileQueuedDandelion(prefs) {
       // Both people may already have paid for and released a dandelion while
       // an older terminal encounter prevented pairing. Reconcile that existing

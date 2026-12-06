@@ -683,3 +683,27 @@ button.profile-menu-card{cursor:pointer}
 .ambient-music-status{flex-basis:100%;text-align:center;color:#aeb9ad;font-size:10px;line-height:1.5}
 .ambient-music-toggle{cursor:pointer}
 @media(max-width:560px){.top-actions{gap:7px}.ambient-music-controls{gap:5px}.ambient-mode-button{padding:6px 8px;font-size:10px}.ambient-music-toggle{padding:6px 8px!important}}
+
+
+/* Move music controls into the free lower-right area, above mobile navigation. */
+.ambient-music-controls{
+  position:fixed;
+  z-index:80;
+  right:max(14px,calc((100vw - 620px)/2 + 20px));
+  bottom:calc(88px + env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:7px;
+  max-width:min(94vw,320px);
+  padding:9px;
+  border:1px solid #bca36b55;
+  border-radius:16px;
+  background:linear-gradient(145deg,#101c1bdc,#171426e8);
+  box-shadow:0 8px 28px #0007,0 0 18px #bca36b12;
+  backdrop-filter:blur(12px);
+}
+.ambient-music-status{max-width:100%;text-align:right}
+@media(max-width:560px){
+  .ambient-music-controls{right:12px;bottom:calc(82px + env(safe-area-inset-bottom));padding:8px;gap:6px}
+}

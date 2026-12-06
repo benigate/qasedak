@@ -279,8 +279,15 @@
       if (execution.statusCode < 200 || execution.statusCode >= 300 || !result.email) {
         throw new Error(result.error || (language === 'fa' ? 'نام کاربری یا گذرواژه درست نیست.' : 'Username or password is incorrect.'));
       }
-      // Create the browser session through the client SDK. A server-created
-      // email/password session cannot be exchanged with createSession(token).
+      // Reuse an existing session for the same account; Appwrite rejects
+      // creating another browser session while one is already active.
+      let activeUser = null;
+      try { activeUser = await account.get(); } catch {}
+      if (activeUser && activeUser.email.toLowerCase() === result.email.toLowerCase()) {
+        await finishLogin();
+        return;
+      }
+      if (activeUser) await account.deleteSession({ sessionId: 'current' });
       await account.createEmailPasswordSession({ email: result.email, password });
       await finishLogin();
     } catch (error) {
@@ -298,6 +305,15 @@
     const button = $('#emailLoginButton'); button.disabled = true;
     try {
       setNotice('#loginNotice', language === 'fa' ? 'در حال ورود...' : 'Signing in...');
+      let activeUser = null;
+      try { activeUser = await account.get(); } catch {}
+      if (activeUser) {
+        setNotice('#loginNotice', language === 'fa'
+          ? 'از قبل وارد حساب هستی. برای تغییر حساب، ابتدا از حساب فعلی خارج شو.'
+          : 'You are already signed in. Sign out before switching accounts.', true);
+        await finishLogin();
+        return;
+      }
       await account.createEmailPasswordSession({ email, password });
       await finishLogin();
     } catch (error) {

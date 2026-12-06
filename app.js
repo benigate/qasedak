@@ -1145,6 +1145,18 @@
     const note = $('#collectionInventoryNotice');
     note.textContent = language === 'fa' ? 'در حال همگام‌سازی موجودی...' : 'Syncing your inventory...';
     const result = await callCore('inventory');
+    const missionResult = await callCore('missionStatus');
+    const firstMission = (missionResult.missions || []).find(item => item.key === 'first_connection');
+    const missionState = $('#firstConnectionMissionState');
+    const claimButton = $('#claimFirstConnectionReward');
+    if (missionState && firstMission) {
+      missionState.textContent = firstMission.claimed
+        ? (language === 'fa' ? 'پاداش دریافت شده' : 'Reward claimed')
+        : firstMission.completed ? (language === 'fa' ? 'آمادهٔ دریافت' : 'Ready to claim')
+          : (language === 'fa' ? 'هنوز کامل نشده' : 'Not completed yet');
+      missionState.classList.toggle('locked', !firstMission.completed || firstMission.claimed);
+    }
+    if (claimButton && firstMission) claimButton.disabled = !firstMission.completed || firstMission.claimed;
     const owned = new Set((result.items || []).filter(item => item.status === 'owned').map(item => item.itemId));
     document.querySelectorAll('[data-inventory-item]').forEach(card => {
       const isOwned = owned.has(card.dataset.inventoryItem);
@@ -1163,6 +1175,20 @@
       : 'Six backgrounds, the starter avatar and Dawn frame are recorded in secure inventory; other premium designs remain previews.';
     return result;
   }
+
+  $('#claimFirstConnectionReward').addEventListener('click', async () => {
+    const button = $('#claimFirstConnectionReward');
+    if (!currentUser || button.disabled) return;
+    button.disabled = true;
+    try {
+      await callCore('claimMissionReward', { missionKey: 'first_connection' });
+      await refreshCollectionInventory();
+      $('#collectionInventoryNotice').textContent = language === 'fa' ? 'قاب نشان باستان به کلکسیونت اضافه شد.' : 'Ancient Crest has been added to your collection.';
+    } catch (error) {
+      $('#collectionInventoryNotice').textContent = explainError(error);
+      button.disabled = false;
+    }
+  });
 
   $('#profileCollectionShortcut').addEventListener('click', async () => {
     if (!currentUser || !currentProfile) return;

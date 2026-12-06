@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261206-24">
+  <link rel="stylesheet" href="style.css?v=20261206-25">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -29,13 +29,12 @@
       </div>
       <div class="stats"><div><strong id="seedCount">3</strong><span data-fa="قاصدک‌های تو" data-en="Your dandelions">قاصدک‌های تو</span></div><div><strong>∞</strong><span data-fa="احتمال‌ها" data-en="Possibilities">احتمال‌ها</span></div></div>
       <button class="primary" data-go="world" data-fa="رفتن به جهان" data-en="Explore the world">رفتن به جهان</button>
+      <button class="secondary" data-go="wheel" data-fa="گردونه‌های قاصدک" data-en="Qasedak wheels">گردونه‌های قاصدک</button>
     </section>
     <section id="worldView" class="view">
-      <p class="eyebrow" data-fa="جهان قاصدک" data-en="The dandelion world">جهان قاصدک</p>
-      <h2 data-fa="شاید چیزی اینجا منتظر توست" data-en="Something may be waiting here">شاید چیزی اینجا منتظر توست</h2>
-      <article class="place"><span>◌</span><div><h3 data-fa="چشمه حیات" data-en="The Spring of Life">چشمه حیات</h3><p data-fa="چشمه‌ای کوچک و پنهان؛ آب آرام، رازی قدیمی." data-en="A small hidden spring, holding an old secret.">چشمه‌ای کوچک و پنهان؛ آب آرام، رازی قدیمی.</p></div></article>
-      <article class="place"><span>♧</span><div><h3 data-fa="درخت ممنوعه" data-en="The Forbidden Tree">درخت ممنوعه</h3><p data-fa="درختی که فقط رهگذران صبور پیدایش می‌کنند." data-en="A tree found only by patient wanderers.">درختی که فقط رهگذران صبور پیدایش می‌کنند.</p></div></article>
-      <article class="place"><span>⌂</span><div><h3 data-fa="معبد فراموش‌شده" data-en="The Forgotten Temple">معبد فراموش‌شده</h3><p data-fa="نشانی از تمدنی که قصه‌هایش هنوز زنده‌اند." data-en="A trace of a civilization whose stories remain.">نشانی از تمدنی که قصه‌هایش هنوز زنده‌اند.</p></div></article>
+      <p class="eyebrow" data-fa="گوشه‌ای برای رشد" data-en="A place to grow">گوشه‌ای برای رشد</p>
+      <h2 data-fa="مزرعهٔ قاصدک" data-en="Qasedak Farm">مزرعهٔ قاصدک</h2>
+      <div class="account-status"><strong data-fa="به‌زودی" data-en="Coming soon">به‌زودی</strong><p data-fa="مزرعه فعلاً در حال آماده‌سازی است. جزئیات و کاربردهایش بعداً با تصمیم تو اضافه می‌شوند." data-en="The farm is being prepared. Its features will be added later according to your direction.">مزرعه فعلاً در حال آماده‌سازی است. جزئیات و کاربردهایش بعداً با تصمیم تو اضافه می‌شوند.</p></div>
     </section>
     <section id="accountView" class="view">
       <p class="eyebrow" data-fa="ورود به جهان قاصدک" data-en="Enter the Qasedak world">ورود به جهان قاصدک</p>
@@ -264,7 +263,15 @@
       <h3 data-fa="نشان‌های تو" data-en="Your badges">نشان‌های تو</h3>
       <div id="badgeList" class="badge-list"><p class="empty">هنوز نشانی نگرفته‌ای.</p></div>
     </section>
-    <section id="wheelView" class="view"><p class="eyebrow" data-fa="یک لحظهٔ جادویی" data-en="A little moment of magic">یک لحظهٔ جادویی</p><h2 data-fa="گردونهٔ بخت قاصدک" data-en="Qasedak Wheel of Fortune">گردونهٔ بخت قاصدک</h2><p class="muted" data-fa="بچرخان و یک پیام الهام‌بخش برای امروزت پیدا کن." data-en="Spin for a little inspiration today.">بچرخان و یک پیام الهام‌بخش برای امروزت پیدا کن.</p><div class="wheel-wrap"><div class="wheel-pointer">▼</div><div id="fortuneWheel" class="fortune-wheel"><span>امید</span><span>راز</span><span>آرامش</span><span>جرئت</span><span>رویا</span><span>شگفتی</span><span>نور</span><span>آغاز</span></div></div><button id="spinButton" class="primary" data-fa="چرخاندن گردونه" data-en="Spin the wheel">چرخاندن گردونه</button><p id="wheelResult" class="wheel-result" aria-live="polite"></p><p class="muted wheel-note" data-fa="این نسخه فقط پیام‌های الهام‌بخش دارد؛ هنوز جایزهٔ واقعی یا خریدی به آن متصل نیست." data-en="This version offers inspirational messages only; no real prizes or purchases are connected yet.">این نسخه فقط پیام‌های الهام‌بخش دارد؛ هنوز جایزهٔ واقعی یا خریدی به آن متصل نیست.</p></section>
+    <section id="wheelView" class="view">
+      <p class="eyebrow" data-fa="فرصت‌های قاصدک" data-en="Qasedak opportunities">فرصت‌های قاصدک</p>
+      <h2 data-fa="گردونه‌های قاصدک" data-en="Qasedak Wheels">گردونه‌های قاصدک</h2>
+      <p class="muted" data-fa="هر فرصت سهمیه و زمان مستقل خودش را دارد." data-en="Each opportunity has its own independent allowance and schedule.">هر فرصت سهمیه و زمان مستقل خودش را دارد.</p>
+      <div class="place"><span>✧</span><div><h3 data-fa="گردونهٔ روزانه" data-en="Daily wheel">گردونهٔ روزانه</h3><p data-fa="روزی یک چرخش رایگان با جایزه‌های معمولی." data-en="One free daily spin with standard rewards.">روزی یک چرخش رایگان با جایزه‌های معمولی.</p><small data-fa="به‌زودی" data-en="Coming soon">به‌زودی</small></div></div>
+      <div class="place"><span>🎂</span><div><h3 data-fa="فرصت روز تولد" data-en="Birthday opportunity">فرصت روز تولد</h3><p data-fa="هدیه و چرخش ویژهٔ تولد؛ مستقل از سهمیهٔ روزانه." data-en="A birthday gift and special spin, separate from the daily allowance.">هدیه و چرخش ویژهٔ تولد؛ مستقل از سهمیهٔ روزانه.</p><small data-fa="به‌زودی" data-en="Coming soon">به‌زودی</small></div></div>
+      <div class="place"><span>🌙</span><div><h3 data-fa="فرصت اول هر ماه" data-en="First-of-month opportunity">فرصت اول هر ماه</h3><p data-fa="هدیه و چرخش ماهانه؛ مستقل از سهمیهٔ روزانه." data-en="A monthly gift and spin, separate from the daily allowance.">هدیه و چرخش ماهانه؛ مستقل از سهمیهٔ روزانه.</p><small data-fa="به‌زودی" data-en="Coming soon">به‌زودی</small></div></div>
+      <div class="place"><span>♛</span><div><h3 data-fa="گردونهٔ افسانه‌ای" data-en="Legendary wheel">گردونهٔ افسانه‌ای</h3><p data-fa="برای جایزه‌های کمیاب و ویژه؛ پرداخت فقط پس از آماده‌شدن و بررسی سازوکار امن فعال می‌شود." data-en="For rare and special rewards; payment will only be enabled after a secure flow is ready and reviewed.">برای جایزه‌های کمیاب و ویژه؛ پرداخت فقط پس از آماده‌شدن و بررسی سازوکار امن فعال می‌شود.</p><small data-fa="به‌زودی" data-en="Coming soon">به‌زودی</small></div></div>
+    </section>
     <section id="messagesView" class="view chat-view">
       <div id="chatInboxView">
         <p class="eyebrow" data-fa="پیام‌های قاصدک" data-en="Qasedak messages">پیام‌های قاصدک</p>
@@ -310,13 +317,13 @@
     </section>  </main>
   <nav class="bottom-nav" aria-label="Main navigation">
     <button data-view="home" class="selected"><span>⌂</span><small data-fa="خانه" data-en="Home">خانه</small></button>
-    <button data-view="world"><span>✧</span><small data-fa="اکتشاف" data-en="Explore">اکتشاف</small></button>
+    <button data-view="world"><span>✧</span><small data-fa="مزرعه" data-en="Farm">مزرعه</small></button>
     <button data-view="messages"><span>☰</span><i id="messagesUnreadDot" class="messages-status-dot" aria-label="بدون پیام خوانده‌نشده"></i><small data-fa="پیام‌ها" data-en="Messages">پیام‌ها</small></button>
     <button data-view="encounters"><span>✧</span><small data-fa="آشنایی‌ها" data-en="Connections">آشنایی‌ها</small></button>
     <button data-view="profile"><span>♙</span><small data-fa="پروفایل" data-en="Profile">پروفایل</small></button>
   </nav>
   <div id="avatarLightbox" class="avatar-lightbox hidden" role="dialog" aria-modal="true" aria-label="Profile photo"><button id="avatarLightboxClose" class="avatar-lightbox-close" type="button" aria-label="Close">×</button><img id="avatarLightboxImage" alt="Profile photo" draggable="false"><div class="avatar-lightbox-controls" role="group" aria-label="Photo zoom controls"><button id="avatarZoomOut" type="button" aria-label="Zoom out">−</button><button id="avatarZoomReset" type="button" aria-label="Reset zoom">۱×</button><button id="avatarZoomIn" type="button" aria-label="Zoom in">+</button></div></div>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261206-45"></script>
+  <script src="app.js?v=20261206-46"></script>
 </body>
 </html>

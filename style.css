@@ -553,3 +553,109 @@ button.profile-menu-card{cursor:pointer}
 .legendary-prize-rows>div{background:linear-gradient(120deg,#2c2140,#172d37);border-color:#d7b76b66;color:#ffe8b0}
 .wheel-prize-rows>.no-prize-row{background:#38252a;border-color:#b96b6b88;color:#ffd2d2}
 @media(max-width:420px){.daily-wheel-nine span,.legendary-wheel-ten span{width:30%;margin-left:-15%;font-size:9px;padding:2px 1px}.daily-wheel-nine span:nth-child(n),.legendary-wheel-ten span:nth-child(n){transform-origin:center}.daily-wheel-nine span:nth-child(1),.legendary-wheel-ten span:nth-child(1){transform:rotate(20deg) translateY(-86px) rotate(-20deg)}.daily-wheel-nine span:nth-child(2),.legendary-wheel-ten span:nth-child(2){transform:rotate(60deg) translateY(-86px) rotate(-60deg)}.daily-wheel-nine span:nth-child(3),.legendary-wheel-ten span:nth-child(3){transform:rotate(100deg) translateY(-86px) rotate(-100deg)}.daily-wheel-nine span:nth-child(4),.legendary-wheel-ten span:nth-child(4){transform:rotate(140deg) translateY(-86px) rotate(-140deg)}.daily-wheel-nine span:nth-child(5),.legendary-wheel-ten span:nth-child(5){transform:rotate(180deg) translateY(-86px) rotate(-180deg)}.daily-wheel-nine span:nth-child(6),.legendary-wheel-ten span:nth-child(6){transform:rotate(220deg) translateY(-86px) rotate(-220deg)}.daily-wheel-nine span:nth-child(7),.legendary-wheel-ten span:nth-child(7){transform:rotate(260deg) translateY(-86px) rotate(-260deg)}.daily-wheel-nine span:nth-child(8),.legendary-wheel-ten span:nth-child(8){transform:rotate(300deg) translateY(-86px) rotate(-300deg)}.daily-wheel-nine span:nth-child(9),.legendary-wheel-ten span:nth-child(9){transform:rotate(340deg) translateY(-86px) rotate(-340deg)}.wheel-prize-rows>div{font-size:11px;padding:8px 6px}}
+
+
+/* Celestial / legendary wheel art direction */
+.legendary-wheel-card{
+  isolation:isolate;
+  border:1px solid #d9bd7a;
+  border-radius:26px;
+  background:
+    radial-gradient(ellipse at 50% 28%,#4a2d70 0,#241b3d 34%,#101827 72%,#090f1b 100%);
+  box-shadow:0 22px 65px #050611c9,inset 0 1px 0 #fff2,inset 0 0 55px #a77be022;
+}
+.legendary-wheel-card:before{
+  content:"✦       ·      ✧        ·       ✦";
+  position:absolute;inset:12px 0 auto;
+  color:#e8d6a5;font-size:13px;letter-spacing:10px;text-align:center;
+  text-shadow:0 0 12px #bca0ff;opacity:.8;pointer-events:none
+}
+.legendary-wheel-card:after{
+  content:"✧  THE CELESTIAL WHEEL  ✧";
+  display:block;margin:10px auto 0;
+  color:#d9c18b;text-align:center;font-size:9px;letter-spacing:3px;
+  text-shadow:0 0 12px #b38bff;opacity:.8
+}
+.legendary-wheel-card h3{
+  font-size:clamp(20px,5vw,25px);
+  letter-spacing:.02em;
+  color:#fff0c1;
+  text-shadow:0 2px 0 #3b2454,0 0 18px #c59affaa;
+}
+.legendary-wheel-card .wheel-wrap{
+  width:min(88vw,370px);
+  margin:34px auto 22px;
+  padding:13px;
+  filter:drop-shadow(0 0 15px #a77bff88) drop-shadow(0 12px 20px #000b);
+}
+.legendary-wheel-card .wheel-wrap:before{
+  content:"";
+  position:absolute;inset:0;border-radius:50%;
+  border:2px solid #f4dda1;
+  box-shadow:0 0 0 5px #4e347b,0 0 0 8px #c8a75d,0 0 26px 13px #a87dff77,inset 0 0 20px #fff5;
+  animation:legendary-aura 3.4s ease-in-out infinite;
+  pointer-events:none;z-index:5
+}
+.legendary-wheel-card .wheel-wrap:after{
+  content:"";
+  position:absolute;inset:7px;border-radius:50%;pointer-events:none;z-index:2;
+  background:repeating-conic-gradient(from 0deg,#fff0 0deg 9.5deg,#fff5 9.7deg 10deg);
+  mask:radial-gradient(circle,transparent 0 67%,#000 68% 100%);
+  opacity:.65
+}
+.legendary-wheel{
+  border:11px solid #f4d98c;
+  outline:3px solid #533b79;
+  outline-offset:4px;
+  background:conic-gradient(from -20deg,
+    #6b3d91 0deg 40deg,#c18a42 40deg 80deg,#236578 80deg 120deg,
+    #75458d 120deg 160deg,#b8793e 160deg 200deg,#287b70 200deg 240deg,
+    #65418c 240deg 280deg,#d09b4b 280deg 320deg,#245a80 320deg 360deg)!important;
+  box-shadow:inset 0 0 0 2px #fff6,inset 0 0 38px #090b22aa,0 0 0 2px #fff3,0 0 30px #c7a2ff77;
+}
+.legendary-wheel:after{
+  content:"✦";
+  position:absolute;inset:12% 0 auto;text-align:center;
+  color:#fff2c4;font-size:25px;opacity:.85;
+  text-shadow:0 0 8px #fff,0 0 20px #e6bfff;
+}
+.legendary-wheel-ten span{
+  width:29%;margin-left:-14.5%;
+  min-height:29px;padding:4px 2px;
+  border:1px solid #ffe6a9aa;border-radius:8px;
+  background:linear-gradient(145deg,#16152dcc,#34234cdd);
+  color:#fff7dc;font-size:clamp(10px,2.7vw,13px);
+  font-weight:900;line-height:1.15;
+  box-shadow:0 2px 8px #08061199,inset 0 1px 0 #fff4;
+  text-shadow:0 1px 2px #000,0 0 8px #fff3;
+  z-index:1
+}
+.legendary-wheel-card .wheel-hub{
+  width:72px;height:72px;border:5px double #fff0b4;
+  background:radial-gradient(circle at 35% 25%,#fff0bd 0,#a77bd5 18%,#51316f 53%,#171329 100%);
+  color:#fff0b7;font-size:31px;
+  box-shadow:0 0 0 4px #392655,0 0 0 7px #d4b16a,0 0 26px #e8c17c;
+  text-shadow:0 0 10px #fff
+}
+.legendary-wheel-card .wheel-pointer{
+  top:-5px;color:#fff0b0;font-size:42px;
+  filter:drop-shadow(0 0 7px #f4d88b);
+  text-shadow:0 2px 4px #000,0 0 14px #ffe6a0
+}
+.legendary-wheel-card .wheel-prize-rows>div{
+  border:1px solid #d8bd7c77;
+  background:linear-gradient(145deg,#30234a,#172d3a);
+  color:#fff0c7;
+  box-shadow:inset 0 1px 0 #fff2,0 5px 12px #0003
+}
+.legendary-wheel-card .wheel-prize-rows>div:nth-child(3n+1){border-color:#d5b66d99}
+.legendary-wheel-card .wheel-prize-rows{gap:9px;margin-top:18px}
+.legendary-wheel-card .muted{color:#d7c9e8}
+@media(max-width:420px){
+ .legendary-wheel-card .wheel-wrap{width:min(90vw,340px);padding:11px}
+ .legendary-wheel-ten span{width:30%;margin-left:-15%;font-size:9px;min-height:25px;padding:3px 1px}
+ .legendary-wheel-card .wheel-hub{width:62px;height:62px}
+}
+@media(prefers-reduced-motion:reduce){
+ .legendary-wheel-card .wheel-wrap:before{animation:none}
+}

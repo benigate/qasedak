@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v26-music-modes';
+const CACHE = 'qasedak-v27-music-controls-position';
 const FILES = [
   './',
   './index.html',

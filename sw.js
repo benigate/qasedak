@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v23-security-hardening';
+const CACHE = 'qasedak-v24-turnstile-registration';
 const FILES = [
   './',
   './index.html',

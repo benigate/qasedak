@@ -33,7 +33,7 @@ const json = (res, data, status = 200) => res.json(data, status);
 const pairKey = (a, b) => [a, b].sort().join(":");
 const now = () => new Date();
 const ageFromBirthDate = (value) => {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value || ""))) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return null;
   const [year, month, day] = String(value).split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
@@ -109,7 +109,7 @@ export default async ({ req, res, error }) => {
       const age = ageFromBirthDate(birthDate);
       const gender = String(body.gender || "");
       const interestedGender = String(body.interestedGender || "");
-      if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+      if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
         || password.length < 8 || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender) {
         return json(res, { error: "ثبت‌نام فقط برای افراد ۱۸ سال به بالا و با اطلاعات معتبر امکان‌پذیر است." }, 400);
       }
@@ -464,7 +464,10 @@ export default async ({ req, res, error }) => {
       const today = now().toISOString().slice(0, 10);
       const year = today.slice(0, 4);
       const birthday = String(prefs.birthDate || "");
-      const isBirthday = /^\d{4}-\d{2}-\d{2}$/.test(birthday) && birthday.slice(5) === today.slice(5);
+      const age = ageFromBirthDate(birthday);
+      const accountAgeDays = (now().getTime() - new Date(user.$createdAt).getTime()) / 86400000;
+      const eligibleAdult = Number.isInteger(age) && age >= 18 && age <= 120;
+      const isBirthday = eligibleAdult && accountAgeDays >= 30 && /^\d{4}-\d{2}-\d{2}$/.test(birthday) && birthday.slice(5) === today.slice(5);
       const [daily, birthdayClaim] = await Promise.all([
         tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
           queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", ["wheel:daily:" + today]), Query.limit(1)], total: false }),
@@ -482,9 +485,14 @@ export default async ({ req, res, error }) => {
       const today = now().toISOString().slice(0, 10);
       const year = today.slice(0, 4);
       const birthday = String(prefs.birthDate || "");
-      const isBirthday = /^\d{4}-\d{2}-\d{2}$/.test(birthday) && birthday.slice(5) === today.slice(5);
+      const age = ageFromBirthDate(birthday);
+      const accountAgeDays = (now().getTime() - new Date(user.$createdAt).getTime()) / 86400000;
+      const eligibleAdult = Number.isInteger(age) && age >= 18 && age <= 120;
+      const isBirthday = eligibleAdult && accountAgeDays >= 30 && /^\d{4}-\d{2}-\d{2}$/.test(birthday) && birthday.slice(5) === today.slice(5);
       const isDaily = action === "spinDailyWheel";
-      if (!isDaily && !isBirthday) return json(res, { error: "The birthday Legendary spin is available on your verified birthday only." }, 403);
+      if (!eligibleAdult) return json(res, { error: "این قابلیت فقط برای افراد ۱۸ سال به بالا فعال است." }, 403);
+      if (!isDaily && accountAgeDays < 30) return json(res, { error: "هدیه تولد پس از گذشت ۳۰ روز از ساخت حساب فعال می‌شود." }, 403);
+      if (!isDaily && !isBirthday) return json(res, { error: "The birthday Legendary spin is available on your birthday only." }, 403);
       const rewardKey = isDaily ? "wheel:daily:" + today : "wheel:birthday:" + year;
       const previous = await tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
         queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", [rewardKey]), Query.limit(1)], total: false });

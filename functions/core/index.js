@@ -24,14 +24,15 @@ const STARTER_COSMETIC_CATALOG = Object.freeze({
 });
 const COSMETIC_CATALOG = Object.freeze({
   ...STARTER_COSMETIC_CATALOG,
-  "avatar:meadow": { itemType: "avatar", itemName: "Meadow Blossom" }
+  "avatar:meadow": { itemType: "avatar", itemName: "Meadow Blossom" },
+  "avatar:celestial": { itemType: "avatar", itemName: "Celestial Crown" }
 });
 const STARTER_BACKGROUND_CATALOG = Object.freeze({
   aurora: "Dream aurora", moon: "Silver moon", forest: "Mystic forest",
   nebula: "Violet nebula", dawn: "First light", ocean: "Quiet ocean"
 });
 const BACKGROUND_CATALOG = Object.freeze({
-  ...STARTER_BACKGROUND_CATALOG, petals: "Petals"
+  ...STARTER_BACKGROUND_CATALOG, petals: "Petals", nebula: "Royal Nebula"
 });
 const STARTING_SEEDS = 3;
 const ENCOUNTER_HOURS = 48;
@@ -531,13 +532,21 @@ export default async ({ req, res, error }) => {
         return json(res, { ok: true, alreadyUsed: true, wheel: isDaily ? "daily" : "legendary",
           prize: row.itemId, seedBalance: Number(wallet.seedBalance || 0) });
       }
+      const legendaryPrizes = [
+        "dandelions:5", "dandelions:10", "dandelions:20",
+        "avatar:celestial", "background:nebula",
+        "media_credit:audio:10", "media_credit:photo:10",
+        "media_credit:voice:10", "media_credit:video:5"
+      ];
       let prize = isDaily
         ? ["dandelions:1","dandelions:2","dandelions:3","avatar:meadow","background:petals","media_bonus:audio","media_bonus:photo","media_bonus:voice"][randomInt(0, 8)]
-        : "dandelions:" + [5, 10, 20][randomInt(0, 3)];
+        : legendaryPrizes[randomInt(0, legendaryPrizes.length)];
       let prizeAmount = prize.startsWith("dandelions:") ? Number(prize.split(":")[1]) : 0;
-      const inventoryBefore = isDaily && (prize === "avatar:meadow" || prize === "background:petals") ? await listInventoryRows() : null;
+      const isCosmeticPrize = ["avatar:meadow","background:petals","avatar:celestial","background:nebula"].includes(prize);
+      const inventoryBefore = isCosmeticPrize ? await listInventoryRows() : null;
       if (inventoryBefore && inventoryBefore.rows.some(row => row.itemId === prize && row.status === "owned")) {
-        prize = "dandelions:2"; prizeAmount = 2;
+        prize = isDaily ? "dandelions:2" : "dandelions:5";
+        prizeAmount = isDaily ? 2 : 5;
       }
       const newBalance = Number(wallet.seedBalance || 0) + prizeAmount;
       const claimId = createHash("sha256").update(user.$id + ":" + rewardKey).digest("hex").slice(0, 36);
@@ -546,12 +555,26 @@ export default async ({ req, res, error }) => {
       operations.push({ kind: "create", databaseId: DATABASE_ID, tableId: REWARD_CLAIMS, rowId: claimId,
         data: { userId: user.$id, rewardKey, itemId: prize,
           source: isDaily ? "daily_wheel" : "birthday_legendary_wheel", status: "awarded" }, permissions: [] });
-      if (prize === "avatar:meadow" || prize === "background:petals") {
-        const isAvatar = prize === "avatar:meadow";
+      if (["avatar:meadow","background:petals","avatar:celestial","background:nebula"].includes(prize)) {
+        const isAvatar = prize.startsWith("avatar:");
+        const names = { "avatar:meadow": "Meadow Blossom", "background:petals": "Petals",
+          "avatar:celestial": "Celestial Crown", "background:nebula": "Royal Nebula" };
         operations.push({ kind: "create", databaseId: DATABASE_ID, tableId: INVENTORY,
           rowId: createHash("sha256").update(user.$id + ":" + prize).digest("hex").slice(0, 36),
           data: { userId: user.$id, itemId: prize, itemType: isAvatar ? "avatar" : "background",
-            itemName: isAvatar ? "Meadow Blossom" : "Petals", source: "daily_wheel", status: "owned" }, permissions: [] });
+            itemName: names[prize], source: isDaily ? "daily_wheel" : "birthday_legendary_wheel", status: "owned" }, permissions: [] });
+      }
+      const mediaCreditMatch = /^media_credit:(audio|photo|voice|video):(10|5)$/.exec(prize);
+      if (mediaCreditMatch) {
+        const mediaType = mediaCreditMatch[1];
+        const quantity = Number(mediaCreditMatch[2]);
+        for (let unit = 0; unit < quantity; unit++) {
+          const creditKey = "wheel:media-credit:" + rewardKey + ":" + mediaType + ":" + unit;
+          operations.push({ kind: "create", databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+            rowId: createHash("sha256").update(user.$id + ":" + creditKey).digest("hex").slice(0, 36),
+            data: { userId: user.$id, rewardKey: creditKey, itemId: "media_credit:" + mediaType,
+              source: "legendary_wheel_credit", status: "available" }, permissions: [] });
+        }
       }
       try {
         await runTransaction(operations);
@@ -811,21 +834,33 @@ export default async ({ req, res, error }) => {
       const used = usage.rows.filter(row => row.mediaType === mediaType && ["reserved", "sent"].includes(row.status)
         && new Date(row.$createdAt).getTime() >= reservationExpiry);
       const todayKey = "wheel:daily:" + now().toISOString().slice(0, 10);
-      const dailyWheelClaim = await tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
-        queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", [todayKey]), Query.limit(1)], total: false });
+      const [dailyWheelClaim, creditRows] = await Promise.all([
+        tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+          queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", [todayKey]), Query.limit(1)], total: false }),
+        tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+          queries: [Query.equal("userId", [user.$id]), Query.equal("itemId", ["media_credit:" + mediaType]),
+            Query.equal("status", ["available"]), Query.limit(100)], total: false })
+      ]);
       const bonus = dailyWheelClaim.rows[0]?.itemId === "media_bonus:" + mediaType ? 1 : 0;
+      const credit = creditRows.rows[0] || null;
       const effectiveLimit = MEDIA_LIMITS[mediaType] + bonus;
-      if (used.length >= effectiveLimit) {
+      if (used.length >= effectiveLimit && !credit) {
         const labels = { photo: "photos", audio: "music/audio files", voice: "voice messages", video: "videos" };
         return json(res, { error: "Daily " + labels[mediaType] + " limit reached (" + effectiveLimit + ")." }, 429);
       }
       const reservationId = ID.unique();
-      await tables.createRow({ databaseId: DATABASE_ID, tableId: MEDIA, rowId: reservationId,
+      const uploadOperations = [{ kind: "create", databaseId: DATABASE_ID, tableId: MEDIA, rowId: reservationId,
         data: { ownerId: user.$id, recipientId: connection.userAId === user.$id ? connection.userBId : connection.userAId,
           connectionId, fileId: reservationId, mediaType, mimeType, fileName, fileSize,
-          durationSeconds: mediaType === "video" ? durationSeconds : 0, status: "reserved" }, permissions: [] });
+          durationSeconds: mediaType === "video" ? durationSeconds : 0, status: "reserved" }, permissions: [] }];
+      if (used.length >= effectiveLimit && credit) {
+        uploadOperations.push({ kind: "update", databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
+          rowId: credit.$id, data: { status: "consumed" } });
+      }
+      await runTransaction(uploadOperations);
+      const remaining = Math.max(0, effectiveLimit - used.length - 1) + Math.max(0, creditRows.rows.length - (used.length >= effectiveLimit ? 1 : 0));
       return json(res, { ok: true, reservationId, recipientId: connection.userAId === user.$id ? connection.userBId : connection.userAId,
-        remaining: effectiveLimit - used.length - 1 });
+        remaining });
     }
 
     if (action === "cancelMediaUpload") {

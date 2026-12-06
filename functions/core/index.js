@@ -181,6 +181,32 @@ export default async ({ req, res, error }) => {
     if (!Number.isInteger(trustedAge) || trustedAge < 18 || trustedAge > 120) {
       return json(res, { error: "ثبت‌نام و استفاده از قاصدک فقط برای افراد ۱۸ سال به بالا مجاز است." }, 403);
     }
+    if (action === "secureProfileRows") {
+      const marker = await tables.listRows({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
+        queries: [Query.equal("eventType", ["migration_complete"]), Query.equal("subjectHash", ["users_owner_acl_v1"]), Query.limit(1)], total: false });
+      if (marker.rows.length) return json(res, { ok: true, alreadySecured: true });
+      let cursor = "";
+      let secured = 0;
+      while (true) {
+        const queries = [Query.limit(100)];
+        if (cursor) queries.push(Query.cursorAfter(cursor));
+        const page = await tables.listRows({ databaseId: DATABASE_ID, tableId: USERS, queries, total: false });
+        const rows = page.rows || [];
+        for (const row of rows) {
+          const ownerId = String(row.appwriteUserId || "");
+          if (!ownerId || row.$id !== ownerId) throw new Error("Cannot safely secure profile row " + row.$id + ": owner ID mismatch.");
+          await tables.updateRow({ databaseId: DATABASE_ID, tableId: USERS, rowId: row.$id, data: {},
+            permissions: [Permission.read(Role.user(ownerId)), Permission.update(Role.user(ownerId)), Permission.delete(Role.user(ownerId))] });
+          secured++;
+        }
+        if (rows.length < 100) break;
+        cursor = rows[rows.length - 1].$id;
+      }
+      try { await tables.createRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS, rowId: ID.unique(),
+        data: { eventType: "migration_complete", subjectHash: "users_owner_acl_v1" }, permissions: [] }); }
+      catch (e) { if (e?.code !== 409) throw e; }
+      return json(res, { ok: true, secured });
+    }
     const profile = await getProfile(user.$id);
     const wallet = await getWallet(user.$id);
 

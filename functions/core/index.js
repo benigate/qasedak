@@ -14,6 +14,10 @@ const MEDIA = "media";
 const INVENTORY = "inventory";
 const MEDIA_BUCKET = "qasedak-media";
 const MEDIA_LIMITS = { photo: 2, audio: 2, voice: 2, video: 1 };
+const COSMETIC_CATALOG = Object.freeze({
+  "avatar:starter": { itemType: "avatar", itemName: "First Dandelion" },
+  "frame:dawn": { itemType: "frame", itemName: "Dawn Ring" }
+});
 const BACKGROUND_CATALOG = Object.freeze({
   aurora: "Dream aurora", moon: "Silver moon", forest: "Mystic forest",
   nebula: "Violet nebula", dawn: "First light", ocean: "Quiet ocean"
@@ -184,6 +188,14 @@ export default async ({ req, res, error }) => {
           // The unique (userId, itemId) index protects concurrent first visits.
           if (e?.code !== 409) throw e;
         }
+      }
+      for (const [itemId, item] of Object.entries(COSMETIC_CATALOG)) {
+        if (owned.has(itemId)) continue;
+        try {
+          await tables.createRow({ databaseId: DATABASE_ID, tableId: INVENTORY, rowId: ID.unique(),
+            data: { userId: user.$id, itemId, itemType: item.itemType, itemName: item.itemName,
+              source: "starter_grant", status: "owned" }, permissions: [] });
+        } catch (e) { if (e?.code !== 409) throw e; }
       }
       return listInventoryRows();
     }
@@ -374,7 +386,9 @@ export default async ({ req, res, error }) => {
       return json(res, { ok: true, items: (inventory.rows || []).map(row => ({
         itemId: row.itemId, itemType: row.itemType, itemName: row.itemName,
         source: row.source, status: row.status, acquiredAt: row.$createdAt
-      })), equippedBackground: BACKGROUND_CATALOG[prefs.profileBackground] ? prefs.profileBackground : "aurora" });
+      })), equippedBackground: BACKGROUND_CATALOG[prefs.profileBackground] ? prefs.profileBackground : "aurora",
+        equippedAvatar: COSMETIC_CATALOG[prefs.profileAvatarStyle] ? prefs.profileAvatarStyle : null,
+        equippedFrame: COSMETIC_CATALOG[prefs.profileFrame] ? prefs.profileFrame : null });
     }
 
     if (action === "equipBackground") {
@@ -389,6 +403,19 @@ export default async ({ req, res, error }) => {
       const prefs = await account.getPrefs();
       await account.updatePrefs({ prefs: { ...prefs, profileBackground: backgroundId } });
       return json(res, { ok: true, profileBackground: backgroundId });
+    }
+
+    if (action === "equipCosmetic") {
+      const itemId = String(body.itemId || "");
+      const item = COSMETIC_CATALOG[itemId];
+      if (!item) return json(res, { error: "Unknown cosmetic item." }, 400);
+      const inventory = await ensureStarterBackgrounds();
+      const isOwned = (inventory.rows || []).some(row => row.itemId === itemId && row.itemType === item.itemType && row.status === "owned");
+      if (!isOwned) return json(res, { error: "This item is not in your inventory." }, 403);
+      const prefs = await account.getPrefs();
+      const field = item.itemType === "avatar" ? "profileAvatarStyle" : "profileFrame";
+      await account.updatePrefs({ prefs: { ...prefs, [field]: itemId } });
+      return json(res, { ok: true, itemId, itemType: item.itemType });
     }
 
     await expireEncounters();

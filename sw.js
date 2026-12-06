@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v24-turnstile-registration';
+const CACHE = 'qasedak-v25-ambient-music';
 const FILES = [
   './',
   './index.html',

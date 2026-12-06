@@ -720,3 +720,30 @@ button.profile-menu-card{cursor:pointer}
 #ambientMusicControls.ambient-music-controls{top:calc(env(safe-area-inset-top) + 74px)!important;right:max(10px,env(safe-area-inset-right))!important;bottom:auto!important;left:auto!important;max-width:calc(100vw - 20px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - 100px)!important;overflow-y:auto!important;}
 @media(max-width:560px){#ambientMusicControls.ambient-music-controls{top:calc(env(safe-area-inset-top) + 72px)!important;right:8px!important;max-width:calc(100vw - 16px)!important;padding:8px!important}}
 @media(max-height:480px){#ambientMusicControls.ambient-music-controls{top:calc(env(safe-area-inset-top) + 68px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - 78px)!important}}
+
+
+/* Compact music controls: only the two modes and mute, no surrounding card. */
+#ambientMusicControls.ambient-music-controls{
+  top:calc(env(safe-area-inset-top) + 74px)!important;
+  right:max(10px,env(safe-area-inset-right))!important;
+  bottom:auto!important;left:auto!important;
+  display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-end!important;
+  gap:6px!important;width:auto!important;max-width:calc(100vw - 20px)!important;
+  max-height:none!important;overflow:visible!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+#ambientMusicControls .ambient-mode-switch{display:flex!important;flex-direction:row!important;gap:5px!important}
+#ambientMusicControls .ambient-mode-button,
+#ambientMusicControls #ambientMusicToggle{
+  white-space:nowrap!important;padding:7px 10px!important;
+  min-height:34px!important;border:1px solid #bca36b88!important;
+  border-radius:10px!important;background:#101c1be8!important;
+  box-shadow:0 3px 12px #0005!important;font-size:12px!important;
+}
+#ambientMusicControls .ambient-music-status{display:none!important}
+@media(max-width:560px){
+ #ambientMusicControls.ambient-music-controls{top:calc(env(safe-area-inset-top) + 72px)!important;right:8px!important;gap:4px!important;max-width:calc(100vw - 16px)!important}
+ #ambientMusicControls .ambient-mode-button,#ambientMusicControls #ambientMusicToggle{padding:6px 8px!important;font-size:11px!important}
+}

@@ -166,7 +166,7 @@ jobs:
               databaseId = match.$id;
             }
 
-            await ensureTable('users', 'Users', ['create("users")', 'read("users")']);
+            await ensureTable('users', 'Users', ['create("users")']);
             await ensureTable('messages', 'Messages', []);
             await ensureTable('media', 'Private Chat Media Metadata', []);
             // Private system tables: no browser-level table permissions.

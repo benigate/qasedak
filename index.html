@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261206-19">
+  <link rel="stylesheet" href="style.css?v=20261206-20">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -111,6 +111,7 @@
             <span class="profile-menu-icon">✎</span><strong data-fa="ویرایش پروفایل" data-en="Edit profile">ویرایش پروفایل</strong>
             <small data-fa="نام، مشخصات و بیوگرافی" data-en="Name, details and biography">نام، مشخصات و بیوگرافی</small>
           </button>
+          <button class="profile-menu-card" id="profileCollectionShortcut" type="button"><span class="profile-menu-icon">✧</span><strong data-fa="کلکسیون من" data-en="My collection">کلکسیون من</strong><small data-fa="آواتارها، قاب‌ها و پس‌زمینه‌ها" data-en="Avatars, frames and backgrounds">آواتارها، قاب‌ها و پس‌زمینه‌ها</small></button>
           <button class="profile-menu-card" id="profileBackgroundShortcut" type="button">
             <span class="profile-menu-icon">✧</span><strong data-fa="پس‌زمینه پروفایل" data-en="Profile background">پس‌زمینه پروفایل</strong>
             <small data-fa="انتخاب حال‌وهوای گوشه شخصی تو" data-en="Choose the mood of your personal corner">انتخاب حال‌وهوای گوشه شخصی تو</small>
@@ -142,6 +143,26 @@
             <div><span data-fa="قاصدک‌های در مسیر" data-en="Dandelions in flight">قاصدک‌های در مسیر</span><strong id="walletTravelingBalance">—</strong></div>
           </div>
           <p class="wallet-note" data-fa="قاصدک، اعتبار داخلی جهان قاصدک است و رمزارز نیست. در نسخه فعلی، شارژ و کسب قاصدک هنوز فعال نشده؛ موجودی آغازین حساب‌های آزمایشی ۳ قاصدک است." data-en="Dandelions are in-app credits, not cryptocurrency. Top-ups and earning are not available yet; beta accounts start with 3 dandelions.">قاصدک، اعتبار داخلی جهان قاصدک است و رمزارز نیست. در نسخه فعلی، شارژ و کسب قاصدک هنوز فعال نشده؛ موجودی آغازین حساب‌های آزمایشی ۳ قاصدک است.</p>
+        </section>
+        <section id="profileCollectionPanel" class="profile-collection-panel hidden" aria-labelledby="profileCollectionTitle">
+          <div class="profile-badges-heading"><h3 id="profileCollectionTitle" data-fa="کلکسیون من" data-en="My collection">کلکسیون من</h3><button id="profileCollectionClose" class="text-button" type="button" data-fa="بستن" data-en="Close">بستن</button></div>
+          <p class="wallet-note" data-fa="اینجا خانهٔ آیتم‌های شخصی توست؛ آواتارها، قاب‌ها و منظره‌هایی که در جهان قاصدک کشف می‌کنی." data-en="This is home to your personal items: avatars, frames and scenes discovered throughout Qasedak.">اینجا خانهٔ آیتم‌های شخصی توست؛ آواتارها، قاب‌ها و منظره‌هایی که در جهان قاصدک کشف می‌کنی.</p>
+          <div class="collection-tabs" role="group" aria-label="Collection categories">
+            <button type="button" class="collection-tab selected" data-collection-filter="all" data-fa="همه" data-en="All">همه</button>
+            <button type="button" class="collection-tab" data-collection-filter="avatar" data-fa="آواتارها" data-en="Avatars">آواتارها</button>
+            <button type="button" class="collection-tab" data-collection-filter="frame" data-fa="قاب‌ها" data-en="Frames">قاب‌ها</button>
+            <button type="button" class="collection-tab" data-collection-filter="background" data-fa="پس‌زمینه‌ها" data-en="Backgrounds">پس‌زمینه‌ها</button>
+          </div>
+          <div class="collection-preview-note"><strong data-fa="پیش‌نمایش کاتالوگ" data-en="Catalog preview">پیش‌نمایش کاتالوگ</strong><span data-fa="این نمونه‌ها برای نمایش ساختار کلکسیون هستند؛ مالکیت، دریافت و تجهیز آیتم‌ها هنوز به موجودی امن سمت سرور متصل نشده است." data-en="These are catalog examples. Ownership, rewards and equipping are not yet connected to a secure server-side inventory.">این نمونه‌ها برای نمایش ساختار کلکسیون هستند؛ مالکیت، دریافت و تجهیز آیتم‌ها هنوز به موجودی امن سمت سرور متصل نشده است.</span></div>
+          <div id="collectionCatalog" class="collection-grid">
+            <article class="collection-item" data-collection-type="avatar"><div class="collection-art collection-art-avatar">✳</div><strong data-fa="قاصدک نخستین" data-en="First Dandelion">قاصدک نخستین</strong><small data-fa="آواتار پایه" data-en="Starter avatar">آواتار پایه</small><span class="collection-item-state" data-fa="نمونه" data-en="Preview">نمونه</span></article>
+            <article class="collection-item" data-collection-type="avatar"><div class="collection-art collection-art-fox">♧</div><strong data-fa="روباه جنگل" data-en="Forest Fox">روباه جنگل</strong><small data-fa="اکتشاف جنگل رازها" data-en="Mystic forest discovery">اکتشاف جنگل رازها</small><span class="collection-item-state locked" data-fa="قفل‌شده" data-en="Locked">قفل‌شده</span></article>
+            <article class="collection-item" data-collection-type="avatar"><div class="collection-art collection-art-owl">◉</div><strong data-fa="نگهبان دانایی" data-en="Keeper of Wisdom">نگهبان دانایی</strong><small data-fa="درخت ممنوعه" data-en="Forbidden Tree">درخت ممنوعه</small><span class="collection-item-state locked" data-fa="قفل‌شده" data-en="Locked">قفل‌شده</span></article>
+            <article class="collection-item" data-collection-type="frame"><div class="collection-art collection-art-frame">◇</div><strong data-fa="حلقهٔ سپیده" data-en="Dawn Ring">حلقهٔ سپیده</strong><small data-fa="قاب روشنایی" data-en="Radiant frame">قاب روشنایی</small><span class="collection-item-state" data-fa="نمونه" data-en="Preview">نمونه</span></article>
+            <article class="collection-item" data-collection-type="frame"><div class="collection-art collection-art-ancient">✥</div><strong data-fa="نشان باستان" data-en="Ancient Crest">نشان باستان</strong><small data-fa="میراث تمدن‌ها" data-en="Legacy of civilizations">میراث تمدن‌ها</small><span class="collection-item-state locked" data-fa="قفل‌شده" data-en="Locked">قفل‌شده</span></article>
+            <article class="collection-item" data-collection-type="background"><div class="collection-art collection-art-moon">☾</div><strong data-fa="ماه نقره‌ای" data-en="Silver Moon">ماه نقره‌ای</strong><small data-fa="پس‌زمینهٔ آرام" data-en="Serene background">پس‌زمینهٔ آرام</small><span class="collection-item-state" data-fa="نمونه" data-en="Preview">نمونه</span></article>
+            <article class="collection-item" data-collection-type="background"><div class="collection-art collection-art-castle">⌂</div><strong data-fa="قلعهٔ سایه‌ها" data-en="Castle of Shadows">قلعهٔ سایه‌ها</strong><small data-fa="قلمرو تاریکی" data-en="Realm of darkness">قلمرو تاریکی</small><span class="collection-item-state locked" data-fa="قفل‌شده" data-en="Locked">قفل‌شده</span></article>
+          </div>
         </section>
         <section id="profileBackgroundPanel" class="profile-background-panel hidden" aria-labelledby="profileBackgroundTitle">
           <div class="profile-badges-heading"><h3 id="profileBackgroundTitle" data-fa="پس‌زمینه پروفایل" data-en="Profile background">پس‌زمینه پروفایل</h3><button id="profileBackgroundClose" class="text-button" type="button" data-fa="بستن" data-en="Close">بستن</button></div>
@@ -290,6 +311,6 @@
   </nav>
   <div id="avatarLightbox" class="avatar-lightbox hidden" role="dialog" aria-modal="true" aria-label="Profile photo"><button id="avatarLightboxClose" class="avatar-lightbox-close" type="button" aria-label="Close">×</button><img id="avatarLightboxImage" alt="Profile photo" draggable="false"><div class="avatar-lightbox-controls" role="group" aria-label="Photo zoom controls"><button id="avatarZoomOut" type="button" aria-label="Zoom out">−</button><button id="avatarZoomReset" type="button" aria-label="Reset zoom">۱×</button><button id="avatarZoomIn" type="button" aria-label="Zoom in">+</button></div></div>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261206-40"></script>
+  <script src="app.js?v=20261206-41"></script>
 </body>
 </html>

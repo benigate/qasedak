@@ -539,7 +539,7 @@ export default async ({ req, res, error }) => {
         "media_credit:voice:10", "media_credit:video:5"
       ];
       let prize = isDaily
-        ? ["dandelions:1","dandelions:2","dandelions:3","avatar:meadow","background:petals","media_bonus:audio","media_bonus:photo","media_bonus:voice"][randomInt(0, 8)]
+        ? ["dandelions:1","dandelions:2","dandelions:3","avatar:meadow","background:petals","media_bonus:audio","media_bonus:photo","media_bonus:voice","nothing"][randomInt(0, 9)]
         : legendaryPrizes[randomInt(0, legendaryPrizes.length)];
       let prizeAmount = prize.startsWith("dandelions:") ? Number(prize.split(":")[1]) : 0;
       const isCosmeticPrize = ["avatar:meadow","background:petals","avatar:celestial","background:nebula"].includes(prize);

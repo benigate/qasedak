@@ -90,7 +90,7 @@
     });
   }
 
-  const PROFILE_BACKGROUNDS = ['aurora', 'moon', 'forest', 'nebula', 'dawn', 'ocean'];
+  const PROFILE_BACKGROUNDS = ['aurora', 'moon', 'forest', 'nebula', 'dawn', 'ocean', 'petals'];
   function normalizeProfileBackground(value) {
     return PROFILE_BACKGROUNDS.includes(value) ? value : 'aurora';
   }
@@ -111,7 +111,7 @@
     if (loggedIn && currentProfile) {
       const avatarImage = $('#profileAvatarImage');
       const avatarFallback = $('#profileAvatarFallback');
-      const fallbackGlyphs = { 'avatar:starter': '✺' };
+      const fallbackGlyphs = { 'avatar:starter': '✺', 'avatar:meadow': '❀' };
       avatarFallback.textContent = fallbackGlyphs[currentPrefs.profileAvatarStyle] || '✳';
       const summaryAvatar = document.querySelector('.profile-summary-avatar');
       if (summaryAvatar) summaryAvatar.classList.toggle('frame-dawn', currentPrefs.profileFrame === 'frame:dawn');
@@ -470,11 +470,11 @@
     }
   }
 
-  function animatePrizeWheel(selector, amount, prizes) {
+  function animatePrizeWheel(selector, prize, prizes) {
     const wheel = $(selector);
-    const index = prizes.indexOf(Number(amount));
+    const index = prizes.indexOf(prize);
     if (!wheel || index < 0) return;
-    const centerAngles = [60, 180, 300];
+    const centerAngles = prizes.length === 8 ? [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5] : [60, 180, 300];
     const target = 360 * 6 + (360 - centerAngles[index]);
     wheel.style.transition = 'none';
     wheel.style.transform = 'rotate(0deg)';
@@ -489,12 +489,16 @@
     setNotice('#wheelNotice', language === 'fa' ? 'در حال ثبت چرخش...' : 'Recording your spin...');
     try {
       const result = await callCore(action);
-      const amount = result.prizeAmount || Number(String(result.prize || '').split(':')[1]) || 0;
-      if (action === 'spinDailyWheel') animatePrizeWheel('#dailyPrizeWheel', amount, [1, 2, 3]);
-      if (action === 'spinBirthdayLegendaryWheel') animatePrizeWheel('#birthdayPrizeWheel', amount, [5, 10, 20]);
+      const prize = String(result.prize || '');
+      const amount = Number(result.prizeAmount || prize.split(':')[1]) || 0;
+      if (action === 'spinDailyWheel') animatePrizeWheel('#dailyPrizeWheel', prize, ['dandelions:1','dandelions:2','dandelions:3','avatar:meadow','background:petals','media_bonus:audio','media_bonus:photo','media_bonus:voice']);
+      if (action === 'spinBirthdayLegendaryWheel') animatePrizeWheel('#birthdayPrizeWheel', 'dandelions:' + amount, ['dandelions:5','dandelions:10','dandelions:20']);
+      const faRewards = { 'avatar:meadow':'آواتار معمولی «شکوفه» به کلکسیونت اضافه شد.', 'background:petals':'پس‌زمینهٔ معمولی «شکوفه‌ها» به کلکسیونت اضافه شد.', 'media_bonus:audio':'یک سهمیهٔ اضافهٔ ارسال موسیقی برای امروز گرفتی.', 'media_bonus:photo':'یک سهمیهٔ اضافهٔ ارسال عکس برای امروز گرفتی.', 'media_bonus:voice':'یک سهمیهٔ اضافهٔ ارسال وویس برای امروز گرفتی.' };
+      const enRewards = { 'avatar:meadow':'Standard Meadow avatar added to your collection.', 'background:petals':'Standard Petals background added to your collection.', 'media_bonus:audio':'You got one extra music upload for today.', 'media_bonus:photo':'You got one extra photo upload for today.', 'media_bonus:voice':'You got one extra voice message for today.' };
+      const rewardText = prize.startsWith('dandelions:') ? (language === 'fa' ? amount + ' قاصدک' : amount + ' dandelions') : (language === 'fa' ? faRewards[prize] : enRewards[prize]);
       const message = language === 'fa'
-        ? (result.alreadyUsed ? 'این فرصت قبلاً استفاده شده است. جایزهٔ ثبت‌شده: ' : 'تبریک! ') + amount + ' قاصدک' + (result.alreadyUsed ? '' : ' به موجودی‌ات اضافه شد.')
-        : (result.alreadyUsed ? 'This opportunity was already used. Recorded prize: ' : 'Congratulations! ') + amount + ' dandelions' + (result.alreadyUsed ? '' : ' added to your balance.');
+        ? (result.alreadyUsed ? 'این فرصت قبلاً استفاده شده است. جایزهٔ ثبت‌شده: ' : 'تبریک! ') + (rewardText || prize) + (prize.startsWith('dandelions:') && !result.alreadyUsed ? ' به موجودی‌ات اضافه شد.' : '')
+        : (result.alreadyUsed ? 'This opportunity was already used. Recorded prize: ' : 'Congratulations! ') + (rewardText || prize) + (prize.startsWith('dandelions:') && !result.alreadyUsed ? ' added to your balance.' : '');
       setNotice('#wheelNotice', message);
       await loadCoreState();
     } catch (error) {

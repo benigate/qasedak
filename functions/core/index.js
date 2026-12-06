@@ -1,5 +1,5 @@
 import { Account, Client, ID, Permission, Query, Role, Storage, TablesDB, Users } from "node-appwrite";
-import { randomInt } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 
 const DATABASE_ID = "6b12c83a003a05ee947d";
 const USERS = "users";
@@ -526,7 +526,7 @@ export default async ({ req, res, error }) => {
       }
       const prizeAmount = isDaily ? randomInt(1, 4) : [5, 10, 20][randomInt(0, 3)];
       const newBalance = Number(wallet.seedBalance || 0) + prizeAmount;
-      const claimId = ID.unique();
+      const claimId = createHash("sha256").update(user.$id + ":" + rewardKey).digest("hex").slice(0, 36);
       try {
         await runTransaction([
           { kind: "update", databaseId: DATABASE_ID, tableId: WALLETS, rowId: wallet.$id, data: { seedBalance: newBalance } },

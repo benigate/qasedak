@@ -10,9 +10,9 @@
   <link rel="apple-touch-icon" href="./icon.svg">
   <meta name="description" content="قاصدک؛ هر پیام، یک امکان تازه.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://fra.cloud.appwrite.io wss://fra.cloud.appwrite.io; img-src 'self' data: blob: https://fra.cloud.appwrite.io; media-src 'self' blob: https://fra.cloud.appwrite.io; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; connect-src 'self' https://fra.cloud.appwrite.io wss://fra.cloud.appwrite.io https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data: blob: https://fra.cloud.appwrite.io; media-src 'self' blob: https://fra.cloud.appwrite.io; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261206-33">
+  <link rel="stylesheet" href="style.css?v=20261206-34">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -91,6 +91,8 @@
           <label for="interestInput" data-fa="جنسیت موردعلاقه" data-en="Interested in">جنسیت موردعلاقه</label><select id="interestInput" class="form-select"><option value="">انتخاب کن / Select</option><option value="woman">زن / Women</option><option value="man">مرد / Men</option><option value="both">هر دو / Both</option></select>
           <label for="emailInput" data-fa="ایمیل (خصوصی؛ برای تأیید و بازیابی)" data-en="Email (private; verification and recovery)">ایمیل (خصوصی؛ برای تأیید و بازیابی)</label><input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com">
           <label for="passwordInput" data-fa="گذرواژه (حداقل ۱۲ نویسه)" data-en="Password (at least 12 characters)">گذرواژه (حداقل ۱۲ نویسه)</label><input id="passwordInput" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="••••••••">
+          <div id="signupTurnstile" class="turnstile-widget" aria-label="Cloudflare bot verification"></div>
+          <p class="muted turnstile-note" data-fa="برای محافظت از قاصدک، پیش از ساخت حساب تأیید کن که ربات نیستی." data-en="To help protect Qasedak, complete this bot check before creating an account.">برای محافظت از قاصدک، پیش از ساخت حساب تأیید کن که ربات نیستی.</p>
           <button id="signupButton" class="primary" type="button" data-fa="ساخت حساب" data-en="Create account">ساخت حساب</button>
           <button id="showLoginButton" class="text-button" type="button" data-fa="قبلاً حساب ساخته‌ای؟ ورود" data-en="Already have an account? Sign in">قبلاً حساب ساخته‌ای؟ ورود</button>
         </section>
@@ -371,6 +373,7 @@
   </nav>
   <div id="avatarLightbox" class="avatar-lightbox hidden" role="dialog" aria-modal="true" aria-label="Profile photo"><button id="avatarLightboxClose" class="avatar-lightbox-close" type="button" aria-label="Close">×</button><img id="avatarLightboxImage" alt="Profile photo" draggable="false"><div class="avatar-lightbox-controls" role="group" aria-label="Photo zoom controls"><button id="avatarZoomOut" type="button" aria-label="Zoom out">−</button><button id="avatarZoomReset" type="button" aria-label="Reset zoom">۱×</button><button id="avatarZoomIn" type="button" aria-label="Zoom in">+</button></div></div>
   <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script src="app.js?v=20261206-54"></script>
+  <script src="app.js?v=20261206-55"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=qasedakTurnstileReady&amp;render=explicit" async defer></script>
 </body>
 </html>

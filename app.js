@@ -1137,6 +1137,21 @@
     } catch (error) { setNotice('#privacyNotice', explainError(error), true); }
     finally { button.disabled = false; }
   });
+  $('#profileCollectionShortcut').addEventListener('click', () => {
+    if (!currentUser || !currentProfile) return;
+    $('#profileCollectionPanel').classList.remove('hidden');
+    $('#profileCollectionPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#profileCollectionClose').addEventListener('click', () => $('#profileCollectionPanel').classList.add('hidden'));
+  document.querySelectorAll('[data-collection-filter]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.collectionFilter;
+      document.querySelectorAll('[data-collection-filter]').forEach(item => item.classList.toggle('selected', item === tab));
+      document.querySelectorAll('#collectionCatalog [data-collection-type]').forEach(item => {
+        item.classList.toggle('hidden', filter !== 'all' && item.dataset.collectionType !== filter);
+      });
+    });
+  });
   $('#profileBackgroundShortcut').addEventListener('click', () => {
     if (!currentUser || !currentProfile) return;
     $('#profileBackgroundNotice').textContent = '';

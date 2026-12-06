@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v20-profile-background';
+const CACHE = 'qasedak-v21-background-tiers';
 const FILES = [
   './',
   './index.html',

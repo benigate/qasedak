@@ -100,6 +100,16 @@
     });
   }
 
+  const PROFILE_BACKGROUNDS = ['aurora', 'moon', 'forest', 'nebula', 'dawn', 'ocean'];
+  function normalizeProfileBackground(value) {
+    return PROFILE_BACKGROUNDS.includes(value) ? value : 'aurora';
+  }
+  function applyProfileBackground(element, value) {
+    if (!element) return;
+    PROFILE_BACKGROUNDS.forEach(name => element.classList.remove('bg-' + name));
+    element.classList.add('bg-' + normalizeProfileBackground(value));
+  }
+
   function updateAccountUI() {
     const loggedIn = Boolean(currentUser);
     $('#authForms').classList.toggle('hidden', loggedIn || sessionRestorePending);
@@ -123,6 +133,10 @@
       $('#profileHubName').textContent = currentProfile.displayName || currentUser.name || (language === 'fa' ? 'کاربر قاصدک' : 'Qasedak member');
       $('#profileHubUsername').textContent = '@' + (currentProfile.username || '');
       $('#profileHubBio').textContent = currentProfile.biography?.trim() || (language === 'fa' ? 'هنوز بیوگرافی‌ای ننوشته‌ای.' : "You haven't written a biography yet.");
+      applyProfileBackground(document.querySelector('.profile-summary-card'), currentPrefs.profileBackground);
+      document.querySelectorAll('[data-profile-bg]').forEach(choice => {
+        choice.classList.toggle('selected', choice.dataset.profileBg === normalizeProfileBackground(currentPrefs.profileBackground));
+      });
       $('#profileHubBalance').textContent = $('#seedCount').textContent || '—';
       $('#profileHubBadges').textContent = String($('#badgeList').children.length);
       $('#accountStatus').textContent = !currentUser.emailVerification
@@ -613,6 +627,7 @@
   function openChatProfile() {
     const person = knownConnections.find(c => c.connectionId === activeConnectionId);
     if (!person) return;
+    applyProfileBackground($('#profileModalCover'), person.profileBackground);
     $('#profileModalName').textContent = person.displayName || person.username;
     $('#profileModalUsername').textContent = '@' + person.username;
     $('#profileModalAccount').textContent = '@' + person.username;
@@ -1121,6 +1136,34 @@
       setNotice('#privacyNotice', language === 'fa' ? 'تنظیم حریم خصوصی ذخیره شد.' : 'Privacy settings saved.');
     } catch (error) { setNotice('#privacyNotice', explainError(error), true); }
     finally { button.disabled = false; }
+  });
+  $('#profileBackgroundShortcut').addEventListener('click', () => {
+    if (!currentUser || !currentProfile) return;
+    $('#profileBackgroundNotice').textContent = '';
+    document.querySelectorAll('[data-profile-bg]').forEach(choice => {
+      choice.classList.toggle('selected', choice.dataset.profileBg === normalizeProfileBackground(currentPrefs.profileBackground));
+    });
+    $('#profileBackgroundPanel').classList.remove('hidden');
+    $('#profileBackgroundPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#profileBackgroundClose').addEventListener('click', () => $('#profileBackgroundPanel').classList.add('hidden'));
+  document.querySelectorAll('[data-profile-bg]').forEach(choice => {
+    choice.addEventListener('click', async () => {
+      const button = choice;
+      const nextBackground = normalizeProfileBackground(button.dataset.profileBg);
+      if (!currentUser || !currentProfile || button.disabled) return;
+      button.disabled = true;
+      try {
+        const updatedPrefs = { ...currentPrefs, profileBackground: nextBackground };
+        await account.updatePrefs(updatedPrefs);
+        currentPrefs = updatedPrefs;
+        applyProfileBackground(document.querySelector('.profile-summary-card'), nextBackground);
+        document.querySelectorAll('[data-profile-bg]').forEach(item => item.classList.toggle('selected', item.dataset.profileBg === nextBackground));
+        setNotice('#profileBackgroundNotice', language === 'fa' ? 'پس‌زمینه پروفایل ذخیره شد.' : 'Profile background saved.');
+      } catch (error) {
+        setNotice('#profileBackgroundNotice', explainError(error), true);
+      } finally { button.disabled = false; }
+    });
   });
   $('#profileWalletShortcut').addEventListener('click', () => {
     const panel = $('#walletPanel');

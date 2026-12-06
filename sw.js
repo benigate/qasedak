@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v35-private-profile-reads';
+const CACHE = 'qasedak-v36-storefront';
 const FILES = [
   './',
   './index.html',

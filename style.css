@@ -462,3 +462,27 @@ button.profile-menu-card{cursor:pointer}
   text-shadow:0 3px 14px #000d,0 0 24px #f4d28a88;
 }
 .pro-ronaldo::after{content:"⚽";top:48%;inset-inline-end:12%;font-size:23px;text-shadow:0 0 16px #fff2c9}
+
+
+/* Personal collection catalog */
+.profile-collection-panel{margin-top:14px;padding:18px;border:1px solid #70d8c455;border-radius:18px;background:linear-gradient(135deg,#0c3035ed,#17172ded);box-shadow:0 12px 32px #0005}
+.collection-tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 10px;margin:12px 0;scrollbar-width:thin}
+.collection-tab{flex:none;padding:8px 13px;border:1px solid #80cfc044;border-radius:999px;background:#0a1d27;color:#c6d6d2;font:inherit;font-size:12px;cursor:pointer}
+.collection-tab.selected{border-color:#e8cf91;background:#8b71352b;color:#ffe8b5;box-shadow:0 0 16px #e8cf9122}
+.collection-preview-note{display:grid;gap:5px;padding:11px 13px;border:1px solid #d5b87544;border-radius:12px;background:#8b71351c;color:#e8d6ac;font-size:11px;line-height:1.8}
+.collection-preview-note span{color:#bdc8c3}
+.collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}
+.collection-item{position:relative;display:flex;min-width:0;flex-direction:column;gap:5px;padding:9px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(145deg,#132b34,#17182c);color:#f4eee1}
+.collection-item strong{font-size:12px}
+.collection-item small{min-height:28px;color:#aabbb6;font-size:10px;line-height:1.6}
+.collection-art{display:grid;place-items:center;min-height:94px;border:1px solid #ffffff25;border-radius:10px;font-size:34px;color:#f6e2b1;text-shadow:0 0 18px currentColor}
+.collection-art-avatar{background:radial-gradient(circle at 50% 35%,#f0d7a766,transparent 30%),linear-gradient(145deg,#16443d,#171a31)}
+.collection-art-fox{background:radial-gradient(circle at 50% 40%,#dc986b88,transparent 32%),linear-gradient(145deg,#173b32,#17202a)}
+.collection-art-owl{background:radial-gradient(circle at 50% 40%,#b5a2e988,transparent 32%),linear-gradient(145deg,#28234b,#101c2a)}
+.collection-art-frame{background:radial-gradient(circle,#e7cb8d55 0 28%,transparent 29%),linear-gradient(145deg,#284a45,#172338)}
+.collection-art-ancient{background:radial-gradient(circle,#d9a95b66 0 28%,transparent 29%),linear-gradient(145deg,#62452b,#211b25)}
+.collection-art-moon{background:radial-gradient(circle at 70% 28%,#f1e4c9 0 9%,transparent 10%),linear-gradient(145deg,#15243d,#4b4266)}
+.collection-art-castle{background:radial-gradient(ellipse at 50% 65%,#b94c5b88,transparent 42%),linear-gradient(145deg,#171523,#42252f)}
+.collection-item-state{align-self:flex-start;padding:3px 8px;border-radius:999px;background:#397c6544;color:#a9ebd0;font-size:9px}
+.collection-item-state.locked{background:#77716a35;color:#d4c6a9}
+@media(min-width:560px){.collection-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

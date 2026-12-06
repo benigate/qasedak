@@ -831,8 +831,8 @@ export default async ({ req, res, error }) => {
           await tables.updateRow({ databaseId: DATABASE_ID, tableId: MEDIA, rowId: row.$id, data: { status: "expired" } });
         }
       }
-      const used = usage.rows.filter(row => row.mediaType === mediaType && ["reserved", "sent"].includes(row.status)
-        && new Date(row.$createdAt).getTime() >= reservationExpiry);
+      const used = usage.rows.filter(row => row.mediaType === mediaType
+        && (row.status === "sent" || (row.status === "reserved" && new Date(row.$createdAt).getTime() >= reservationExpiry)));
       const todayKey = "wheel:daily:" + now().toISOString().slice(0, 10);
       const [dailyWheelClaim, creditRows] = await Promise.all([
         tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,

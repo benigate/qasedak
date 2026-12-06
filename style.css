@@ -707,3 +707,10 @@ button.profile-menu-card{cursor:pointer}
 @media(max-width:560px){
   .ambient-music-controls{right:12px;bottom:calc(82px + env(safe-area-inset-bottom));padding:8px;gap:6px}
 }
+
+
+/* Always-visible floating music panel, outside the header layout. */
+#ambientMusicControls.ambient-music-controls{position:fixed!important;right:12px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important;z-index:9999!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:max-content!important;max-width:calc(100vw - 24px)!important;padding:10px!important;border:1px solid #bca36b88!important;border-radius:16px!important;background:linear-gradient(145deg,#101c1bf2,#171426f5)!important;box-shadow:0 8px 28px #0009,0 0 18px #bca36b22!important;backdrop-filter:blur(12px)!important}
+#ambientMusicControls .ambient-mode-switch{display:flex!important;gap:4px!important}
+#ambientMusicControls .ambient-music-status{display:block!important;max-width:100%!important;text-align:right!important}
+@media(max-width:560px){#ambientMusicControls.ambient-music-controls{right:10px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;padding:8px!important}}

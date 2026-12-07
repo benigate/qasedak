@@ -235,7 +235,7 @@ export default async ({ req, res, error }) => {
       if ((recent.rows || []).length >= 5) return json(res, { error: "در هر ساعت حداکثر ۵ درخواست پشتیبانی می‌توانی ثبت کنی." }, 429);
       const ticket = await tables.createRow({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, rowId: ID.unique(),
         data: { userId: user.$id, username: String(profile.username || "").slice(0, 30),
-          subject, message, status: "open", adminReply: "", repliedAt: "" }, permissions: [] });
+          subject, message, status: "open", adminReply: "" }, permissions: [] });
       return json(res, { ok: true, ticketId: ticket.$id });
     }
 

@@ -216,33 +216,10 @@ export default async ({ req, res, error }) => {
     }
     const profile = await getProfile(user.$id);
     const wallet = await getWallet(user.$id);
-    let adminGrant = await tables.getRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
-      rowId: "admin-qasedak-support" }).catch(e => {
-        if (e?.code === 404) return null;
-        throw e;
-      });
-    // Admin eligibility is checked against the authenticated user's server-side profile,
-    // never against a username supplied by the browser.
-    const isNamedSupportAdmin = String(profile.username || "").trim().toLowerCase() === "benyaw67";
-    if (isNamedSupportAdmin && (!adminGrant || adminGrant.eventType !== "admin_grant"
-        || adminGrant.subjectHash !== user.$id)) {
-      const grantData = { eventType: "admin_grant", subjectHash: user.$id };
-      if (adminGrant) {
-        adminGrant = await tables.updateRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
-          rowId: "admin-qasedak-support", data: grantData });
-      } else {
-        try {
-          adminGrant = await tables.createRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
-            rowId: "admin-qasedak-support", data: grantData, permissions: [] });
-        } catch (e) {
-          if (e?.code !== 409) throw e;
-          adminGrant = await tables.getRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
-            rowId: "admin-qasedak-support" });
-        }
-      }
-    }
-    const isSupportAdmin = Boolean(adminGrant && adminGrant.eventType === "admin_grant"
-      && adminGrant.subjectHash === user.$id);
+    // The admin role is granted only to the authenticated Appwrite account
+    // whose server-side profile has the exact reserved admin username.
+    // No browser-supplied role or shared grant row is trusted.
+    const isSupportAdmin = String(profile.username || "").trim().toLowerCase() === "benyaw67";
 
     if (action === "supportCreate") {
       const subject = String(body.subject || "").trim().slice(0, 100);

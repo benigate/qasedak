@@ -146,7 +146,7 @@ export default async ({ req, res, error }) => {
         error("Turnstile verification unavailable: " + (verifyError?.message || String(verifyError)));
         return json(res, { error: "ارتباط با سامانهٔ تأیید ضدربات برقرار نشد؛ چند لحظهٔ دیگر دوباره تلاش کن." }, 503);
       }
-      if (!turnstileResult?.success || turnstileResult.hostname !== "benigate.github.io" || turnstileResult.action !== "signup") {
+      if (!turnstileResult?.success || !["benigate.github.io", "qasedakapp.github.io"].includes(turnstileResult.hostname) || turnstileResult.action !== "signup") {
         return json(res, { error: "تأیید ضدربات ناموفق بود؛ لطفاً دوباره آزمون را انجام بده." }, 403);
       }
       const registrationNow = new Date();

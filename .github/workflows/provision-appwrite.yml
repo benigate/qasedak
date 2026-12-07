@@ -117,6 +117,20 @@ jobs:
             }
           }
 
+          async function inspectPlatforms() {
+            try {
+              const result = await request('/project/platforms');
+              const platforms = (result.platforms || []).map(platform => ({
+                id: platform.$id,
+                type: platform.type,
+                hostname: platform.hostname
+              }));
+              console.log('Registered Appwrite platforms (safe metadata only):', JSON.stringify(platforms));
+            } catch (e) {
+              console.log('Could not inspect Appwrite platforms:', e.message);
+            }
+          }
+
           async function ensurePlatform() {
             try {
               await request('/project/platforms/web', 'POST', {
@@ -335,6 +349,7 @@ jobs:
             // A user can own each catalog item only once, regardless of grant source.
             await ensureIndex('inventory', 'inventory_user_item_unique', ['userId', 'itemId'], 'unique');
             await ensureMediaBucket();
+            await inspectPlatforms();
             await ensurePlatform();
           console.log('Qasedak Appwrite schema and access permissions completed.');
           })().catch(error => { console.error(error); process.exit(1); });

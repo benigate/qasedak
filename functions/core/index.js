@@ -211,6 +211,11 @@ export default async ({ req, res, error }) => {
         const reply = String(body.reply || "").trim().slice(0, 3000);
         if (!ticketId || reply.length < 2) return json(res, { error: "متن پاسخ را وارد کن." }, 400);
         const ticket = await tables.getRow({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, rowId: ticketId });
+        // Enforce reply immutability on the server, not only by hiding the UI editor.
+        // This prevents a second request from replacing an already-sent admin reply.
+        if (ticket.adminReply || ticket.status === "answered") {
+          return json(res, { error: "پاسخ این درخواست قبلاً ثبت شده و قابل ویرایش نیست." }, 409);
+        }
         const updated = await tables.updateRow({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, rowId: ticketId,
           data: { adminReply: reply, status: "answered", repliedAt: new Date().toISOString() } });
         return json(res, { ok: true, ticketId: updated.$id });

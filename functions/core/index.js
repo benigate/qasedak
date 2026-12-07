@@ -130,30 +130,7 @@ export default async ({ req, res, error }) => {
         || password.length < 12 || !gender || !interestedGender || String(body.website || "").trim()) {
         return json(res, { error: "اطلاعات ثبت‌نام کامل یا معتبر نیست." }, 400);
       }
-      const turnstileSecret = String(process.env.TURNSTILE_SECRET_KEY || "");
-      const turnstileToken = String(body.turnstileToken || "");
-      if (!turnstileSecret) {
-        return json(res, { error: "سامانهٔ ضدربات هنوز در تنظیمات سرور فعال نشده است؛ لطفاً کمی بعد دوباره تلاش کن." }, 503);
-      }
-      if (!turnstileToken || turnstileToken.length > 2048) {
-        return json(res, { error: "تأیید ضدربات معتبر نیست؛ دوباره تلاش کن." }, 400);
-      }
-      let turnstileResult;
-      try {
-        const verifyResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-          method: "POST",
-          headers: { "content-type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ secret: turnstileSecret, response: turnstileToken, idempotency_key: randomUUID() })
-        });
-        if (!verifyResponse.ok) throw new Error("Turnstile verification service returned HTTP " + verifyResponse.status);
-        turnstileResult = await verifyResponse.json();
-      } catch (verifyError) {
-        error("Turnstile verification unavailable: " + (verifyError?.message || String(verifyError)));
-        return json(res, { error: "ارتباط با سامانهٔ تأیید ضدربات برقرار نشد؛ چند لحظهٔ دیگر دوباره تلاش کن." }, 503);
-      }
-      if (!turnstileResult?.success || !["benigate.github.io", "qasedakapp.github.io"].includes(turnstileResult.hostname) || turnstileResult.action !== "signup") {
-        return json(res, { error: "تأیید ضدربات ناموفق بود؛ لطفاً دوباره آزمون را انجام بده." }, 403);
-      }
+      // Server-side honeypot and rate limits below protect registration without a browser CAPTCHA.
       const registrationNow = new Date();
       const emailHash = createHash("sha256").update(email).digest("hex");
       const forwardedIp = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "").split(",")[0].trim();

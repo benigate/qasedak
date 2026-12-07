@@ -221,19 +221,24 @@ export default async ({ req, res, error }) => {
         if (e?.code === 404) return null;
         throw e;
       });
-    // The unique username is verified against the authenticated server-side profile.
-    // On first use, bind the admin grant permanently to that Appwrite user ID.
-    // This immutable binding prevents later username changes from transferring admin access.
-    // Provision support storage alongside core deployments.
-    if (!adminGrant && String(profile.username || "").toLowerCase() === "benyaw67") {
-      try {
-        adminGrant = await tables.createRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
-          rowId: "admin-qasedak-support",
-          data: { eventType: "admin_grant", subjectHash: user.$id }, permissions: [] });
-      } catch (e) {
-        if (e?.code !== 409) throw e;
-        adminGrant = await tables.getRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
-          rowId: "admin-qasedak-support" });
+    // Admin eligibility is checked against the authenticated user's server-side profile,
+    // never against a username supplied by the browser.
+    const isNamedSupportAdmin = String(profile.username || "").trim().toLowerCase() === "benyaw67";
+    if (isNamedSupportAdmin && (!adminGrant || adminGrant.eventType !== "admin_grant"
+        || adminGrant.subjectHash !== user.$id)) {
+      const grantData = { eventType: "admin_grant", subjectHash: user.$id };
+      if (adminGrant) {
+        adminGrant = await tables.updateRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
+          rowId: "admin-qasedak-support", data: grantData });
+      } else {
+        try {
+          adminGrant = await tables.createRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
+            rowId: "admin-qasedak-support", data: grantData, permissions: [] });
+        } catch (e) {
+          if (e?.code !== 409) throw e;
+          adminGrant = await tables.getRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
+            rowId: "admin-qasedak-support" });
+        }
       }
     }
     const isSupportAdmin = Boolean(adminGrant && adminGrant.eventType === "admin_grant"

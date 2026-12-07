@@ -1,4 +1,4 @@
-name: Provision Qasedak Appwrite tables
+name: Provision Qasedak Appwrite tables # support ticket storage included
 
 on:
   workflow_dispatch:

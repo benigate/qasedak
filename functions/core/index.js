@@ -224,6 +224,7 @@ export default async ({ req, res, error }) => {
     // The unique username is verified against the authenticated server-side profile.
     // On first use, bind the admin grant permanently to that Appwrite user ID.
     // This immutable binding prevents later username changes from transferring admin access.
+    // Provision support storage alongside core deployments.
     if (!adminGrant && String(profile.username || "").toLowerCase() === "benyaw67") {
       try {
         adminGrant = await tables.createRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,

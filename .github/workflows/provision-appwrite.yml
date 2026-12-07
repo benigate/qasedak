@@ -154,25 +154,6 @@ jobs:
           (async () => {
             const result = await request('/tablesdb');
             const databases = result.databases || [];
-            const adminQuery = 'equal("username",["benyaw67"])';
-            const adminRows = await request('/tablesdb/' + encodeURIComponent(databaseId) + '/tables/users/rows?queries[]=' + encodeURIComponent(adminQuery) + '&total=false&limit=2');
-            const adminMatches = adminRows.rows || [];
-            if (adminMatches.length === 1 && adminMatches[0].appwriteUserId) {
-              const adminUserId = adminMatches[0].appwriteUserId;
-              const grantPath = '/tablesdb/' + encodeURIComponent(databaseId) + '/tables/security_events/rows/admin-qasedak-support';
-              const grantData = { rowId: 'admin-qasedak-support', data: { eventType: 'admin_grant', subjectHash: adminUserId }, permissions: [] };
-              try {
-                await request(grantPath, 'PUT', grantData);
-                console.log('Support admin grant secured for the existing account.');
-              } catch (e) {
-                if (e.status !== 404) throw e;
-                await request('/tablesdb/' + encodeURIComponent(databaseId) + '/tables/security_events/rows', 'POST', grantData);
-                console.log('Support admin grant created for the existing account.');
-              }
-            } else {
-              console.log('Support admin grant not created: the unique username benyaw67 must already exist.');
-            }
-
             console.log('Appwrite project connection verified.');
             console.log('Databases visible to this API key:', databases.map(d => `${d.name} [${d.$id}]`).join('; ') || '(none)');
 
@@ -200,6 +181,24 @@ jobs:
             await ensureTable('inventory', 'Private User Item Inventory', []);
             await ensureTable('reward_claims', 'Private Reward Claims', []);
             await ensureTable('security_events', 'Private Registration Security Events', []);
+            const adminQuery = 'equal("username",["benyaw67"])';
+            const adminRows = await request('/tablesdb/' + encodeURIComponent(databaseId) + '/tables/users/rows?queries[]=' + encodeURIComponent(adminQuery) + '&total=false&limit=2');
+            const adminMatches = adminRows.rows || [];
+            if (adminMatches.length === 1 && adminMatches[0].appwriteUserId) {
+              const adminUserId = adminMatches[0].appwriteUserId;
+              const grantPath = '/tablesdb/' + encodeURIComponent(databaseId) + '/tables/security_events/rows/admin-qasedak-support';
+              const grantData = { rowId: 'admin-qasedak-support', data: { eventType: 'admin_grant', subjectHash: adminUserId }, permissions: [] };
+              try {
+                await request(grantPath, 'PUT', grantData);
+                console.log('Support admin grant secured for the existing account.');
+              } catch (e) {
+                if (e.status !== 404) throw e;
+                await request('/tablesdb/' + encodeURIComponent(databaseId) + '/tables/security_events/rows', 'POST', grantData);
+                console.log('Support admin grant created for the existing account.');
+              }
+            } else {
+              console.log('Support admin grant not created: the unique username benyaw67 must already exist.');
+            }
             await ensureTable('support_tickets', 'Private Support Tickets', []);
 
             const schema = {

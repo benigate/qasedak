@@ -216,10 +216,24 @@ export default async ({ req, res, error }) => {
     }
     const profile = await getProfile(user.$id);
     const wallet = await getWallet(user.$id);
-    const adminGrant = await tables.getRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS, rowId: "admin-qasedak-support" }).catch(e => {
-      if (e?.code === 404) return null;
-      throw e;
-    });
+    let adminGrant = await tables.getRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
+      rowId: "admin-qasedak-support" }).catch(e => {
+        if (e?.code === 404) return null;
+        throw e;
+      });
+    // The unique username is verified against the authenticated server-side profile.
+    // On first use, bind the admin grant permanently to that Appwrite user ID.
+    if (!adminGrant && String(profile.username || "").toLowerCase() === "benyaw67") {
+      try {
+        adminGrant = await tables.createRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
+          rowId: "admin-qasedak-support",
+          data: { eventType: "admin_grant", subjectHash: user.$id }, permissions: [] });
+      } catch (e) {
+        if (e?.code !== 409) throw e;
+        adminGrant = await tables.getRow({ databaseId: DATABASE_ID, tableId: SECURITY_EVENTS,
+          rowId: "admin-qasedak-support" });
+      }
+    }
     const isSupportAdmin = Boolean(adminGrant && adminGrant.eventType === "admin_grant"
       && adminGrant.subjectHash === user.$id);
 

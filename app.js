@@ -29,10 +29,18 @@
   let turnstileWidgetId = null;
   let turnstileToken = '';
 
-  function renderSignupTurnstile() {
-    if (!window.turnstile || turnstileWidgetId !== null || !$('#signupTurnstile') || $('#signupPanel').classList.contains('hidden')) return;
+  function renderSignupTurnstile(forceRefresh = false) {
+    const container = $('#signupTurnstile');
+    if (!window.turnstile || !container || $('#signupPanel').classList.contains('hidden')) return;
+    if (turnstileWidgetId !== null) {
+      if (!forceRefresh) return;
+      try { window.turnstile.remove(turnstileWidgetId); } catch (_) {}
+      turnstileWidgetId = null;
+      turnstileToken = '';
+      container.replaceChildren();
+    }
     try {
-      turnstileWidgetId = window.turnstile.render('#signupTurnstile', {
+      turnstileWidgetId = window.turnstile.render(container, {
         sitekey: '0x4AAAAAAGirHZiPkVkD5Z4D',
         action: 'signup',
         theme: 'dark',
@@ -41,17 +49,28 @@
           turnstileToken = token;
           setNotice('#authNotice', language === 'fa' ? 'تأیید ضدربات انجام شد؛ حالا می‌توانی حساب بسازی.' : 'Bot check passed. You can create your account.');
         },
-        'expired-callback': () => { turnstileToken = ''; },
-        'error-callback': () => {
+        'expired-callback': () => {
           turnstileToken = '';
-          setNotice('#authNotice', language === 'fa' ? 'تأیید ضدربات بارگذاری نشد؛ صفحه را تازه‌سازی کن.' : 'Bot verification could not load. Refresh the page.', true);
+          if (turnstileWidgetId !== null) {
+            try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+          }
+        },
+        'error-callback': (code) => {
+          turnstileToken = '';
+          const detail = code ? ' (' + String(code) + ')' : '';
+          setNotice('#authNotice', language === 'fa'
+            ? 'تأیید ضدربات با خطا روبه‌رو شد' + detail + '؛ دوباره تلاش کن.'
+            : 'Bot verification failed' + detail + '. Please retry.', true);
+          return true;
         }
       });
-    } catch (_) {
-      setNotice('#authNotice', language === 'fa' ? 'بارگذاری آزمون ضدربات ممکن نشد؛ صفحه را تازه‌سازی کن.' : 'Could not load bot verification. Refresh the page.', true);
+    } catch (error) {
+      turnstileWidgetId = null;
+      turnstileToken = '';
+      setNotice('#authNotice', language === 'fa' ? 'بارگذاری آزمون ضدربات ممکن نشد؛ دوباره تلاش کن.' : 'Could not load bot verification. Please retry.', true);
     }
   }
-  window.qasedakTurnstileReady = renderSignupTurnstile;
+  window.qasedakTurnstileReady = () => renderSignupTurnstile();
 
   function setNotice(selector, message, isError = false) {
     const element = $(selector);
@@ -1556,7 +1575,7 @@
   $('#loginButton').addEventListener('click', login);
   $('#emailLoginButton').addEventListener('click', loginWithEmail);
   $('#showEmailLoginButton').addEventListener('click', () => $('#emailLoginPanel').classList.toggle('hidden'));
-  $('#showSignupButton').addEventListener('click', () => { $('#loginPanel').classList.add('hidden'); $('#signupPanel').classList.remove('hidden'); renderSignupTurnstile(); });
+  $('#showSignupButton').addEventListener('click', () => { $('#loginPanel').classList.add('hidden'); $('#signupPanel').classList.remove('hidden'); renderSignupTurnstile(true); });
   $('#showLoginButton').addEventListener('click', () => { $('#signupPanel').classList.add('hidden'); $('#loginPanel').classList.remove('hidden'); });
   $('#logoutButton').addEventListener('click', logout);
   $('#verifyButton').addEventListener('click', resendVerification);

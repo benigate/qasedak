@@ -1,4 +1,4 @@
-const CACHE = 'qasedak-v36-storefront';
+const CACHE = 'qasedak-v37-turnstile-recovery';
 const FILES = [
   './',
   './index.html',

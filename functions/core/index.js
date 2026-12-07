@@ -169,6 +169,54 @@ export default async ({ req, res, error }) => {
     const account = new Account(identityClient);
     const user = await account.get();
     if (!user.emailVerification) return json(res, { error: "Email verification required." }, 403);
+
+    // Support is an account service and must not depend on age-gated app state
+    // or wallet initialization. Determine admin from the authenticated profile only.
+    if (action === "supportCreate" || action === "supportList" || action === "supportReply") {
+      const supportProfile = await tables.getRow({ databaseId: DATABASE_ID, tableId: USERS, rowId: user.$id });
+      const isSupportAdmin = String(supportProfile.username || "").trim().toLowerCase() === "benyaw67";
+
+      if (action === "supportCreate") {
+        const subject = String(body.subject || "").trim().slice(0, 100);
+        const message = String(body.message || "").trim().slice(0, 3000);
+        if (subject.length < 3 || message.length < 10) {
+          return json(res, { error: "موضوع و متن پیام را کامل وارد کن (حداقل ۱۰ نویسه)." }, 400);
+        }
+        const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+        const recent = await tables.listRows({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS,
+          queries: [Query.equal("userId", [user.$id]), Query.greaterThan("$createdAt", since), Query.limit(5)], total: false });
+        if ((recent.rows || []).length >= 5) return json(res, { error: "در هر ساعت حداکثر ۵ درخواست پشتیبانی می‌توانی ثبت کنی." }, 429);
+        const ticket = await tables.createRow({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, rowId: ID.unique(),
+          data: { userId: user.$id, username: String(supportProfile.username || "").slice(0, 30),
+            subject, message, status: "open", adminReply: "" }, permissions: [] });
+        return json(res, { ok: true, ticketId: ticket.$id });
+      }
+
+      if (action === "supportList") {
+        const queries = isSupportAdmin
+          ? [Query.orderDesc("$createdAt"), Query.limit(100)]
+          : [Query.equal("userId", [user.$id]), Query.orderDesc("$createdAt"), Query.limit(50)];
+        const result = await tables.listRows({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, queries, total: false });
+        const rows = (result.rows || []).map(row => ({
+          id: row.$id, username: isSupportAdmin ? row.username : undefined,
+          subject: row.subject, message: row.message, status: row.status,
+          adminReply: row.adminReply || "", repliedAt: row.repliedAt || "", createdAt: row.$createdAt
+        }));
+        return json(res, { ok: true, isAdmin: isSupportAdmin, rows });
+      }
+
+      if (action === "supportReply") {
+        if (!isSupportAdmin) return json(res, { error: "اجازهٔ دسترسی به پنل مدیریت پشتیبانی را نداری." }, 403);
+        const ticketId = String(body.ticketId || "");
+        const reply = String(body.reply || "").trim().slice(0, 3000);
+        if (!ticketId || reply.length < 2) return json(res, { error: "متن پاسخ را وارد کن." }, 400);
+        const ticket = await tables.getRow({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, rowId: ticketId });
+        const updated = await tables.updateRow({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, rowId: ticketId,
+          data: { adminReply: reply, status: "answered", repliedAt: new Date().toISOString() } });
+        return json(res, { ok: true, ticketId: updated.$id });
+      }
+    }
+
     const accountPrefs = await account.getPrefs();
     const eligibilityRows = await tables.listRows({ databaseId: DATABASE_ID, tableId: REWARD_CLAIMS,
       queries: [Query.equal("userId", [user.$id]), Query.equal("rewardKey", ["account:adult_registration"]), Query.limit(1)], total: false });
@@ -216,50 +264,6 @@ export default async ({ req, res, error }) => {
     }
     const profile = await getProfile(user.$id);
     const wallet = await getWallet(user.$id);
-    // The admin role is granted only to the authenticated Appwrite account
-    // whose server-side profile has the exact reserved admin username.
-    // No browser-supplied role or shared grant row is trusted.
-    const isSupportAdmin = String(profile.username || "").trim().toLowerCase() === "benyaw67";
-
-    if (action === "supportCreate") {
-      const subject = String(body.subject || "").trim().slice(0, 100);
-      const message = String(body.message || "").trim().slice(0, 3000);
-      if (subject.length < 3 || message.length < 10) {
-        return json(res, { error: "موضوع و متن پیام را کامل وارد کن (حداقل ۱۰ نویسه)." }, 400);
-      }
-      const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-      const recent = await tables.listRows({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS,
-        queries: [Query.equal("userId", [user.$id]), Query.greaterThan("$createdAt", since), Query.limit(5)], total: false });
-      if ((recent.rows || []).length >= 5) return json(res, { error: "در هر ساعت حداکثر ۵ درخواست پشتیبانی می‌توانی ثبت کنی." }, 429);
-      const ticket = await tables.createRow({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, rowId: ID.unique(),
-        data: { userId: user.$id, username: String(profile.username || "").slice(0, 30),
-          subject, message, status: "open", adminReply: "" }, permissions: [] });
-      return json(res, { ok: true, ticketId: ticket.$id });
-    }
-
-    if (action === "supportList") {
-      const queries = isSupportAdmin
-        ? [Query.orderDesc("$createdAt"), Query.limit(100)]
-        : [Query.equal("userId", [user.$id]), Query.orderDesc("$createdAt"), Query.limit(50)];
-      const result = await tables.listRows({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, queries, total: false });
-      const rows = (result.rows || []).map(row => ({
-        id: row.$id, username: isSupportAdmin ? row.username : undefined,
-        subject: row.subject, message: row.message, status: row.status,
-        adminReply: row.adminReply || "", repliedAt: row.repliedAt || "", createdAt: row.$createdAt
-      }));
-      return json(res, { ok: true, isAdmin: isSupportAdmin, rows });
-    }
-
-    if (action === "supportReply") {
-      if (!isSupportAdmin) return json(res, { error: "اجازهٔ دسترسی به پنل مدیریت پشتیبانی را نداری." }, 403);
-      const ticketId = String(body.ticketId || "");
-      const reply = String(body.reply || "").trim().slice(0, 3000);
-      if (!ticketId || reply.length < 2) return json(res, { error: "متن پاسخ را وارد کن." }, 400);
-      const ticket = await tables.getRow({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, rowId: ticketId });
-      const updated = await tables.updateRow({ databaseId: DATABASE_ID, tableId: SUPPORT_TICKETS, rowId: ticketId,
-        data: { adminReply: reply, status: "answered", repliedAt: new Date().toISOString() } });
-      return json(res, { ok: true, ticketId: updated.$id });
-    }
 
     async function getProfile(userId) {
       return tables.getRow({ databaseId: DATABASE_ID, tableId: USERS, rowId: userId });

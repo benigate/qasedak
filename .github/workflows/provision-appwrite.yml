@@ -12,6 +12,7 @@ on:
       - main
     paths:
       - ".github/workflows/provision-appwrite.yml"
+      - "functions/core/**"
 
 permissions:
   contents: read

@@ -117,36 +117,10 @@ jobs:
             }
           }
 
-          async function inspectPlatforms() {
-            try {
-              const result = await request('/project/platforms');
-              const platforms = (result.platforms || []).map(platform => ({
-                id: platform.$id,
-                type: platform.type,
-                hostname: platform.hostname
-              }));
-              console.log('Registered Appwrite platforms (safe metadata only):', JSON.stringify(platforms));
-            } catch (e) {
-              console.log('Could not inspect Appwrite platforms:', e.message);
-            }
-          }
-
-          async function ensurePlatform() {
-            try {
-              await request('/project/platforms/web', 'POST', {
-                platformId: 'qasedak-github-pages',
-                name: 'Qasedak GitHub Pages',
-                hostname: 'benigate.github.io'
-              });
-              console.log('Registered GitHub Pages as an Appwrite web platform.');
-            } catch (e) {
-              if (e.status === 409) {
-                console.log('GitHub Pages platform already exists; continuing.');
-                return;
-              }
-              console.log('Could not automatically register the Appwrite web platform. Check that APPWRITE_API_KEY includes platforms.write. Details:', e.message);
-            }
-          }
+          // The active GitHub Pages web platform is managed in Appwrite Console.
+          // Its qasedakapp.github.io origin is verified by the frontend browser smoke test.
+          // Avoid attempting to create the legacy benigate.github.io platform on a plan
+          // that rejects additional platform registrations.
 
           async function ensureColumn(table, column) {
             try {
@@ -349,8 +323,6 @@ jobs:
             // A user can own each catalog item only once, regardless of grant source.
             await ensureIndex('inventory', 'inventory_user_item_unique', ['userId', 'itemId'], 'unique');
             await ensureMediaBucket();
-            await inspectPlatforms();
-            await ensurePlatform();
           console.log('Qasedak Appwrite schema and access permissions completed.');
           })().catch(error => { console.error(error); process.exit(1); });
           NODE

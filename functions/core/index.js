@@ -120,10 +120,15 @@ export default async ({ req, res, error }) => {
       const gender = String(body.gender || "");
       const interestedGender = String(body.interestedGender || "");
       const adultDeclaration = body.adultDeclaration === true;
+      if (!Number.isInteger(age) || age < 18 || age > 120) {
+        return json(res, { error: "تاریخ تولد معتبر وارد کن؛ ثبت‌نام فقط از ۱۸ سال به بالا ممکن است." }, 400);
+      }
+      if (!adultDeclaration) {
+        return json(res, { error: "لطفاً تیک تأیید ۱۸ سال یا بیشتر را فعال کن." }, 400);
+      }
       if (!displayName || !/^[a-z0-9_]{3,30}$/.test(username) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-        || password.length < 12 || !Number.isInteger(age) || age < 18 || age > 120 || !gender || !interestedGender || !adultDeclaration
-        || String(body.website || "").trim()) {
-        return json(res, { error: "ثبت‌نام فقط برای افراد ۱۸ سال به بالا و با اطلاعات معتبر امکان‌پذیر است." }, 400);
+        || password.length < 12 || !gender || !interestedGender || String(body.website || "").trim()) {
+        return json(res, { error: "اطلاعات ثبت‌نام کامل یا معتبر نیست." }, 400);
       }
       const turnstileSecret = String(process.env.TURNSTILE_SECRET_KEY || "");
       const turnstileToken = String(body.turnstileToken || "");

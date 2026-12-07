@@ -1,3 +1,4 @@
+// Core support reply immutability and API route audit; no behavior change in this marker commit.
 import { Account, Client, ID, Permission, Query, Role, Storage, TablesDB, Users } from "node-appwrite";
 import { createHash, randomInt, randomUUID } from "node:crypto";
 

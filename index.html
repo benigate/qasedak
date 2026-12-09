@@ -12,7 +12,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; connect-src 'self' https://fra.cloud.appwrite.io wss://fra.cloud.appwrite.io https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data: blob: https://fra.cloud.appwrite.io; media-src 'self' blob: https://fra.cloud.appwrite.io; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261206-41">
+  <link rel="stylesheet" href="style.css?v=20261209-42">
   <title>قاصدک | Dandelion</title>
 </head>
 <body>
@@ -23,17 +23,20 @@
   <div id="ambientMusicControls" class="ambient-music-controls" aria-label="Music settings"><div class="ambient-mode-switch"><button id="ambientModeInstrumental" class="ambient-mode-button" type="button" aria-pressed="true">🎼 بی‌کلام</button><button id="ambientModeVocal" class="ambient-mode-button" type="button" aria-pressed="false">🎤 باکلام</button></div><button id="ambientMusicToggle" class="ambient-music-toggle" type="button" aria-pressed="true">🔇 میوت</button></div>
   <main>
     <section id="homeView" class="view active">
+      <div id="publicHomeContent">
       <div class="hero">
         <p class="eyebrow" data-fa="جهانی از پیام‌های نادیده" data-en="A world of unseen messages">جهانی از پیام‌های نادیده</p>
         <h1 data-fa="هر قاصدک، یک احتمال" data-en="Every dandelion, a possibility">هر قاصدک، یک احتمال</h1>
         <p class="intro" data-fa="پیامت را به دست باد بسپار؛ شاید در جایی دور، کسی منتظرش باشد." data-en="Set your message free. Somewhere, someone may be waiting for it.">پیامت را به دست باد بسپار؛ شاید در جایی دور، کسی منتظرش باشد.</p>
-        <div class="account-status" role="note"><strong data-fa="با حمایت شما، قاصدک می‌تونه بزرگ‌تر و بهتر بشه؛ حتی یک کمک کوچیک، قدم بزرگی برای ادامه و توسعه این پروژه‌ست. 🌱" data-en="With your support, Qasedak can grow and become better; even a small contribution is a big step toward keeping this project going and developing it. 🌱">با حمایت شما، قاصدک می‌تونه بزرگ‌تر و بهتر بشه؛ حتی یک کمک کوچیک، قدم بزرگی برای ادامه و توسعه این پروژه‌ست. 🌱</strong></div>
+        <div class="support-callout" role="note"><h2 data-fa="کمک کن قاصدک نفس بکشه..." data-en="Help Qasedak breathe...">کمک کن قاصدک نفس بکشه...</h2><p data-fa="قاصدک با همراهی شما رشد می‌کنه و به مسیرش ادامه می‌ده. هر حمایت، حتی اگه کوچیک باشه، برای ما ارزش و دلگرمی بزرگی داره. ممنون که کنار قاصدک هستید. ❤️" data-en="Qasedak grows and continues its journey with you. Every contribution, however small, means a lot and encourages us. Thank you for standing with Qasedak. ❤️">قاصدک با همراهی شما رشد می‌کنه و به مسیرش ادامه می‌ده. هر حمایت، حتی اگه کوچیک باشه، برای ما ارزش و دلگرمی بزرگی داره. ممنون که کنار قاصدک هستید. ❤️</p></div>
         <div class="dandelion" aria-hidden="true">✺</div>
         <p class="quote" data-fa="بعضی چیزها ارزش انتظار کشیدن دارند." data-en="Some things are worth waiting for.">بعضی چیزها ارزش انتظار کشیدن دارند.</p>
       </div>
       <div class="stats"><div><strong id="seedCount">3</strong><span data-fa="قاصدک‌های تو" data-en="Your dandelions">قاصدک‌های تو</span></div><div><strong>∞</strong><span data-fa="احتمال‌ها" data-en="Possibilities">احتمال‌ها</span></div></div>
       <button class="primary" data-go="world" data-fa="رفتن به جهان" data-en="Explore the world">رفتن به جهان</button>
       <button class="secondary" data-go="wheel" data-fa="گردونه‌های قاصدک" data-en="Qasedak wheels">گردونه‌های قاصدک</button>
+      </div>
+      <div id="memberHomeContent" class="member-home hidden"><h1 data-fa="کمک کن قاصدک نفس بکشه..." data-en="Help Qasedak breathe...">کمک کن قاصدک نفس بکشه...</h1><p data-fa="به‌زودی..." data-en="Coming soon...">به‌زودی...</p></div>
     </section>
     <section id="worldView" class="view">
       <p class="eyebrow" data-fa="گوشه‌ای برای رشد" data-en="A place to grow">گوشه‌ای برای رشد</p>

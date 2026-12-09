@@ -330,6 +330,8 @@
 
   function updateAccountUI() {
     const loggedIn = Boolean(currentUser);
+    $('#publicHomeContent').classList.toggle('hidden', loggedIn);
+    $('#memberHomeContent').classList.toggle('hidden', !loggedIn);
     $('#authForms').classList.toggle('hidden', loggedIn || sessionRestorePending);
     $('#logoutButton').classList.toggle('hidden', !loggedIn);
     $('#verifyButton').classList.toggle('hidden', !loggedIn || Boolean(currentUser.emailVerification));
